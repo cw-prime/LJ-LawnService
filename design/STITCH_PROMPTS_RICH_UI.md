@@ -1343,18 +1343,19 @@ Generate 2 variants: 1) With calendar view more prominent, 2) With list/table vi
 **Selected Variant:** Calendar View More Prominent Variant 1
 **Rationale:** For a service business owner managing daily operations, visual calendar representation is most efficient for scheduling and time management. The prominent calendar view allows quick scanning of the day's appointments while keeping list functionality accessible. This layout supports both strategic planning and daily operations management.
 
-## Selected variants & mapping (placeholders committed here)
-The following mapping lists the chosen variant for each page and points to placeholder mockups included in this commit. These are textual placeholders—replace each `*.png.txt` with the real `*.png` exported from Google Stitch (2x resolution), and replace `figma-exports/LJ-LawnService-Mockups.fig.txt` with the actual `.fig` file exported from Figma.
+## Variant Selections Summary
 
-- Homepage: `homepage-variant-1` selected -> `design/mockups/01-homepage/homepage-variant-1-SELECTED.png` (placeholder: `homepage-variant-1-SELECTED.png.txt`). Rationale: Strong hero-first conversion focus and clear CTAs suited to mobile-first booking behavior.
-- About: `about-variant-1` selected -> `design/mockups/02-about/about-variant-1-SELECTED.png` (placeholder). Rationale: Prominent timeline and founder story supports trust-building.
-- Services: `services-variant-1` selected -> `design/mockups/03-services/services-variant-1-SELECTED.png` (placeholder). Rationale: Prominent before/after galleries and clear service navigation to drive conversions.
-- Contact: `contact-variant-1` selected -> `design/mockups/04-contact/contact-variant-1-SELECTED.png` (placeholder). Rationale: Form-first layout with clear click-to-call CTA.
-- Client Dashboard: `client-dashboard-variant-1` selected -> `design/mockups/05-client-dashboard/client-dashboard-variant-1-SELECTED.png` (placeholder). Rationale: Highlights upcoming appointments and quick actions for returning users.
-- Booking Form: `booking-form-variant-1` selected -> `design/mockups/06-booking-form/booking-form-variant-1-SELECTED.png` (placeholder). Rationale: Multi-step wizard variant reduces cognitive load and improves completion rates.
-- Admin Panel: `admin-panel-variant-1` selected -> `design/mockups/07-admin-panel/admin-panel-variant-1-SELECTED.png` (placeholder). Rationale: Calendar-focused admin layout selected for daily operations efficiency.
+The following mapping lists the chosen variant for each page with real PNG exports committed to the repository:
 
-NOTE: After replacing placeholders with real exports, run QA validation in `design/MOBILE_FIRST_CHECKLIST.md` and update the files accordingly. Maintain exact filenames to keep mapping intact.
+- Homepage: `homepage-variant-1` selected -> `design/mockups/01-homepage/homepage-variant-1-SELECTED.png`. Rationale: Strong hero-first conversion focus and clear CTAs suited to mobile-first booking behavior.
+- About: `about-variant-1` selected -> `design/mockups/02-about/about-variant-1-SELECTED.png`. Rationale: Prominent timeline and founder story supports trust-building.
+- Services: `services-variant-1` selected -> `design/mockups/03-services/services-variant-1-SELECTED.png`. Rationale: Prominent before/after galleries and clear service navigation to drive conversions.
+- Contact: `contact-variant-1` selected -> `design/mockups/04-contact/contact-variant-1-SELECTED.png`. Rationale: Form-first layout with clear click-to-call CTA.
+- Client Dashboard: `client-dashboard-variant-1` selected -> `design/mockups/05-client-dashboard/client-dashboard-variant-1-SELECTED.png`. Rationale: Highlights upcoming appointments and quick actions for returning users.
+- Booking Form: `booking-form-variant-1` selected -> `design/mockups/06-booking-form/booking-form-variant-1-SELECTED.png`. Rationale: Multi-step wizard variant reduces cognitive load and improves completion rates.
+- Admin Panel: `admin-panel-variant-1` selected -> `design/mockups/07-admin-panel/admin-panel-variant-1-SELECTED.png`. Rationale: Calendar-focused admin layout selected for daily operations efficiency.
+
+NOTE: All selected variants are now real PNG exports. Additional variant-2 files exist for some pages as alternatives. Run QA validation in `design/MOBILE_FIRST_CHECKLIST.md` to ensure mobile-first compliance.
 ```
 
 ---

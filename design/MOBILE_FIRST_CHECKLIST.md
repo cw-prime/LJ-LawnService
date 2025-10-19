@@ -167,13 +167,26 @@ Design should support these performance goals:
 5. Document any intentional deviations with rationale
 6. Include this checklist in handoff to development team for implementation validation
 
-## QA note for current repository state
-This repository contains text placeholders for PNG mockups (`*.png.txt`) and a placeholder Figma export (`figma-exports/LJ-LawnService-Mockups.fig.txt`). Before final QA:
+## QA Status for Current Repository State (October 19, 2025)
 
-1. Replace all `*.png.txt` placeholders with the real 2x PNG exports from Google Stitch, preserving exact filenames (including any `-SELECTED` suffix).
-2. Replace `figma-exports/LJ-LawnService-Mockups.fig.txt` with the real `.fig` file exported from Figma.
-3. Run this checklist against each real mockup. If any item fails, iterate in Google Stitch and re-export until all checks pass.
-4. Once QA passes, remove these notes and update `design/README.md` Phase 0 Status to COMPLETE.
+**COMPLETED:**
+- All SELECTED variant mockups are real PNG exports (variant-1 for all 7 pages)
+- Figma export exists: `design/figma-exports/LJ-LawnService-Mockups.fig`
+- Design assets directory structure is complete with proper subfolders
+- Variant selection rationale documented in `design/STITCH_PROMPTS_RICH_UI.md`
+
+**REMAINING PLACEHOLDERS:**
+- Variant-2 placeholder files remain as `*.png.txt` in `design/mockups/*/` directories
+- These need to be replaced with real 2x PNG exports from Google Stitch
+
+**NEXT STEPS FOR FULL QA:**
+1. Replace all remaining `*.png.txt` placeholders with real PNG exports from Google Stitch
+2. Run this checklist against each real mockup (both variant-1 SELECTED and variant-2 alternatives)
+3. If any checklist items fail, iterate in Google Stitch and re-export until all checks pass
+4. Once full QA passes, update `design/README.md` Phase 0 Status to COMPLETE
+
+**CURRENT READINESS:**
+The SELECTED variants are ready for implementation in Phase 1, as they represent real PNG exports. The variant-2 alternatives are optional for providing design options during client review.
 
 ## Sign-Off
 Before proceeding to Phase 1:

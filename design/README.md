@@ -264,11 +264,26 @@ If you have questions about the designs or need clarification:
 
 ---
 
-## Phase 0 Status: IN PROGRESS - PLACEHOLDERS COMMITTED
+## Phase 0 Status: IN PROGRESS - mockup exports pending
 
-This repository currently contains HTML/CSS code exports for all pages under `design/code-exports/` and text placeholders for PNG mockups and the Figma `.fig` export. To mark Phase 0 as COMPLETE, replace the following placeholders with real exports:
+Current state as of October 19, 2025:
 
-- All files named `*.png.txt` in `design/mockups/*/` should be replaced with the corresponding `*.png` (2x export from Google Stitch). Filenames must remain exact.
-- `design/figma-exports/LJ-LawnService-Mockups.fig.txt` should be replaced with the real `LJ-LawnService-Mockups.fig` exported from Figma after using "Paste to Figma".
+**COMPLETED:**
+- All SELECTED variant mockups are real PNG exports (variant-1 for all pages)
+- Design assets directory structure is complete with `design/assets/photos/`, `design/assets/icons/`, `design/assets/logos/`, and `design/assets/illustrations/` subfolders with .gitkeep files
+- Variant selection rationale has been documented in `design/STITCH_PROMPTS_RICH_UI.md`
+- Code exports in `design/code-exports/` are aligned with the selected mockups
+- Figma export exists: `design/figma-exports/LJ-LawnService-Mockups.fig`
 
-Once real PNG and .fig files are committed and QA is passed, update this section to COMPLETE.
+**PENDING:**
+- Variant-2 placeholder files remain as `*.png.txt` in `design/mockups/*/` directories
+- These need to be replaced with real 2x PNG exports from Google Stitch
+- After real exports are completed, remove this "IN PROGRESS" status and change to "COMPLETE"
+
+**NEXT ACTIONS:**
+1. Open stitch.withgoogle.com (Standard mode) and generate variant-2 exports for each page using prompts in `design/STITCH_PROMPTS_RICH_UI.md`
+2. Replace all `*.png.txt` files with real `*.png` files by removing the `.txt` suffix
+3. Run QA validation using `design/MOBILE_FIRST_CHECKLIST.md`
+4. Update this status section to "COMPLETE"
+
+The design phase is substantially complete with all SELECTED variants ready for implementation in Phase 1.
