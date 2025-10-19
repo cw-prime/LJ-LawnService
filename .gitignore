@@ -1,0 +1,69 @@
+# PHP and Composer
+/vendor/
+
+# Configuration and Credentials
+config.php
+includes/config.php
+*-config.php
+*-credentials.php
+db-config.php
+database-config.php
+.env
+
+# cPanel and Server-Specific
+.cpanel/
+.htpasswds
+error_log
+.well-known/
+cgi-bin/
+
+# Backup Files
+*.sql
+*.sql.gz
+backup/
+backups/
+*.bak
+~
+
+# Temporary and Cache
+tmp/
+temp/
+cache/
+sess_*
+*.log
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Uploaded User Content
+uploads/
+assets/uploads/
+
+# Node Modules (if using any build tools)
+node_modules/
+package-lock.json
+
+# Environment-Specific
+# .htaccess - Allow specific .htaccess files, but ignore root ones if needed
+# !public/.htaccess  # Uncomment if you want to commit public/.htaccess
+# !.htaccess.example  # Uncomment if you have an example file
+!includes/.htaccess
+
+# Security
+*.pem
+*.key
+*.crt
+*.cert
+
+# Design assets are kept (part of project)
+!design/assets/
+
+# SQL schema and seed data (keep in repo)
+!sql/schema.sql
+!sql/seed-data.sql
+!sql/migrations/

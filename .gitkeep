@@ -1,0 +1,3 @@
+# This file ensures the directory structure is preserved in Git
+# Empty directories are not tracked by Git, so this placeholder file
+# keeps the root directory structure intact for the project.
