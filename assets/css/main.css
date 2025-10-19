@@ -1,0 +1,427 @@
+/* ===================================
+   Main CSS File
+   ===================================
+   Imports all stylesheets in correct order
+   Single entry point for all CSS
+   
+   Import Order:
+   1. Google Fonts
+   2. CSS Variables
+   3. Reset/Normalize
+   4. Layout System
+   5. Components
+   6. Navigation
+   7. Footer
+   8. Page-specific styles
+*/
+
+/* Google Fonts moved to HTML head for better performance */
+
+/* CSS Custom Properties (Variables) */
+@import 'variables.css';
+
+/* Browser Reset & Normalize */
+@import 'reset.css';
+
+/* Layout and Grid System */
+@import 'layout.css';
+
+/* Reusable Components */
+@import 'components.css';
+
+/* Navigation and Header */
+@import 'navigation.css';
+
+/* Footer Styles */
+@import 'footer.css';
+
+/* Page-specific Styles */
+@import 'homepage.css';
+@import 'about.css';
+@import 'services.css';
+@import 'contact.css';
+
+/* ===================================
+   Global Styles
+   =================================== */
+
+/* Body styles */
+body {
+  background-color: var(--color-white);
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main content area */
+main {
+  flex: 1;
+  /* Remove fixed height calculation to allow for dynamic footer height */
+}
+
+/* Selection color */
+::selection {
+  background-color: var(--color-primary-green);
+  color: var(--color-white);
+}
+
+/* Firefox specific selection */
+::-moz-selection {
+  background-color: var(--color-primary-green);
+  color: var(--color-white);
+}
+
+/* Smooth scrolling override for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ===================================
+   Accessibility Utilities
+   =================================== */
+
+/* Skip to main content link (enhanced from reset) */
+.skip-to-main {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: var(--color-primary-green);
+  color: var(--color-white);
+  padding: var(--space-sm);
+  text-decoration: none;
+  border-radius: var(--border-radius-sm);
+  z-index: var(--z-tooltip);
+  transition: top var(--transition-fast);
+  font-weight: var(--font-medium);
+}
+
+.skip-to-main:focus {
+  top: 70px; /* Account for fixed header */
+}
+
+/* Focus visible polyfill styles */
+:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+/* ===================================
+   Responsive Images
+   =================================== */
+
+/* Global img styles (enhanced from reset) */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--border-radius-sm);
+}
+
+.img-responsive {
+  object-fit: cover;
+  width: 100%;
+}
+
+.img-contain {
+  object-fit: contain;
+}
+
+/* Lazy loading placeholder */
+img[loading="lazy"] {
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+img[loading="lazy"].loaded {
+  opacity: 1;
+}
+
+/* ===================================
+   Loading States
+   =================================== */
+
+/* CSS-only spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--color-white);
+  animation: spin 1s ease-in-out infinite;
+}
+
+.loading-spinner.dark {
+  border-color: rgba(45, 80, 22, 0.3);
+  border-top-color: var(--color-primary-green);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Skeleton loading animation */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: var(--border-radius-sm);
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ===================================
+   Print Styles
+   =================================== */
+
+@media print {
+  /* Hide navigation and footer */
+  .site-header,
+  .site-footer,
+  .scroll-indicator,
+  .hero-cta-buttons,
+  .about-cta-buttons,
+  .services-bottom-cta-button,
+  .contact-bottom-cta-button {
+    display: none !important;
+  }
+  
+  /* Adjust colors for print */
+  body {
+    background: var(--color-white) !important;
+    color: var(--color-dark-gray) !important;
+  }
+  
+  /* Ensure text is black on white */
+  * {
+    color: var(--color-dark-gray) !important;
+    background: transparent !important;
+  }
+  
+  /* Hide background images */
+  .hero,
+  .services-hero,
+  .page-hero {
+    background: none !important;
+  }
+  
+  /* Ensure links are underlined */
+  a {
+    text-decoration: underline !important;
+  }
+  
+  /* Adjust spacing */
+  .section {
+    padding: var(--space-lg) 0 !important;
+  }
+  
+  /* Ensure content doesn't break across pages */
+  .card,
+  .service-card,
+  .testimonial-card,
+  .value-card,
+  .team-member,
+  .credential-badge,
+  .pricing-card,
+  .package-card,
+  .season-card,
+  .method-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  
+  /* Print URLs after links */
+  a[href^="http"]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--color-medium-gray);
+  }
+  
+  /* Print phone numbers */
+  a[href^="tel"]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--color-medium-gray);
+  }
+}
+
+/* ===================================
+   Performance Optimizations
+   =================================== */
+
+/* Contain paint for better performance */
+.hero,
+.service-card,
+.testimonial-card,
+.value-card,
+.team-member,
+.method-card {
+  contain: layout style paint;
+}
+
+/* GPU acceleration for animations */
+.site-header,
+.mobile-menu,
+.btn,
+.service-card:hover,
+.testimonial-card:hover,
+.value-card:hover,
+.team-member:hover,
+.method-card:hover {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ===================================
+   Browser Compatibility
+   =================================== */
+
+/* Support for browsers that don't support CSS Grid */
+@supports not (display: grid) {
+  .grid,
+  .service-grid,
+  .values-grid,
+  .team-grid,
+  .credentials-grid,
+  .reasons-grid,
+  .pricing-cards,
+  .package-cards,
+  .season-cards {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+  .grid-cols-1,
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4 {
+    flex: 1 1 100%;
+  }
+  
+  @media (min-width: 768px) {
+    .grid-cols-2,
+    .service-grid,
+    .values-grid,
+    .team-grid,
+    .credentials-grid,
+    .reasons-grid {
+      flex: 1 1 50%;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .grid-cols-3,
+    .grid-cols-4,
+    .pricing-cards,
+    .package-cards,
+    .season-cards {
+      flex: 1 1 33.333%;
+    }
+  }
+}
+
+/* Support for browsers that don't support CSS Custom Properties */
+@supports not (--css: variables) {
+  /* Fallback colors */
+  .btn-primary {
+    background-color: #2D5016;
+    color: #FFFFFF;
+  }
+  
+  .btn-secondary {
+    background-color: #FFFFFF;
+    color: #2D5016;
+    border-color: #2D5016;
+  }
+  
+  .site-header {
+    background-color: #FFFFFF;
+  }
+  
+  .site-footer {
+    background-color: #1F2937;
+    color: #FFFFFF;
+  }
+  
+  /* Fallback spacing */
+  .section {
+    padding: 64px 0;
+  }
+  
+  .container {
+    padding: 0 16px;
+  }
+  
+  @media (min-width: 768px) {
+    .container {
+      padding: 0 24px;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .container {
+      padding: 0 32px;
+    }
+  }
+}
+
+/* ===================================
+   Development Helpers
+   =================================== */
+
+/* Uncomment for development to see layout structure */
+/*
+.grid,
+.service-grid,
+.values-grid,
+.team-grid,
+.credentials-grid,
+.reasons-grid,
+.pricing-cards,
+.package-cards,
+.season-cards {
+  border: 1px dashed rgba(255, 0, 0, 0.3);
+}
+
+.card,
+.service-card,
+.testimonial-card,
+.value-card,
+.team-member,
+.credential-badge,
+.pricing-card,
+.package-card,
+.season-card,
+.method-card {
+  border: 1px dashed rgba(0, 255, 0, 0.3);
+}
+*/
+
+/* ===================================
+   Utility Classes for Debugging
+   =================================== */
+
+/* Uncomment to add borders for debugging layout */
+/*
+.debug * {
+  outline: 1px solid rgba(255, 0, 0, 0.3);
+}
+
+.debug .container {
+  outline: 2px solid rgba(0, 255, 0, 0.5);
+}
+
+.debug .section {
+  outline: 2px solid rgba(0, 0, 255, 0.5);
+}
+*/

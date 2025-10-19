@@ -1,0 +1,569 @@
+<?php
+/**
+ * Contact Page - Lawrence Jackson Lawn Service
+ * Form-prominent layout with contact methods
+ * Based on design/code-exports/04-contact/contact-variant-1.html
+ */
+
+// Define security constant
+define('LJ_LAWN_SERVICE', true);
+
+// Include security headers
+require_once __DIR__ . '/../includes/headers.php';
+
+// Include configuration
+require_once __DIR__ . '/../includes/config.php';
+
+// Include security utilities
+require_once __DIR__ . '/../includes/security.php';
+
+// Include meta tags helper
+require_once __DIR__ . '/../includes/partials/meta-tags.php';
+
+// Set page-specific variables
+$page_title = 'Contact Us | Lawrence Jackson Lawn Service';
+$meta_description = 'Get in touch with Lawrence Jackson Lawn Service for professional lawn care in St. Louis. Call us at 314-258-3229 or fill out our contact form for a free quote.';
+$og_title = 'Contact Us | Lawrence Jackson Lawn Service';
+$og_description = 'Get in touch with Lawrence Jackson Lawn Service for professional lawn care in St. Louis. Call us at 314-258-3229 or fill out our contact form for a free quote.';
+$og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
+$canonical_url = BASE_URL . '/contact';
+
+// Initialize form variables
+$form_name = '';
+$form_phone = '';
+$form_email = '';
+$form_address = '';
+$form_service = '';
+$form_property_size = '';
+$form_message = '';
+$form_photos = [];
+
+// Initialize form message
+$form_message_display = '';
+
+// Handle form submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Verify CSRF token
+    if (!verify_csrf_token($_POST['csrf_token'])) {
+        $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Security token expired. Please try again.</span></div>';
+    } else {
+        // Sanitize form inputs
+        $form_name = htmlspecialchars(trim($_POST['name'] ?? ''));
+        $form_phone = htmlspecialchars(trim($_POST['phone'] ?? ''));
+        $form_email = htmlspecialchars(trim($_POST['email'] ?? ''));
+        $form_address = htmlspecialchars(trim($_POST['address'] ?? ''));
+        $form_service = htmlspecialchars(trim($_POST['service'] ?? ''));
+        $form_property_size = htmlspecialchars(trim($_POST['property_size'] ?? ''));
+        $form_message = htmlspecialchars(trim($_POST['message'] ?? ''));
+
+        // Handle file uploads
+        if (isset($_FILES['photos']) && $_FILES['photos']['error'][0] !== UPLOAD_ERR_NO_FILE) {
+            $form_photos = [];
+            $file_count = count($_FILES['photos']['name']);
+
+            for ($i = 0; $i < $file_count; $i++) {
+                if ($_FILES['photos']['error'][$i] === UPLOAD_ERR_OK) {
+                    $tmp_name = $_FILES['photos']['tmp_name'][$i];
+                    $name = basename($_FILES['photos']['name'][$i]);
+
+                    // Create uploads directory if it doesn't exist
+                    $uploads_dir = __DIR__ . '/../uploads/contact/';
+                    if (!is_dir($uploads_dir)) {
+                        mkdir($uploads_dir, 0755, true);
+                    }
+
+                    // Generate unique filename
+                    $unique_name = time() . '_' . $name;
+                    $upload_file = $uploads_dir . $unique_name;
+
+                    // Move uploaded file
+                    if (move_uploaded_file($tmp_name, $upload_file)) {
+                        $form_photos[] = [
+                            'name' => $name,
+                            'path' => $upload_file,
+                            'size' => $_FILES['photos']['size'][$i]
+                        ];
+                    }
+                }
+            }
+        }
+
+        // For now, just show success message
+        // In Phase 9, we'll implement actual email sending
+        $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
+
+        // Reset form fields after successful submission
+        $form_name = '';
+        $form_phone = '';
+        $form_email = '';
+        $form_address = '';
+        $form_service = '';
+        $form_property_size = '';
+        $form_message = '';
+        $form_photos = [];
+    }
+}
+
+// Generate new CSRF token
+$csrf_token = get_csrf_token();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+</head>
+<body>
+    <?php include __DIR__ . '/../includes/partials/header.php'; ?>
+
+    <main id="main-content" role="main">
+        <!-- Page Hero -->
+        <section class="contact-hero">
+            <div class="container">
+                <div class="contact-hero-content">
+                    <!-- Breadcrumb -->
+                    <nav class="breadcrumb" aria-label="Breadcrumb">
+                        <a href="<?php echo BASE_URL; ?>/" class="breadcrumb-link">Home</a>
+                        <span class="breadcrumb-separator">›</span>
+                        <span class="breadcrumb-current">Contact</span>
+                    </nav>
+
+                    <h1>Get In Touch</h1>
+                    <p class="page-hero-subtitle">We're here to answer your questions and provide a free quote</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Methods Section -->
+        <section class="contact-methods">
+            <div class="container">
+                <div class="method-cards">
+                    <!-- Phone Method -->
+                    <div class="method-card">
+                        <div class="method-icon">📞</div>
+                        <h3>Call Us</h3>
+                        <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="method-phone">
+                            <?php echo BUSINESS_PHONE; ?>
+                        </a>
+                        <div class="method-hours">
+                            Monday-Saturday: 7am-7pm
+                        </div>
+                        <p class="method-description">
+                            We typically respond within 1 hour during business hours
+                        </p>
+                    </div>
+
+                    <!-- Email Method -->
+                    <div class="method-card">
+                        <div class="method-icon">✉️</div>
+                        <h3>Email Us</h3>
+                        <a href="mailto:info@ljlawn.com" class="method-email">
+                            info@ljlawn.com
+                        </a>
+                        <div class="method-hours">
+                            We respond within 24 hours
+                        </div>
+                        <p class="method-description">
+                            Send us details about your lawn care needs
+                        </p>
+                    </div>
+
+                    <!-- Online Form Method -->
+                    <div class="method-card">
+                        <div class="method-icon">📝</div>
+                        <h3>Send a Message</h3>
+                        <div class="method-hours">
+                            Fastest way to get a detailed quote
+                        </div>
+                        <p class="method-description">
+                            Fill out the form below for a free quote
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Form Section -->
+        <section id="form" class="contact-form-section">
+            <div class="container">
+                <h2 class="section-title">Request Your Free Quote</h2>
+
+                <?php echo $form_message_display; ?>
+
+                <form class="contact-form" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>#form" data-validate>
+                    <!-- CSRF Token -->
+                    <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+
+                    <!-- Name and Phone -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                Full Name <span class="required">*</span>
+                            </label>
+                            <input type="text" id="name" name="name" class="form-input" required
+                                   value="<?php echo $form_name; ?>"
+                                   placeholder="John Smith">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone" class="form-label">
+                                Phone Number <span class="required">*</span>
+                            </label>
+                            <input type="tel" id="phone" name="phone" class="form-input" required
+                                   value="<?php echo $form_phone; ?>"
+                                   placeholder="(314) 555-1234" data-phone>
+                        </div>
+                    </div>
+
+                    <!-- Email and Address -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                Email Address <span class="required">*</span>
+                            </label>
+                            <input type="email" id="email" name="email" class="form-input" required
+                                   value="<?php echo $form_email; ?>"
+                                   placeholder="john@example.com" data-email>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address" class="form-label">
+                                Service Address <span class="required">*</span>
+                            </label>
+                            <input type="text" id="address" name="address" class="form-input" required
+                                   value="<?php echo $form_address; ?>"
+                                   placeholder="123 Main St, St. Louis, MO 63105">
+                        </div>
+                    </div>
+
+                    <!-- Service and Property Size -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="service" class="form-label">
+                                Service Interested In <span class="required">*</span>
+                            </label>
+                            <select id="service" name="service" class="form-select" required>
+                                <option value="">Select a service</option>
+                                <option value="mowing" <?php echo $form_service === 'mowing' ? 'selected' : ''; ?>>Lawn Mowing</option>
+                                <option value="fertilization" <?php echo $form_service === 'fertilization' ? 'selected' : ''; ?>>Fertilization</option>
+                                <option value="aeration" <?php echo $form_service === 'aeration' ? 'selected' : ''; ?>>Aeration</option>
+                                <option value="weed-control" <?php echo $form_service === 'weed-control' ? 'selected' : ''; ?>>Weed Control</option>
+                                <option value="package" <?php echo $form_service === 'package' ? 'selected' : ''; ?>>Service Package</option>
+                                <option value="other" <?php echo $form_service === 'other' ? 'selected' : ''; ?>>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Property Size <span class="required">*</span>
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="property_size" value="small"
+                                           <?php echo $form_property_size === 'small' ? 'checked' : ''; ?> required>
+                                    Small (< 5,000 sq ft)
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="property_size" value="medium"
+                                           <?php echo $form_property_size === 'medium' ? 'checked' : ''; ?> required>
+                                    Medium (5,000-10,000 sq ft)
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="property_size" value="large"
+                                           <?php echo $form_property_size === 'large' ? 'checked' : ''; ?> required>
+                                    Large (> 10,000 sq ft)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="form-group">
+                        <label for="message" class="form-label">
+                            Message / Special Requests
+                        </label>
+                        <textarea id="message" name="message" class="form-textarea" rows="4"
+                                  placeholder="Tell us about your lawn care needs..."><?php echo $form_message; ?></textarea>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="form-group">
+                        <label for="photos" class="form-label">
+                            Upload Photos (Optional)
+                        </label>
+                        <div class="file-upload-area" id="file-upload-area">
+                            <input type="file" id="photos" name="photos[]" class="file-upload-input"
+                                   accept="image/jpeg,image/jpg,image/png,image/webp" multiple
+                                   data-max-files="3" data-max-size="5" data-allowed-types="image/jpeg,image/png,image/webp">
+                            <div class="file-upload-icon">📷</div>
+                            <div class="file-upload-text">
+                                Click to upload or drag and drop
+                            </div>
+                            <div class="file-upload-hint">
+                                Upload up to 3 photos of your lawn (JPG, PNG, WebP, max 5MB each)
+                            </div>
+                            <div class="file-upload-error" id="file-upload-error"></div>
+                        </div>
+                        <div class="file-preview" id="file-preview">
+                            <!-- File previews will be added here dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Privacy Note -->
+                    <div class="privacy-note">
+                        <span class="privacy-icon">🔒</span>
+                        <span>We respect your privacy. Your information will never be shared.</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Get My Free Quote
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Business Hours Section -->
+        <section class="business-hours">
+            <div class="container">
+                <h2 class="section-title">Business Hours</h2>
+
+                <div class="hours-list">
+                    <div class="hours-item">
+                        <span class="hours-day">Monday - Friday</span>
+                        <span class="hours-time">7:00 AM - 7:00 PM</span>
+                    </div>
+                    <div class="hours-item">
+                        <span class="hours-day">Saturday</span>
+                        <span class="hours-time">8:00 AM - 5:00 PM</span>
+                    </div>
+                    <div class="hours-item">
+                        <span class="hours-day">Sunday</span>
+                        <span class="hours-time">Closed</span>
+                    </div>
+                </div>
+
+                <div class="emergency-note">
+                    Emergency services available - call for details
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Area Map Section -->
+        <section class="service-area">
+            <div class="container">
+                <h2 class="section-title">Service Area</h2>
+
+                <div class="map-container">
+                    <div class="map-placeholder">
+                        <div class="map-placeholder-icon">🗺️</div>
+                        <p>Interactive map coming soon</p>
+                    </div>
+                </div>
+
+                <div class="neighborhood-grid">
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Clayton</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Webster Groves</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Kirkwood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>University City</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Brentwood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Maplewood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Richmond Heights</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Ladue</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Creve Coeur</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Town and Country</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Ballwin</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Chesterfield</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Wildwood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Florissant</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Hazelwood</span>
+                    </div>
+                </div>
+
+                <div class="out-of-area-note">
+                    Don't see your area? Call us - we may still be able to help!
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="contact-faq">
+            <div class="container">
+                <h2 class="section-title">Common Questions</h2>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">How quickly can you provide a quote?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>We typically provide quotes within 24 hours of receiving your request. For urgent needs, call us directly at <?php echo BUSINESS_PHONE; ?>.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">Do you offer free estimates?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Yes! All our quotes are free and come with no obligation. We'll assess your lawn and provide a detailed estimate for the services you need.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">What areas do you serve?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>We serve most of St. Louis County and surrounding areas. See our service area map above for a complete list of neighborhoods. If you don't see your area listed, give us a call!</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">What payment methods do you accept?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>We accept cash, check, credit card, and Venmo. For monthly service packages, we also offer automatic billing options.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">Do I need to be home during service?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>No, you don't need to be home during service. Many of our clients are at work when we service their lawns. We'll send you a text when we're on our way and another when we're finished.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span class="faq-text">What if I'm not satisfied with the service?</span>
+                            <span class="faq-toggle-icon">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>We stand behind our work with a 100% satisfaction guarantee. If you're not happy with any aspect of our service, let us know within 24 hours and we'll make it right.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Media Section -->
+        <section class="social-section">
+            <div class="container">
+                <h2 class="section-title">Connect With Us</h2>
+                <p class="text-center mb-lg">Follow us for lawn care tips and special offers</p>
+
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook" target="_blank" rel="noopener">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Instagram" target="_blank" rel="noopener">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.281-.073-1.689-.073-4.948 0-3.259.014-3.667.072-4.947.2-4.358 2.618-6.78 6.98-6.98 1.281-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.354 2.618 6.782 6.979 6.979 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1112.324 0 6.162 6.162 0 01-12.324 0zM12 16a4 4 0 110-8 4 4 0 010 8zm4.965-10.405a1.44 1.44 0 112.881.001 1.44 1.44 0 01-2.881-.001z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Google Business" target="_blank" rel="noopener">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alternative Contact Section -->
+        <section class="alternative-contact">
+            <div class="container">
+                <h3 class="text-contact">Prefer to Text?</h3>
+                <p class="text-center">
+                    Text us at <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a>
+                </p>
+                <p class="text-center">
+                    We respond to texts during business hours
+                </p>
+            </div>
+        </section>
+
+        <!-- Bottom CTA Section -->
+        <section class="contact-bottom-cta">
+            <div class="container">
+                <h2>Ready to Transform Your Lawn?</h2>
+                <p class="contact-bottom-cta-subtitle">Call <?php echo BUSINESS_PHONE; ?> or fill out the form above</p>
+
+                <div class="trust-badges">
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        Licensed & Insured
+                    </div>
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        Satisfaction Guaranteed
+                    </div>
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        Free Quotes
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
+
+    <script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
+</body>
+</html>

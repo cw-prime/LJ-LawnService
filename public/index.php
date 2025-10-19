@@ -1,100 +1,327 @@
+<?php
+/**
+ * Homepage - Lawrence Jackson Lawn Service
+ * Hero-focused design with service overview and social proof
+ * Based on design/code-exports/01-homepage/homepage-variant-1.html
+ */
+
+// Define security constant
+define('LJ_LAWN_SERVICE', true);
+
+// Include security headers
+require_once __DIR__ . '/../includes/headers.php';
+
+// Include configuration
+require_once __DIR__ . '/../includes/config.php';
+
+// Include meta tags helper
+require_once __DIR__ . '/../includes/partials/meta-tags.php';
+
+// Set page-specific variables
+$page_title = 'Transform Your St. Louis Lawn | Lawrence Jackson Lawn Service';
+$meta_description = 'Professional lawn care services in St. Louis. Trusted by homeowners for over 10 years. Lawn mowing, fertilization, aeration, and weed control. Get your free quote today!';
+$og_title = 'Transform Your St. Louis Lawn | Lawrence Jackson Lawn Service';
+$og_description = 'Professional lawn care services in St. Louis. Trusted by homeowners for over 10 years. Lawn mowing, fertilization, aeration, and weed control. Get your free quote today!';
+$og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
+$canonical_url = BASE_URL . '/';
+
+// Handle form submission if POST
+$form_message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // For now, just show success message
+    $form_message = 'Thank you! We\'ll contact you within 24 hours.';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lawrence Jackson Lawn Service - St. Louis Lawn Care</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-            color: #333;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .hero {
-            text-align: center;
-            padding: 100px 20px;
-            background: linear-gradient(135deg, #2c5f2d, #4a7c59);
-            color: white;
-            margin-bottom: 40px;
-        }
-        .hero h1 {
-            font-size: 3em;
-            margin-bottom: 20px;
-            font-weight: 300;
-        }
-        .hero p {
-            font-size: 1.2em;
-            margin-bottom: 30px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        .contact-info {
-            background-color: white;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .phone {
-            font-size: 2em;
-            font-weight: bold;
-            color: #2c5f2d;
-            margin-bottom: 20px;
-        }
-        .phone a {
-            color: inherit;
-            text-decoration: none;
-        }
-        .phone a:hover {
-            text-decoration: underline;
-        }
-        .coming-soon {
-            font-size: 1.5em;
-            color: #666;
-            margin-top: 40px;
-        }
-        .design-reference {
-            font-size: 0.9em;
-            color: #999;
-            margin-top: 60px;
-            text-align: center;
-        }
-    </style>
+    <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
 </head>
 <body>
-    <div class="hero">
-        <h1>Lawrence Jackson Lawn Service</h1>
-        <p>Professional lawn care services for St. Louis homeowners</p>
-    </div>
+    <?php include __DIR__ . '/../includes/partials/header.php'; ?>
 
-    <div class="container">
-        <div class="contact-info">
-            <div class="phone">
-                <a href="tel:314-258-3229">314-258-3229</a>
+    <main id="main-content" role="main">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Transform Your St. Louis Lawn</h1>
+                <p class="hero-subtitle">
+                    Professional lawn care services trusted by homeowners across St. Louis for over 10 years
+                </p>
+
+                <div class="hero-cta-buttons">
+                    <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large">
+                        Get Free Quote
+                    </a>
+                    <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
+                        Call Now: <?php echo BUSINESS_PHONE; ?>
+                    </a>
+                </div>
+
+                <div class="trust-badges">
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        Licensed & Insured
+                    </div>
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        10+ Years Experience
+                    </div>
+                    <div class="trust-badge">
+                        <span class="trust-badge-icon">✓</span>
+                        Eco-Friendly Methods
+                    </div>
+                </div>
             </div>
-            <p>Call us for a free estimate and consultation</p>
-            <p>Serving St. Louis and surrounding areas</p>
-        </div>
 
-        <div class="coming-soon">
-            Full website coming soon!
-        </div>
+            <div class="scroll-indicator">
+                <div class="scroll-indicator-icon"></div>
+            </div>
+        </section>
 
-        <div class="design-reference">
-            <!-- Design reference: design/mockups/01-homepage/ -->
-            <!-- Implementation in Phase 4: Frontend - Public Pages & Mobile-First Design -->
-        </div>
-    </div>
+        <!-- Services Overview Section -->
+        <section class="services-section">
+            <div class="container">
+                <h2 class="section-title">Our Services</h2>
+
+                <div class="service-grid">
+                    <!-- Lawn Mowing -->
+                    <div class="service-card">
+                        <div class="service-icon">🌱</div>
+                        <h3>Lawn Mowing</h3>
+                        <p>Professional mowing with precision equipment for a perfectly manicured lawn every time.</p>
+                        <div class="service-price">Starting at $35</div>
+                        <a href="<?php echo BASE_URL; ?>/services#mowing" class="service-link">Learn More →</a>
+                    </div>
+
+                    <!-- Fertilization -->
+                    <div class="service-card">
+                        <div class="service-icon">🌿</div>
+                        <h3>Fertilization</h3>
+                        <p>Custom fertilization programs to promote healthy growth and vibrant green color.</p>
+                        <div class="service-price">Starting at $50</div>
+                        <a href="<?php echo BASE_URL; ?>/services#fertilization" class="service-link">Learn More →</a>
+                    </div>
+
+                    <!-- Aeration -->
+                    <div class="service-card">
+                        <div class="service-icon">💨</div>
+                        <h3>Aeration</h3>
+                        <p>Core aeration to reduce soil compaction and improve water and nutrient absorption.</p>
+                        <div class="service-price">Starting at $75</div>
+                        <a href="<?php echo BASE_URL; ?>/services#aeration" class="service-link">Learn More →</a>
+                    </div>
+
+                    <!-- Weed Control -->
+                    <div class="service-card">
+                        <div class="service-icon">🚫</div>
+                        <h3>Weed Control</h3>
+                        <p>Targeted weed control treatments to eliminate unwanted plants without harming your grass.</p>
+                        <div class="service-price">Starting at $40</div>
+                        <a href="<?php echo BASE_URL; ?>/services#weed-control" class="service-link">Learn More →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Proof Section -->
+        <section class="social-proof">
+            <div class="container">
+                <h2 class="section-title">Trusted by St. Louis Homeowners</h2>
+
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Happy Clients</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">10,000+</div>
+                        <div class="stat-label">Lawns Serviced</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">4.9★</div>
+                        <div class="stat-label">Average Rating</div>
+                    </div>
+                </div>
+
+                <div class="testimonial-carousel">
+                    <!-- Testimonial 1 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-header">
+                            <picture>
+                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-1.webp" type="image/webp">
+                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-1.jpg" alt="Sarah M., satisfied customer from Webster Groves" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                            </picture>
+                            <div class="testimonial-info">
+                                <div class="testimonial-name">Sarah M.</div>
+                                <div class="testimonial-location">Webster Groves</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-rating">★★★★★</div>
+                        <p class="testimonial-quote">
+                            "Lawrence and his team transformed our lawn! It's never looked better. Professional, reliable, and reasonably priced."
+                        </p>
+                    </div>
+
+                    <!-- Testimonial 2 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-header">
+                            <picture>
+                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-2.webp" type="image/webp">
+                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-2.jpg" alt="John D., satisfied customer from Clayton" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                            </picture>
+                            <div class="testimonial-info">
+                                <div class="testimonial-name">John D.</div>
+                                <div class="testimonial-location">Clayton</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-rating">★★★★★</div>
+                        <p class="testimonial-quote">
+                            "I've tried several lawn services in St. Louis, and Lawrence Jackson is by far the best. They show up on time and do excellent work."
+                        </p>
+                    </div>
+
+                    <!-- Testimonial 3 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-header">
+                            <picture>
+                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-3.webp" type="image/webp">
+                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-3.jpg" alt="Emily R., satisfied customer from Kirkwood" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                            </picture>
+                            <div class="testimonial-info">
+                                <div class="testimonial-name">Emily R.</div>
+                                <div class="testimonial-location">Kirkwood</div>
+                            </div>
+                        </div>
+                        <div class="testimonial-rating">★★★★★</div>
+                        <p class="testimonial-quote">
+                            "The fertilization program made such a difference! Our neighbors keep asking what we're using. Highly recommend!"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section class="gallery-section">
+            <div class="container">
+                <h2 class="section-title">See the Transformation</h2>
+
+                <div class="before-after-slider">
+                    <!-- Before/After 1 -->
+                    <div class="before-after-item">
+                            <picture>
+                                <source srcset="<?php echo BASE_URL; ?>/assets/images/before-after-mowing-1.webp" type="image/webp">
+                                <img src="<?php echo BASE_URL; ?>/assets/images/before-after-mowing-1.jpg" alt="Lawn transformation before and after professional mowing service in University City" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
+                            </picture>
+                        <div class="before-after-labels">
+                            <span class="before-after-label">Before</span>
+                            <span class="before-after-label">After</span>
+                        </div>
+                        <p class="neighborhood-caption">University City - Complete lawn restoration</p>
+                    </div>
+
+                    <!-- Before/After 2 -->
+                    <div class="before-after-item">
+                            <picture>
+                                <source srcset="<?php echo BASE_URL; ?>/assets/images/before-after-aeration-1.webp" type="image/webp">
+                                <img src="<?php echo BASE_URL; ?>/assets/images/before-after-aeration-1.jpg" alt="Lawn transformation before and after core aeration service in Webster Groves" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
+                            </picture>
+                        <div class="before-after-labels">
+                            <span class="before-after-label">Before</span>
+                            <span class="before-after-label">After</span>
+                        </div>
+                        <p class="neighborhood-caption">Webster Groves - Core aeration treatment</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Area Map Section -->
+        <section class="service-area-section">
+            <div class="container">
+                <h2 class="section-title">Serving All of St. Louis</h2>
+
+                <div class="map-container">
+                    <div class="map-placeholder">
+                        <div class="map-placeholder-icon">🗺️</div>
+                        <p>Interactive map coming soon</p>
+                    </div>
+                </div>
+
+                <div class="neighborhood-list">
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Clayton</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Webster Groves</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Kirkwood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>University City</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Brentwood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Maplewood</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Richmond Heights</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Ladue</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Creve Coeur</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Town and Country</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Ballwin</span>
+                    </div>
+                    <div class="neighborhood-item">
+                        <span class="checkmark">✓</span>
+                        <span>Chesterfield</span>
+                    </div>
+                </div>
+
+                <p class="text-center mt-lg">Don't see your area? Call us - we may still be able to help!</p>
+            </div>
+        </section>
+
+        <!-- Final CTA Section -->
+        <section class="final-cta">
+            <div class="container">
+                <h2>Ready for a Beautiful Lawn?</h2>
+                <p class="final-cta-subtitle">Get your free quote today - no obligation</p>
+
+                <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large final-cta-button">
+                    Schedule Free Consultation
+                </a>
+
+                <p class="final-cta-phone">Or call us: <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a></p>
+            </div>
+        </section>
+    </main>
+
+    <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
+
+    <script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
 </body>
 </html>

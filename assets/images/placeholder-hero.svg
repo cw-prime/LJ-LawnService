@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#2D5016"/>
+  <text x="960" y="540" font-family="Arial, sans-serif" font-size="48" fill="white" text-anchor="middle">
+    Hero Image Placeholder
+  </text>
+  <text x="960" y="600" font-family="Arial, sans-serif" font-size="24" fill="white" text-anchor="middle">
+    Replace with actual lawn care photo
+  </text>
+</svg>

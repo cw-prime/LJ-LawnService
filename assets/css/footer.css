@@ -1,0 +1,460 @@
+/* ===================================
+   Footer Styles
+   ===================================
+   Consistent footer across all pages
+   Mobile-first responsive design
+   References variables from variables.css
+*/
+
+/* ===================================
+   Footer Structure
+   =================================== */
+
+.site-footer {
+  background-color: var(--color-dark-gray);
+  color: var(--color-white);
+  padding: var(--space-3xl) 0 var(--space-xl);
+  margin-top: auto;
+}
+
+.footer-content {
+  max-width: var(--container-desktop);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+}
+
+@media (min-width: 768px) {
+  .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 var(--space-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-content {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 var(--space-xl);
+  }
+}
+
+@media (min-width: 1440px) {
+  .footer-content {
+    max-width: var(--container-large);
+  }
+}
+
+/* ===================================
+   Footer Sections
+   =================================== */
+
+.footer-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-heading {
+  font-size: var(--text-h4);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--space-md);
+  color: var(--color-white);
+}
+
+/* About Section */
+.footer-about {
+  order: 1;
+}
+
+@media (min-width: 1024px) {
+  .footer-about {
+    order: 1;
+  }
+}
+
+.footer-logo {
+  font-size: 24px;
+  font-weight: var(--font-bold);
+  color: var(--color-white);
+  text-decoration: none;
+  margin-bottom: var(--space-md);
+  display: inline-block;
+}
+
+.footer-logo:hover {
+  color: var(--color-sage-green);
+}
+
+.footer-tagline {
+  font-size: var(--text-body);
+  line-height: var(--line-height-relaxed);
+  margin-bottom: var(--space-lg);
+  opacity: 0.9;
+}
+
+/* Quick Links Section */
+.footer-links {
+  order: 3;
+}
+
+@media (min-width: 768px) {
+  .footer-links {
+    order: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-links {
+    order: 2;
+  }
+}
+
+.footer-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: var(--text-body);
+  transition: all var(--transition-fast);
+  padding: var(--space-xs) 0;
+}
+
+.footer-link:hover {
+  color: var(--color-white);
+  transform: translateX(4px);
+}
+
+/* Contact Section */
+.footer-contact {
+  order: 2;
+}
+
+@media (min-width: 768px) {
+  .footer-contact {
+    order: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-contact {
+    order: 3;
+  }
+}
+
+.footer-contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.footer-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.footer-contact-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-sage-green);
+}
+
+.footer-contact-text {
+  font-size: var(--text-body);
+  line-height: var(--line-height-relaxed);
+}
+
+.footer-phone {
+  color: var(--color-white);
+  font-size: 20px;
+  font-weight: var(--font-bold);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-phone:hover {
+  color: var(--color-sage-green);
+}
+
+.footer-email {
+  color: var(--color-white);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-email:hover {
+  color: var(--color-sage-green);
+}
+
+.footer-address {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: var(--line-height-relaxed);
+}
+
+.footer-hours {
+  font-size: var(--text-small);
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: var(--space-xs);
+}
+
+/* ===================================
+   Social Media
+   =================================== */
+
+.footer-social {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.social-link {
+  width: 40px;
+  height: 40px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  font-size: 18px;
+}
+
+.social-link:hover {
+  background-color: var(--color-primary-green);
+  transform: translateY(-2px);
+}
+
+/* ===================================
+   Footer Bottom Bar
+   =================================== */
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  text-align: center;
+}
+
+.footer-copyright {
+  font-size: var(--text-small);
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: var(--space-md);
+}
+
+.footer-bottom-links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.footer-bottom-link {
+  font-size: var(--text-small);
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-bottom-link:hover {
+  color: var(--color-white);
+}
+
+.footer-separator {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: var(--text-small);
+}
+
+/* ===================================
+   Footer Variations
+   =================================== */
+
+/* Minimal Footer (for login pages, etc.) */
+.footer-minimal {
+  background-color: var(--color-dark-gray);
+  color: var(--color-white);
+  padding: var(--space-xl) 0;
+  text-align: center;
+}
+
+.footer-minimal-content {
+  max-width: var(--container-desktop);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+}
+
+.footer-minimal-logo {
+  font-size: 20px;
+  font-weight: var(--font-bold);
+  color: var(--color-white);
+  text-decoration: none;
+  margin-bottom: var(--space-md);
+}
+
+.footer-minimal-links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.footer-minimal-link {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: var(--text-body);
+  transition: color var(--transition-fast);
+}
+
+.footer-minimal-link:hover {
+  color: var(--color-white);
+}
+
+.footer-minimal-copyright {
+  font-size: var(--text-small);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===================================
+   Accessibility
+   =================================== */
+
+.footer-link:focus-visible,
+.footer-phone:focus-visible,
+.footer-email:focus-visible,
+.social-link:focus-visible,
+.footer-bottom-link:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+/* ===================================
+   Responsive Adjustments
+   =================================== */
+
+/* Small mobile adjustments */
+@media (max-width: 374px) {
+  .site-footer {
+    padding: var(--space-2xl) 0 var(--space-lg);
+  }
+  
+  .footer-logo {
+    font-size: 20px;
+  }
+  
+  .footer-heading {
+    font-size: 18px;
+  }
+  
+  .footer-phone {
+    font-size: 18px;
+  }
+  
+  .social-link {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+
+/* Large desktop adjustments */
+@media (min-width: 1440px) {
+  .site-footer {
+    padding: var(--space-4xl) 0 var(--space-xl);
+  }
+  
+  .footer-content {
+    gap: var(--space-3xl);
+  }
+}
+
+/* ===================================
+   Print Styles
+   =================================== */
+
+@media print {
+  .site-footer {
+    background-color: var(--color-white);
+    color: var(--color-dark-gray);
+    border-top: 1px solid #E5E7EB;
+    padding: var(--space-lg) 0;
+  }
+  
+  .footer-heading {
+    color: var(--color-dark-gray);
+  }
+  
+  .footer-logo {
+    color: var(--color-primary-green);
+  }
+  
+  .footer-link,
+  .footer-phone,
+  .footer-email {
+    color: var(--color-dark-gray);
+  }
+  
+  .footer-social {
+    display: none;
+  }
+  
+  .footer-contact-icon {
+    color: var(--color-primary-green);
+  }
+}
+
+/* ===================================
+   Footer Animations
+   =================================== */
+
+/* Fade in animation for footer sections */
+.footer-section {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.footer-section:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.footer-section:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.footer-section:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduce animations for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .footer-section {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  
+  .footer-link:hover {
+    transform: none;
+  }
+  
+  .social-link:hover {
+    transform: none;
+  }
+}

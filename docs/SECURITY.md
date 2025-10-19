@@ -6,6 +6,18 @@
 - **Compliance**: OWASP Top 10 mitigation, WCAG 2.2 AA accessibility
 - **Threat Model**: Public-facing website with authenticated user portals
 
+## Security Implementation Files
+
+The security measures documented in this file are implemented in the following PHP utility files located in `includes/` directory:
+
+- **`includes/security.php`** - CSRF protection, input validation/sanitization, rate limiting
+- **`includes/session.php`** - Session management, timeout checks, session lifecycle
+- **`includes/auth.php`** - Authentication state checks, role-based access control, login/logout
+- **`includes/headers.php`** - HTTP security headers configuration
+- **`includes/db.php`** - Database connection with prepared statements (Phase 2)
+
+See `includes/README.md` for complete function reference and usage examples.
+
 ## Authentication Security
 
 ### Password Management
@@ -25,17 +37,78 @@
 - **Timeout**: 30 minutes for clients, 15 minutes for admin
 - **Regeneration**: Regenerate session ID on login, privilege escalation, and periodically
 
+#### Implementation
+Session management is implemented in `includes/session.php` with functions for:
+- Session initialization with secure settings
+- Timeout checks (30 min for clients, 15 min for admin)
+- Session regeneration on login
+- Session destruction on logout
+- Flash messages for user feedback
+
+Usage example:
+```php
+require_once '../includes/session.php';
+init_session();
+
+if (!check_session_timeout()) {
+    header('Location: /auth/login.php');
+    exit;
+}
+```
+
 ### Rate Limiting
 - **Login Attempts**: Maximum 5 failed attempts per IP per 15 minutes
 - **Password Reset**: Maximum 3 requests per email per hour
 - **Contact Form**: Maximum 5 submissions per IP per hour
 - **Implementation**: Track attempts in database or session, exponential backoff
 
+#### Implementation
+Rate limiting is implemented in `includes/security.php` using the `rate_limits` database table. Functions:
+- `check_rate_limit($identifier, $max_attempts, $time_window)` - Check if under limit
+- `record_rate_limit_attempt($identifier)` - Record attempt
+- `reset_rate_limit($identifier)` - Reset counter on success
+
+Usage example:
+```php
+require_once '../includes/security.php';
+
+// Check rate limit before processing login
+if (!check_rate_limit('login_' . $email, 5, 900)) {
+    die('Too many login attempts. Try again in 15 minutes.');
+}
+
+// Record failed attempt
+record_rate_limit_attempt('login_' . $email);
+
+// Reset on successful login
+reset_rate_limit('login_' . $email);
+```
+
 ### Authorization
 - **RBAC**: 'client' and 'admin' roles
 - **Verification**: Check authorization on every protected page
 - **Isolation**: Clients can only access their own data
 - **Admin Access**: Separate admin login, additional authentication checks, audit logging
+
+#### Implementation
+Authentication and authorization are implemented in `includes/auth.php` with functions for:
+- Login state checks: `is_logged_in()`, `require_login()`
+- Role verification: `is_admin()`, `is_client()`, `require_admin()`
+- Data access control: `can_access_user_data($user_id)`, `require_ownership($user_id)`
+- Login/logout: `login_user($user_data)`, `logout_user()`
+
+Usage example:
+```php
+require_once '../includes/auth.php';
+
+// Require admin role
+require_admin();
+
+// Check data ownership
+if (!can_access_user_data($appointment['user_id'])) {
+    die('Access denied');
+}
+```
 
 ## Input Validation and Sanitization
 
@@ -44,6 +117,34 @@
 - Whitelist validation (define what's allowed, reject everything else)
 - Sanitize output (escape data before displaying)
 - Validate on both client-side (UX) and server-side (security)
+
+#### Validation Functions
+Implemented in `includes/security.php`:
+- `validate_email($email)` - Email format validation
+- `validate_phone($phone)` - US phone format validation
+- `validate_date($date)` - Date format validation
+- `validate_enum($value, $allowed_values)` - Whitelist validation
+- `validate_length($string, $min, $max)` - Length validation
+- `validate_required($value)` - Required field validation
+
+#### Sanitization Functions
+Implemented in `includes/security.php`:
+- `sanitize_string($string)` - HTML entity escaping
+- `sanitize_email($email)` - Email sanitization
+- `sanitize_phone($phone)` - Phone number sanitization
+- `sanitize_int($value)` - Integer sanitization
+- `sanitize_float($value)` - Float sanitization
+
+Usage example:
+```php
+// Validate input
+if (!validate_email($email)) {
+    $errors[] = 'Invalid email format';
+}
+
+// Sanitize for output
+echo sanitize_string($user_input);
+```
 
 ### SQL Injection Prevention
 - **ALWAYS** use prepared statements with parameterized queries
@@ -64,6 +165,33 @@
 - Regenerate token after use
 - Set SameSite cookie attribute to 'Strict' or 'Lax'
 
+#### Implementation
+CSRF protection is implemented in `includes/security.php` with the following functions:
+- `generate_csrf_token()` - Generate 64-character hex token
+- `get_csrf_token()` - Get or generate token for forms
+- `verify_csrf_token($token)` - Verify submitted token
+- `require_csrf_token()` - Verify token or die with error
+
+Usage example:
+```php
+// In form
+<input type="hidden" name="csrf_token" value="<?= get_csrf_token() ?>">
+
+// In processing
+require_once '../includes/security.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf_token();
+    // Process form
+}
+```
+
+**Session Handling:**
+- CSRF helpers (`generate_csrf_token()`, `get_csrf_token()`, `verify_csrf_token()`) have built-in session management:
+  - If `session.php` is loaded first, they use `init_session()` for full secure session settings
+  - If `session.php` is not loaded, they fall back to `session_start()` with minimal secure settings
+  - This prevents fatal errors when CSRF helpers are used before session initialization
+- For best security, include `session.php` before `security.php` to get full secure session settings
+
 ### File Upload Security
 - Validate file type: Check MIME type and extension (whitelist)
 - Validate file size: Maximum 5MB
@@ -80,6 +208,21 @@ Set in `.htaccess` or PHP:
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Content-Security-Policy`: Restrict script sources
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (after SSL working)
+
+#### Implementation
+HTTP security headers are implemented in `includes/headers.php` and automatically set when the file is included. Headers include:
+- X-Frame-Options: DENY
+- X-Content-Type-Options: nosniff
+- X-XSS-Protection: 1; mode=block
+- Referrer-Policy: strict-origin-when-cross-origin
+- Content-Security-Policy: (restrictive policy)
+- Strict-Transport-Security: (production only)
+
+Usage:
+```php
+// Include at very top of page (before any output)
+require_once '../includes/headers.php';
+```
 
 ## Credential Management
 
@@ -369,3 +512,44 @@ Pre-launch security review:
 - Phishing simulation exercises
 - Secure coding practices for developers
 - Incident response training for IT staff
+
+## Security Implementation Checklist
+
+When implementing new features, ensure:
+
+### Every Page
+- [ ] Include `headers.php` at the very top (before any output)
+- [ ] Include `session.php` and call `init_session()`
+- [ ] Check session timeout with `check_session_timeout()`
+
+### Protected Pages
+- [ ] Include `auth.php` and call `require_login()`
+- [ ] For admin pages, call `require_admin()`
+- [ ] Check data ownership with `can_access_user_data()` before displaying user data
+
+### Forms
+- [ ] Include CSRF token: `<input type="hidden" name="csrf_token" value="<?= get_csrf_token() ?>">` (works with or without session.php)
+- [ ] Verify CSRF token on submission: `require_csrf_token()` (has internal session fallback)
+- [ ] Validate all inputs using `validate_*()` functions
+- [ ] Sanitize all outputs using `sanitize_*()` functions
+- [ ] For best security, include `session.php` before `security.php` to get full secure session settings
+
+### Database Queries
+- [ ] Use prepared statements via `fetch_one()`, `fetch_all()`, `execute_insert()`, `execute_update()`
+- [ ] Never concatenate user input into SQL queries
+- [ ] Validate data types before querying (e.g., ensure ID is integer)
+
+### Authentication
+- [ ] Use `hash_password()` for password hashing (bcrypt)
+- [ ] Use `verify_password()` for password verification
+- [ ] Implement rate limiting with `check_rate_limit()` for login attempts
+- [ ] Log authentication events with `log_auth_event()`
+- [ ] Regenerate session ID on login with `regenerate_session_id()`
+
+### Error Handling
+- [ ] Never expose database errors to users
+- [ ] Log errors to error_log, not to screen
+- [ ] Display generic error messages to users
+- [ ] In production, disable error display in config.php
+
+See `includes/README.md` for complete implementation guide and examples.

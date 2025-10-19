@@ -1,0 +1,82 @@
+# Lawrence Jackson Lawn Service - robots.txt
+# Instructions for web crawlers and search engines
+
+# Allow all crawlers to access the site
+User-agent: *
+Allow: /
+
+# Block access to sensitive directories
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /includes/
+Disallow: /sql/
+Disallow: /design/
+Disallow: /docs/
+Disallow: /uploads/
+
+# Block access to configuration files
+Disallow: /*.ini$
+Disallow: /*.log$
+Disallow: /*.conf$
+Disallow: /*.config$
+
+# Block access to test files
+Disallow: /test_*
+Disallow: /*test*
+
+# Block access to development files
+Disallow: /*.dev
+Disallow: /*.development
+
+# Sitemap location
+Sitemap: https://ljlawn.com/sitemap.xml
+
+# Crawl delay (optional, adjust as needed)
+Crawl-delay: 1
+
+# Specific instructions for major search engines
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /includes/
+Disallow: /sql/
+Disallow: /design/
+Disallow: /docs/
+Disallow: /uploads/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /includes/
+Disallow: /sql/
+Disallow: /design/
+Disallow: /docs/
+Disallow: /uploads/
+
+User-agent: Slurp
+Allow: /
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /includes/
+Disallow: /sql/
+Disallow: /design/
+Disallow: /docs/
+Disallow: /uploads/
+
+# Block common bots that don't follow rules
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: BacklinkCrawler
+Disallow: /
