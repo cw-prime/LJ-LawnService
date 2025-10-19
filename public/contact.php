@@ -142,7 +142,7 @@ $csrf_token = get_csrf_token();
                     <div class="method-card">
                         <div class="method-icon">📞</div>
                         <h3>Call Us</h3>
-                        <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="method-phone">
+                        <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="method-phone">
                             <?php echo BUSINESS_PHONE; ?>
                         </a>
                         <div class="method-hours">
@@ -530,7 +530,7 @@ $csrf_token = get_csrf_token();
             <div class="container">
                 <h3 class="text-contact">Prefer to Text?</h3>
                 <p class="text-center">
-                    Text us at <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a>
+                    Text us at <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a>
                 </p>
                 <p class="text-center">
                     We respond to texts during business hours

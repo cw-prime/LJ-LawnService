@@ -246,6 +246,18 @@
 
       // Check each rule
       for (const rule of field.rules) {
+        // Special handling for required file inputs - check before other file rules
+        if (input.type === 'file' && rule.type === 'required') {
+          const files = input.files;
+          if (files.length === 0) {
+            isValid = false;
+            errorMessage = errorMessages.required;
+            break;
+          }
+          // Skip to next rule since this one passed
+          continue;
+        }
+
         const result = this.validateRule(rule, value, input);
 
         if (!result.isValid) {
@@ -281,24 +293,9 @@
 
       let isValid;
 
-      if (rule.type === 'fileSize' || rule.type === 'fileType' || rule.type === 'maxFiles') {
-        // File validation
+      if (rule.type === 'fileSize' || rule.type === 'fileType') {
+        // File validation (excluding maxFiles)
         const files = input.files;
-
-        if (files.length === 0 && rule.type === 'required') {
-          return { isValid: false, message: errorMessages.required };
-        }
-
-        // Check max files
-        if (rule.type === 'maxFiles') {
-          isValid = validator(files.length, rule.value);
-          if (!isValid) {
-            return {
-              isValid: false,
-              message: `Please upload no more than ${rule.value} files.`
-            };
-          }
-        }
 
         if (files.length > 0) {
           for (const file of files) {
@@ -318,6 +315,16 @@
           }
         }
 
+        return { isValid: true };
+      } else if (rule.type === 'maxFiles') {
+        // Handle maxFiles without using validator
+        const files = input.files;
+        if (files.length > rule.value) {
+          return {
+            isValid: false,
+            message: `Please upload no more than ${rule.value} files.`
+          };
+        }
         return { isValid: true };
       } else {
         // Text/input validation
@@ -575,10 +582,4 @@
     FormValidator: FormValidator
   };
 
-  // Auto-initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
 })();

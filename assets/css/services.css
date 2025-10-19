@@ -14,12 +14,18 @@
   background-image: url('../images/placeholder-hero.jpg');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
   padding: var(--space-3xl) 0;
   text-align: center;
   color: var(--color-white);
   position: relative;
   margin-top: 64px; /* Account for fixed header */
+}
+
+/* Apply parallax effect only on desktop for performance */
+@media (min-width: 768px) {
+  .services-hero {
+    background-attachment: fixed;
+  }
 }
 
 .services-hero::before {

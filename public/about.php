@@ -423,7 +423,7 @@ $canonical_url = BASE_URL . '/about';
                     <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large">
                         Get Free Quote
                     </a>
-                    <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
+                    <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
                         Call <?php echo BUSINESS_PHONE; ?>
                     </a>
                 </div>

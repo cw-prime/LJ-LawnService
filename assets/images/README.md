@@ -144,54 +144,43 @@ During development, the following placeholder images are used:
 
 These should be replaced with actual photos of Lawrence Jackson's lawn service.
 
-## Image Implementation Status
+## Current Image Inventory
 
-### Comment 1: Broken Image References - RESOLVED ✅
-All image references in the PHP templates have been verified and are now working correctly. The following images are present with both WebP and JPEG formats:
+The following placeholder images are currently available in the assets/images directory. These are temporary placeholders pending real assets:
 
 **Testimonial Images:**
-- `testimonial-customer-1.{webp,jpg}` - Sarah M. from Webster Groves
-- `testimonial-customer-2.{webp,jpg}` - John D. from Clayton
-- `testimonial-customer-3.{webp,jpg}` - Emily R. from Kirkwood
-- `testimonial-customer-4.{webp,jpg}` - Robert Thompson from Ladue
+- `testimonial-customer-1.{webp,jpg,svg}` - Placeholder for customer testimonial
+- `testimonial-customer-2.{webp,jpg,svg}` - Placeholder for customer testimonial
+- `testimonial-customer-3.{webp,jpg,svg}` - Placeholder for customer testimonial
+- `testimonial-customer-4.{webp,jpg,svg}` - Placeholder for customer testimonial
 
 **Team Images:**
-- `lawrence-jackson-headshot.{webp,jpg}` - Founder and Owner
-- `team-member-1.{webp,jpg}` - Michael Rodriguez, Lead Technician
-- `team-member-2.{webp,jpg}` - Sarah Chen, Customer Service Manager
+- `lawrence-jackson-headshot.{webp,jpg,svg}` - Placeholder for founder headshot
+- `team-member-1.{webp,jpg,svg}` - Placeholder for team member photo
+- `team-member-2.{webp,jpg,svg}` - Placeholder for team member photo
 
 **Before/After Images:**
-- `before-after-mowing-1.{webp,jpg}` - Lawn mowing transformation
-- `before-after-aeration-1.{webp,jpg}` - Core aeration treatment
-- `before-after-fertilization-1.{webp,jpg}` - Fertilization program results
-- `before-after-weed-control-1.{webp,jpg}` - Weed control treatment
+- `before-after-mowing-1.{webp,jpg,svg}` - Placeholder for mowing before/after
+- `before-after-aeration-1.{webp,jpg,svg}` - Placeholder for aeration before/after
+- `before-after-fertilization-1.{webp,jpg,svg}` - Placeholder for fertilization before/after
+- `before-after-weed-control-1.{webp,jpg,svg}` - Placeholder for weed control before/after
 
 **Signature:**
-- `lawrence-signature.{webp,jpg}` - Lawrence Jackson's signature
+- `lawrence-signature.{webp,jpg,svg}` - Placeholder for signature
+
+**Placeholder Images:**
+- `placeholder-hero.{webp,jpg,svg}` - Hero section placeholder (1920×1080px, ≤100KB)
+- `placeholder-service-mowing.{webp,jpg}` - Mowing service placeholder (800×600px, ≤50KB)
+- `placeholder-service-fertilization.{webp,jpg}` - Fertilization service placeholder (800×600px, ≤50KB)
+- `placeholder-service-aeration.{webp,jpg}` - Aeration service placeholder (800×600px, ≤50KB)
+- `placeholder-service-weed-control.{webp,jpg}` - Weed control service placeholder (800×600px, ≤50KB)
 
 All images include:
 - Proper WebP source with JPEG fallback using `<picture>` elements
 - Explicit `width` and `height` attributes to prevent CLS
 - Descriptive alt text for accessibility
-- `loading="lazy"` and `decoding="async"` for performance
-
-### Comment 2: Lazy Loading Standardization - COMPLETED ✅
-Standardized lazy-loading approach across the site:
-
-**Changes Made:**
-1. Removed unused `initLazyLoading()` function from `assets/js/main.js`
-2. Removed the function call from the main `init()` sequence
-3. Added `decoding="async"` attribute to all images with `loading="lazy"`
-4. Confirmed all below-the-fold images use native lazy loading
-5. Verified no images use the `data-src` pattern
-
-**Implementation:**
-- All images now use native `loading="lazy"` for simplicity and broad support
-- Hero/above-the-fold images do not use lazy loading to avoid LCP delays
-- All lazy-loaded images include `decoding="async"` for additional performance optimization
-- No double-handling of images occurs between native and JS-based approaches
-
-The site now has a consistent, maintainable lazy-loading strategy that follows modern best practices.
+- `loading="lazy"` and `decoding="async"` for performance (where appropriate)
+- Optimized file sizes as per performance targets
 
 ## Licensing
 

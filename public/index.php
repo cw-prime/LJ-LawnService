@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large">
                         Get Free Quote
                     </a>
-                    <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
+                    <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
                         Call Now: <?php echo BUSINESS_PHONE; ?>
                     </a>
                 </div>
@@ -315,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Schedule Free Consultation
                 </a>
 
-                <p class="final-cta-phone">Or call us: <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a></p>
+                <p class="final-cta-phone">Or call us: <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a></p>
             </div>
         </section>
     </main>

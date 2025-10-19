@@ -51,7 +51,7 @@ header('HTTP/1.0 500 Internal Server Error');
                         <a href="<?php echo BASE_URL; ?>/" class="btn btn-primary">
                             Return to Homepage
                         </a>
-                        <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary">
+                        <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary">
                             Call Us: <?php echo BUSINESS_PHONE; ?>
                         </a>
                     </div>

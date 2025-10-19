@@ -18,12 +18,18 @@
   background-image: url('../images/placeholder-hero.jpg');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
   text-align: center;
   color: var(--color-white);
   padding: var(--space-xl) var(--space-md);
   margin-top: 64px; /* Account for fixed header */
   position: relative;
+}
+
+/* Apply parallax effect only on desktop for performance */
+@media (min-width: 768px) {
+  .hero {
+    background-attachment: fixed;
+  }
 }
 
 .hero::before {
@@ -570,27 +576,27 @@
   .hero {
     padding: var(--space-lg) var(--space-sm);
   }
-  
+
   .hero h1 {
     font-size: 36px;
   }
-  
+
   .hero-subtitle {
     font-size: 16px;
   }
-  
+
   .section-title {
     font-size: 28px;
   }
-  
+
   .service-card {
     padding: var(--space-md);
   }
-  
+
   .stat-number {
     font-size: 40px;
   }
-  
+
   .final-cta {
     padding: var(--space-3xl) 0;
   }
@@ -601,15 +607,15 @@
   .hero {
     min-height: 100vh;
   }
-  
+
   .hero-content {
     max-width: 900px;
   }
-  
+
   .service-grid {
     gap: var(--space-2xl);
   }
-  
+
   .testimonial-carousel {
     gap: var(--space-xl);
   }
@@ -627,16 +633,16 @@
     padding: var(--space-xl) 0;
     margin-top: 0;
   }
-  
+
   .hero::before {
     display: none;
   }
-  
+
   .scroll-indicator,
   .hero-cta-buttons {
     display: none;
   }
-  
+
   .services-section,
   .social-proof,
   .gallery-section,
@@ -644,13 +650,13 @@
   .final-cta {
     padding: var(--space-lg) 0;
   }
-  
+
   .service-card {
     box-shadow: none;
     border: 1px solid #E5E7EB;
     break-inside: avoid;
   }
-  
+
   .testimonial-card {
     box-shadow: none;
     border: 1px solid #E5E7EB;
@@ -681,11 +687,11 @@
     transform: none;
     transition: none;
   }
-  
+
   .scroll-indicator {
     animation: none;
   }
-  
+
   .service-card:hover {
     transform: none;
   }

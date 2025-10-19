@@ -27,7 +27,7 @@ $current_year = date('Y');
             <p class="footer-tagline">
                 Your trusted St. Louis lawn care experts
             </p>
-            
+
             <!-- Social Media -->
             <div class="footer-social">
                 <a href="#" class="social-link" aria-label="Facebook" target="_blank" rel="noopener">
@@ -47,7 +47,7 @@ $current_year = date('Y');
                 </a>
             </div>
         </div>
-        
+
         <!-- Quick Links Section -->
         <div class="footer-section footer-links">
             <h3 class="footer-heading">Quick Links</h3>
@@ -86,7 +86,7 @@ $current_year = date('Y');
                 </ul>
             </nav>
         </div>
-        
+
         <!-- Contact Info Section -->
         <div class="footer-section footer-contact">
             <h3 class="footer-heading">Contact Info</h3>
@@ -95,12 +95,12 @@ $current_year = date('Y');
                 <div class="footer-contact-item">
                     <div class="footer-contact-icon">📞</div>
                     <div class="footer-contact-text">
-                        <a href="tel:<?php echo defined('BUSINESS_PHONE') ? str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE) : '3142583229'; ?>" class="footer-phone">
+                        <a href="tel:+1<?php echo defined('BUSINESS_PHONE') ? str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE) : '3142583229'; ?>" class="footer-phone">
                             <?php echo defined('BUSINESS_PHONE') ? BUSINESS_PHONE : '314-258-3229'; ?>
                         </a>
                     </div>
                 </div>
-                
+
                 <!-- Email -->
                 <div class="footer-contact-item">
                     <div class="footer-contact-icon">✉️</div>
@@ -110,7 +110,7 @@ $current_year = date('Y');
                         </a>
                     </div>
                 </div>
-                
+
                 <!-- Address -->
                 <div class="footer-contact-item">
                     <div class="footer-contact-icon">📍</div>
@@ -120,7 +120,7 @@ $current_year = date('Y');
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Hours -->
                 <div class="footer-contact-item">
                     <div class="footer-contact-icon">🕐</div>
@@ -134,14 +134,14 @@ $current_year = date('Y');
             </div>
         </div>
     </div>
-    
+
     <!-- Footer Bottom Bar -->
     <div class="footer-bottom">
         <div class="container">
             <div class="footer-copyright">
                 © <?php echo $current_year; ?> <?php echo defined('BUSINESS_NAME') ? BUSINESS_NAME : 'Lawrence Jackson Lawn Service'; ?>. All rights reserved.
             </div>
-            
+
             <div class="footer-bottom-links">
                 <a href="<?php echo BASE_URL; ?>/privacy" class="footer-bottom-link">
                     Privacy Policy

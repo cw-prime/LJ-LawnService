@@ -835,7 +835,7 @@ $canonical_url = BASE_URL . '/services';
                     Get Free Quote
                 </a>
 
-                <p class="services-bottom-cta-phone">Or call us: <a href="tel:<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a></p>
+                <p class="services-bottom-cta-phone">Or call us: <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a></p>
             </div>
         </section>
     </main>
