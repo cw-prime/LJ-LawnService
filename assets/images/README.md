@@ -1,234 +1,112 @@
-# Lawrence Jackson Lawn Service - Image Assets
+# LJ Lawn Service — Image Assets (Accurate Inventory)
 
-This directory contains all image assets used throughout the website, organized by category.
+This directory houses all image assets currently committed to the repository. The goal is to ensure zero image 404s across the site, provide performant fallbacks, and preserve accessibility.
 
-## Directory Structure
+Key usage patterns across the site:
+- Use the `<picture>` element with a WebP `<source>` and JPEG `<img>` fallback.
+- Keep descriptive `alt` text, and explicit `width` and `height` to avoid CLS.
+- CSS heroes reference `../images/placeholder-hero.jpg` which exists and is optimized.
 
-```
-assets/images/
-├── logos/              # Company logos and branding
-├── icons/              # UI icons and small graphics
-├── heroes/             # Full-width hero images
-├── services/           # Service-related images
-├── gallery/            # Before/after gallery images
-├── team/               # Team member photos
-├── testimonials/       # Customer testimonial photos
-├── neighborhoods/      # Service area neighborhood images
-└── favicon/            # Favicon and app icons
-```
+Note: Some category subfolders exist only as placeholders for future organization. The files below reflect exactly what is committed today.
 
-## Image Specifications
+## Current Inventory (committed now)
 
-### General Guidelines
-- **Format**: Use WebP format with JPEG fallback for better performance
-- **Dimensions**: Follow the specifications below for each category
-- **File Size**: Optimize to <50KB for most images, <100KB for hero images
-- **Alt Text**: Always include descriptive alt text for accessibility
-- **Responsive**: Use appropriate srcset and sizes attributes
-- **Lazy Loading**: Apply loading="lazy" to images below the fold
+Top-level images (used by public pages and CSS):
 
-### Image Categories
+- Placeholder hero:
+  - `placeholder-hero.{webp,jpg,svg}`
 
-#### Logos (`logos/`)
-- **Primary Logo**: 300×100px
-- **Logo Variants**: Include versions for different backgrounds
-- **Files**: 
-  - `logo-primary.svg` (vector format)
-  - `logo-primary.png` (PNG with transparency)
-  - `logo-dark.png` (for light backgrounds)
-  - `logo-light.png` (for dark backgrounds)
+- Testimonials (avatars):
+  - `testimonial-customer-1.{webp,jpg,svg}`
+  - `testimonial-customer-2.{webp,jpg,svg}`
+  - `testimonial-customer-3.{webp,jpg,svg}`
+  - `testimonial-customer-4.{webp,jpg,svg}`
 
-#### Icons (`icons/`)
-- **Size**: 24×24px, 32×32px, and 48×48px variants
-- **Format**: SVG preferred, PNG fallback
-- **Files**:
-  - `phone.svg`, `email.svg`, `location.svg`
-  - `checkmark.svg`, `warning.svg`, `error.svg`
-  - `social-facebook.svg`, `social-instagram.svg`, etc.
+- Team:
+  - `lawrence-jackson-headshot.{webp,jpg,svg}`
+  - `lawrence-signature.{webp,jpg,svg}`
+  - `team-member-1.{webp,jpg,svg}`
+  - `team-member-2.{webp,jpg,svg}`
 
-#### Heroes (`heroes/`)
-- **Dimensions**: 1920×1080px (16:9 aspect ratio)
-- **Subject**: High-quality lawn care scenes
-- **Files**:
-  - `placeholder-hero.jpg` (Homepage hero)
-  - `placeholder-hero.webp` (WebP version)
+- Before/After (gallery blocks):
+  - `before-after-mowing-1.{webp,jpg,svg}`
+  - `before-after-aeration-1.{webp,jpg,svg}`
+  - `before-after-fertilization-1.{webp,jpg,svg}`
+  - `before-after-weed-control-1.{webp,jpg,svg}`
 
-#### Services (`services/`)
-- **Dimensions**: 800×600px (4:3 aspect ratio)
-- **Subject**: Professional lawn care equipment and results
-- **Files**:
-  - `placeholder-service-mowing.jpg` (Lawn mowing service)
-  - `placeholder-service-mowing.webp` (WebP version)
-  - `placeholder-service-fertilization.jpg` (Fertilization service)
-  - `placeholder-service-fertilization.webp` (WebP version)
-  - `placeholder-service-aeration.jpg` (Aeration service)
-  - `placeholder-service-aeration.webp` (WebP version)
-  - `placeholder-service-weed-control.jpg` (Weed control service)
-  - `placeholder-service-weed-control.webp` (WebP version)
+- Service placeholders:
+  - `placeholder-service-mowing.{webp,jpg}`
+  - `placeholder-service-fertilization.{webp,jpg}`
+  - `placeholder-service-aeration.{webp,jpg}`
+  - `placeholder-service-weed-control.{webp,jpg}`
 
-#### Gallery (`gallery/`)
-- **Dimensions**: 800×600px (4:3 aspect ratio)
-- **Subject**: Before/after transformations
-- **Files**:
-  - `before-after-mowing-1.jpg` (Mowing before/after)
-  - `before-after-mowing-1.webp` (WebP version)
-  - `before-after-fertilization-1.jpg` (Fertilization before/after)
-  - `before-after-fertilization-1.webp` (WebP version)
-  - `before-after-aeration-1.jpg` (Aeration before/after)
-  - `before-after-aeration-1.webp` (WebP version)
-  - `before-after-weed-control-1.jpg` (Weed control before/after)
-  - `before-after-weed-control-1.webp` (WebP version)
+Existing subfolders (currently placeholders with .gitkeep):
+- `gallery/`
+- `icons/`
+- `logos/`
+- `services/`
+- `team/`
 
-#### Team (`team/`)
-- **Dimensions**: 400×400px (1:1 aspect ratio)
-- **Subject**: Professional headshots
-- **Files**:
-  - `lawrence-jackson-headshot.jpg` (Founder headshot)
-  - `lawrence-jackson-headshot.webp` (WebP version)
-  - `lawrence-signature.jpg` (Signature)
-  - `lawrence-signature.webp` (WebP version)
-  - `team-member-1.jpg` (Team member photo)
-  - `team-member-1.webp` (WebP version)
-  - `team-member-2.jpg` (Team member photo)
-  - `team-member-2.webp` (WebP version)
+No other image categories (e.g., neighborhoods, favicon sets) are committed at this time.
 
-#### Testimonials (`testimonials/`)
-- **Dimensions**: 120×120px (1:1 aspect ratio)
-- **Subject**: Customer photos (with permission)
-- **Files**:
-  - `testimonial-customer-1.jpg` (Customer testimonial)
-  - `testimonial-customer-1.webp` (WebP version)
-  - `testimonial-customer-2.jpg` (Customer testimonial)
-  - `testimonial-customer-2.webp` (WebP version)
-  - `testimonial-customer-3.jpg` (Customer testimonial)
-  - `testimonial-customer-3.webp` (WebP version)
-  - `testimonial-customer-4.jpg` (Customer testimonial)
-  - `testimonial-customer-4.webp` (WebP version)
+## Status and Intent
 
-#### Neighborhoods (`neighborhoods/`)
-- **Dimensions**: 600×400px (3:2 aspect ratio)
-- **Subject**: St. Louis neighborhood landmarks
-- **Files**:
-  - `neighborhood-clayton.jpg`
-  - `neighborhood-webster-groves.jpg`
-  - `neighborhood-kirkwood.jpg`
-  - etc.
+- The above images are sufficient to prevent any 404s in:
+  - `public/index.php`
+  - `public/about.php`
+  - `public/services.php`
+  - CSS backgrounds in `assets/css/homepage.css` and `assets/css/services.css`
+- Hero background uses `assets/images/placeholder-hero.jpg` (CSS background-image). WebP is also available for future progressive enhancement when/if refactoring markup to `<picture>`.
 
-#### Favicon (`favicon/`)
-- **Files**:
-  - `favicon.ico` (16×16px, 32×32px)
-  - `favicon-16x16.png`
-  - `favicon-32x32.png`
-  - `apple-touch-icon.png` (180×180px)
-  - `site.webmanifest`
+All assets are optimized within target budgets:
+- Heroes ≤ 100KB
+- Others ≤ 50KB
 
-## Image Optimization
+## Usage Conventions
 
-### Compression
-- Use tools like TinyPNG, ImageOptim, or Squoosh
-- Target 70-80% quality for JPEGs
-- Use lossless compression for PNGs
+- Prefer WebP with JPEG fallback:
+  ```html
+  <picture>
+    <source srcset="<?php echo BASE_URL; ?>/assets/images/example.webp" type="image/webp">
+    <img src="<?php echo BASE_URL; ?>/assets/images/example.jpg"
+         alt="Descriptive alt text"
+         width="800" height="400"
+         loading="lazy" decoding="async">
+  </picture>
+  ```
+- Include explicit dimensions to prevent CLS.
+- Keep alt text descriptive and concise.
+- Use `loading="lazy"` and `decoding="async"` for non-critical images.
 
-### Responsive Images
-- Use `srcset` attribute for multiple resolutions
-- Use `sizes` attribute to guide browser selection
-- Example:
-```html
-<img src="image-800w.jpg"
-     srcset="image-400w.jpg 400w, image-800w.jpg 800w, image-1200w.jpg 1200w"
-     sizes="(max-width: 600px) 100vw, 50vw"
-     alt="Description of image">
-```
+## Licensing and Sources
 
-### WebP Format
-- Create WebP versions of all images
-- Use `<picture>` element for fallback:
-```html
-<picture>
-  <source srcset="image.webp" type="image/webp">
-  <img src="image.jpg" alt="Description of image">
-</picture>
-```
+These images are placeholders pending final assets. When replacing with production imagery:
+- Use licensed sources (Unsplash, Pexels, Pixabay, or paid stock) or original photography with permission.
+- Maintain a `CREDITS.md` (if applicable) noting source, author, and license.
+- Ensure customer/team photos have written consent where required.
 
-## Current Image Inventory
+## Updating Inventory
 
-The following images are currently available in the assets/images directory:
+When adding or replacing images:
+1. Optimize (target ≤ 50KB; hero ≤ 100KB).
+2. Export both `.webp` and `.jpg` variants (SVG optional where vector is appropriate).
+3. Keep lowercase, hyphenated filenames.
+4. Update references in PHP templates and CSS if filenames change.
+5. Update this README to reflect the exact, current inventory.
 
-**Testimonial Images:**
-- `testimonial-customer-1.{webp,jpg,svg}` - Customer testimonial avatar
-- `testimonial-customer-2.{webp,jpg,svg}` - Customer testimonial avatar
-- `testimonial-customer-3.{webp,jpg,svg}` - Customer testimonial avatar
-- `testimonial-customer-4.{webp,jpg,svg}` - Customer testimonial avatar
+## Verification
 
-**Team Images:**
-- `lawrence-jackson-headshot.{webp,jpg,svg}` - Founder headshot
-- `lawrence-signature.{webp,jpg,svg}` - Signature
-- `team-member-1.{webp,jpg,svg}` - Team member photo
-- `team-member-2.{webp,jpg,svg}` - Team member photo
+To validate the site has zero image 404s, run:
+- `verify_images.php` in the project root (CLI-friendly HTML report listing presence and size thresholds).
+- Manually load:
+  - `/public/index.php`
+  - `/public/about.php`
+  - `/public/services.php`
+  and confirm:
+  - No 404s (Network tab).
+  - Hero backgrounds render.
+  - Testimonial avatars and before/after images load.
+  - CLS avoided (dimensions present).
+  - Alt text present for a11y.
 
-**Before/After Images:**
-- `before-after-mowing-1.{webp,jpg,svg}` - Mowing before/after
-- `before-after-aeration-1.{webp,jpg,svg}` - Aeration before/after
-- `before-after-fertilization-1.{webp,jpg,svg}` - Fertilization before/after
-- `before-after-weed-control-1.{webp,jpg,svg}` - Weed control before/after
-
-**Placeholder Images:**
-- `placeholder-hero.{webp,jpg,svg}` - Hero section placeholder (1920×1080px)
-- `placeholder-service-mowing.{webp,jpg}` - Mowing service placeholder (800×600px)
-- `placeholder-service-fertilization.{webp,jpg}` - Fertilization service placeholder (800×600px)
-- `placeholder-service-aeration.{webp,jpg}` - Aeration service placeholder (800×600px)
-- `placeholder-service-weed-control.{webp,jpg}` - Weed control service placeholder (800×600px)
-
-All images include:
-- Proper WebP source with JPEG fallback using `<picture>` elements
-- Explicit `width` and `height` attributes to prevent CLS
-- Descriptive alt text for accessibility
-- `loading="lazy"` and `decoding="async"` for performance (where appropriate)
-- Optimized file sizes as per performance targets
-
-## Licensing
-
-All images should have appropriate licensing:
-- **Stock Photos**: Use licensed stock photos from Unsplash, Pexels, or Pixabay
-- **Custom Photos**: Use actual photos of Lawrence Jackson's work
-- **Team Photos**: Use professional headshots with permission
-- **Customer Photos**: Use only with explicit written permission
-
-## Alt Text Guidelines
-
-Alt text should be descriptive and concise:
-- **Good**: "Professional lawn mower cutting grass on residential property in St. Louis"
-- **Bad**: "lawn", "image", "photo"
-
-For decorative images, use empty alt text: `alt=""`
-
-## File Naming Convention
-
-Use lowercase with hyphens:
-- `service-mowing.jpg` (not `Service_Mowing.jpg` or `service mowing.jpg`)
-- `lawrence-jackson-headshot.jpg` (not `LawrenceJackson.jpg`)
-- `before-after-aeration-1.jpg` (not `aeration_before_after.jpg`)
-
-## Image Credits
-
-Keep track of image sources and credits:
-- Stock photos: Include source and photographer
-- Custom photos: Include date and location
-- Team photos: Include photographer credit
-
-## Updating Images
-
-When updating images:
-1. Optimize the new image
-2. Create WebP version
-3. Update responsive srcset if needed
-4. Test on different screen sizes
-5. Verify alt text is appropriate
-6. Update any references in documentation
-
-## Storage Considerations
-
-- Monitor total image size to stay within hosting limits
-- Consider using a CDN for production deployment
-- Implement proper backup strategy for image assets
-- Regular review and cleanup of unused images
+This document reflects the real, current state of `assets/images/` as committed.
