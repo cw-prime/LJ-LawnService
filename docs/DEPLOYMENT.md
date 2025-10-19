@@ -58,7 +58,8 @@
    - Test HTTPS access
 
 7. **Configure .htaccess:**
-   - Ensure `.htaccess` exists in staging root
+   - Copy example configuration: `cp public/.htaccess.example public/.htaccess`
+   - Edit `public/.htaccess` for staging environment
    - Force HTTPS redirect (after SSL is installed)
 
 8. **Test Staging Environment:**
@@ -113,6 +114,8 @@
    - cPanel → SSL/TLS Status
    - Find production domain
    - Click "Run AutoSSL"
+   - Copy example configuration: `cp public/.htaccess.example public/.htaccess`
+   - Edit `public/.htaccess` for production environment
    - Force HTTPS redirect in `.htaccess`
 
 8. **Set File Permissions:**
@@ -133,6 +136,44 @@
    - Make executable: `chmod +x /home/username/scripts/backup-database.sh`
    - Test script
 
+**backup-database.sh script contents:**
+```bash
+#!/bin/bash
+
+# Database Backup Script for LJ Lawn Service
+# Store this script outside web root for security
+
+# Configuration
+DB_NAME="username_lj_production"
+DB_USER="username_lj_prod_user"
+DB_PASS="your_database_password"
+DB_HOST="localhost"
+BACKUP_DIR="/home/username/backups/database"
+DATE=$(date +"%Y%m%d_%H%M%S")
+BACKUP_FILE="$BACKUP_DIR/lj_lawn_service_$DATE.sql"
+RETENTION_DAYS=30
+
+# Create backup directory if it doesn't exist
+mkdir -p "$BACKUP_DIR"
+
+# Create database backup
+mysqldump --single-transaction --routines --triggers \
+    -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" > "$BACKUP_FILE"
+
+# Compress backup
+gzip "$BACKUP_FILE"
+
+# Remove backups older than retention period
+find "$BACKUP_DIR" -name "*.sql.gz" -mtime +$RETENTION_DAYS -delete
+
+# Log backup result
+if [ $? -eq 0 ]; then
+    echo "$(date): Database backup successful: ${BACKUP_FILE}.gz" >> /home/username/logs/backup.log
+else
+    echo "$(date): Database backup failed" >> /home/username/logs/backup.log
+fi
+```
+
 2. **Set Up Cron Job:**
    - cPanel → Cron Jobs
    - Add new cron job:
@@ -149,6 +190,41 @@
    - Location: `/home/username/scripts/backup-full-site.sh`
    - Make executable: `chmod +x /home/username/scripts/backup-full-site.sh`
 
+**backup-full-site.sh script contents:**
+```bash
+#!/bin/bash
+
+# Full Site Backup Script for LJ Lawn Service
+# Store this script outside web root for security
+
+# Configuration
+SITE_DIR="/home/username/public_html"
+BACKUP_DIR="/home/username/backups/full"
+DATE=$(date +"%Y%m%d_%H%M%S")
+BACKUP_FILE="$BACKUP_DIR/lj_lawn_service_full_$DATE.tar.gz"
+RETENTION_WEEKS=8
+EXCLUDE_DIRS="--exclude='backups' --exclude='logs' --exclude='design' --exclude='docs' --exclude='.git'"
+
+# Create backup directory if it doesn't exist
+mkdir -p "$BACKUP_DIR"
+
+# Create full site backup
+tar -czf "$BACKUP_FILE" -C "$(dirname "$SITE_DIR")" "$(basename "$SITE_DIR")" $EXCLUDE_DIRS
+
+# Remove backups older than retention period
+find "$BACKUP_DIR" -name "*.tar.gz" -mtime +$((RETENTION_WEEKS * 7)) -delete
+
+# Log backup result
+if [ $? -eq 0 ]; then
+    echo "$(date): Full site backup successful: $BACKUP_FILE" >> /home/username/logs/backup.log
+else
+    echo "$(date): Full site backup failed" >> /home/username/logs/backup.log
+fi
+
+# Optional: Send backup to offsite storage
+# scp "$BACKUP_FILE" user@backup-server:/backups/lj_lawn_service/
+```
+
 2. **Set Up Weekly Cron Job:**
    - cPanel → Cron Jobs
    - Add new cron job:
@@ -158,6 +234,16 @@
      - Month: *
      - Weekday: 0 (Sunday)
      - Command: `/home/username/scripts/backup-full-site.sh`
+
+### Important Security Notes
+
+- Store backup scripts outside the web root directory
+- Set appropriate permissions: `chmod 700 /home/username/scripts/`
+- Ensure backup directory is not web-accessible
+- Use strong, unique database passwords
+- Consider encrypting backups for sensitive data
+- Test backup restoration regularly
+- Monitor backup logs for failures
 
 ## Deployment Workflow
 

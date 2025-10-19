@@ -66,7 +66,13 @@ This project provides Lawrence Jackson Lawn Service with a professional online p
    chmod 600 includes/config.php
    ```
 
-7. Access the site via local development server or staging URL
+7. Set up .htaccess configuration:
+   ```bash
+   cp public/.htaccess.example public/.htaccess
+   # Edit public/.htaccess as needed for your environment
+   ```
+
+8. Access the site via local development server or staging URL
 
 ### Configuration
 

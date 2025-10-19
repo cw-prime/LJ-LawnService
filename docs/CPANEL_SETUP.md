@@ -108,6 +108,8 @@
 - `/home/username/scripts/backup-full-site.sh`
 - Make executable: `chmod +x`
 
+**Important:** Sample script contents are provided in `docs/DEPLOYMENT.md`. Copy and customize these scripts with your actual database credentials and paths.
+
 **Set Up Cron Jobs:**
 - cPanel → Advanced → Cron Jobs
 
@@ -118,6 +120,12 @@
 **Weekly Full Site Backup:**
 - Minute: 0, Hour: 3, Day: *, Month: *, Weekday: 0
 - Command: `/home/username/scripts/backup-full-site.sh`
+
+**Security Notes:**
+- Store scripts outside web root (in /home/username/scripts/)
+- Set permissions: `chmod 700 /home/username/scripts/`
+- Ensure backup directories are not web-accessible
+- Test scripts manually before scheduling with cron
 
 ### 9. Security Configuration
 

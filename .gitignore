@@ -8,6 +8,7 @@ includes/config.php
 *-credentials.php
 db-config.php
 database-config.php
+/var/www/config/lj_lawn_config.php
 .env
 
 # cPanel and Server-Specific
@@ -51,7 +52,7 @@ package-lock.json
 # Environment-Specific
 # .htaccess - Allow specific .htaccess files, but ignore root ones if needed
 # !public/.htaccess  # Uncomment if you want to commit public/.htaccess
-# !.htaccess.example  # Uncomment if you have an example file
+!public/.htaccess.example
 !includes/.htaccess
 
 # Security
@@ -67,3 +68,4 @@ package-lock.json
 !sql/schema.sql
 !sql/seed-data.sql
 !sql/migrations/
+!sql/migrations/*.sql

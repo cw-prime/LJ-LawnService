@@ -219,6 +219,358 @@ All responses return JSON with consistent structure:
   ```
 - **Rate limit**: 5 submissions per IP per hour
 
+### Registration Endpoint
+
+**POST /auth/register-ajax.php**
+- **Purpose**: Register new client account via AJAX
+- **Authentication**: None (public endpoint)
+- **Request**:
+  ```json
+  {
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john@example.com",
+    "phone": "314-555-0200",
+    "password": "securePassword123",
+    "password_confirm": "securePassword123",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response (success)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "user_id": 123,
+      "message": "Registration successful! Please check your email to verify your account."
+    }
+  }
+  ```
+- **Rate limit**: 3 registrations per IP per hour
+
+### Password Reset Endpoint
+
+**POST /auth/reset-password-ajax.php**
+- **Purpose**: Request password reset via email
+- **Authentication**: None (public endpoint)
+- **Request**:
+  ```json
+  {
+    "email": "john@example.com",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response (success)**:
+  ```json
+  {
+    "success": true,
+    "message": "Password reset link sent to your email"
+  }
+  ```
+- **Rate limit**: 3 requests per email per hour
+
+### Profile Management Endpoints
+
+**GET /client/api/get-profile.php**
+- **Purpose**: Retrieve client profile information
+- **Authentication**: Required (client)
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "user_id": 123,
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "john@example.com",
+      "phone": "314-555-0200",
+      "properties": [
+        {
+          "id": 5,
+          "address": "123 Main St, St. Louis, MO",
+          "property_type": "residential",
+          "lot_size": "0.25 acres"
+        }
+      ]
+    }
+  }
+  ```
+
+**POST /client/api/update-profile.php**
+- **Purpose**: Update client profile information
+- **Authentication**: Required (client)
+- **Request**:
+  ```json
+  {
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone": "314-555-0200",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "message": "Profile updated successfully"
+  }
+  ```
+
+### Property Management Endpoints
+
+**POST /client/api/add-property.php**
+- **Purpose**: Add new property to client account
+- **Authentication**: Required (client)
+- **Request**:
+  ```json
+  {
+    "address": "456 Oak Ave, St. Louis, MO",
+    "property_type": "residential",
+    "lot_size": "0.5 acres",
+    "special_instructions": "Side gate is locked",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "property_id": 8,
+      "message": "Property added successfully"
+    }
+  }
+  ```
+
+**POST /client/api/update-property.php**
+- **Purpose**: Update existing property information
+- **Authentication**: Required (client)
+- **Request**:
+  ```json
+  {
+    "property_id": 5,
+    "address": "123 Main St, St. Louis, MO",
+    "property_type": "residential",
+    "lot_size": "0.3 acres",
+    "special_instructions": "Please use back gate",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "message": "Property updated successfully"
+  }
+  ```
+
+### Service Management Endpoints
+
+**GET /public/api/get-services.php**
+- **Purpose**: Retrieve available lawn care services
+- **Authentication**: None (public endpoint)
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "services": [
+        {
+          "id": 1,
+          "name": "Lawn Mowing",
+          "description": "Regular lawn mowing service",
+          "base_price": "45.00",
+          "duration_minutes": 60
+        },
+        {
+          "id": 2,
+          "name": "Lawn Treatment",
+          "description": "Fertilizer and weed control",
+          "base_price": "85.00",
+          "duration_minutes": 90
+        }
+      ]
+    }
+  }
+  ```
+
+**GET /public/api/get-service-pricing.php**
+- **Purpose**: Calculate service pricing based on property size
+- **Authentication**: None (public endpoint)
+- **Request parameters**: `service_id`, `lot_size`
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "service_id": 1,
+      "service_name": "Lawn Mowing",
+      "base_price": "45.00",
+      "calculated_price": "67.50",
+      "price_factors": {
+        "lot_size": "0.5 acres",
+        "size_multiplier": "1.5"
+      }
+    }
+  }
+  ```
+
+### Admin Client Management Endpoints
+
+**GET /admin/api/get-clients.php**
+- **Purpose**: Retrieve all clients (admin view)
+- **Authentication**: Required (admin only)
+- **Request parameters**: `search`, `status`, `limit`, `offset`
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "clients": [
+        {
+          "id": 123,
+          "first_name": "John",
+          "last_name": "Doe",
+          "email": "john@example.com",
+          "phone": "314-555-0200",
+          "status": "active",
+          "registration_date": "2025-01-15",
+          "total_appointments": 8,
+          "properties_count": 2
+        }
+      ],
+      "total_count": 45
+    }
+  }
+  ```
+
+**GET /admin/api/get-client-details.php**
+- **Purpose**: Retrieve detailed client information
+- **Authentication**: Required (admin only)
+- **Request parameters**: `client_id`
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "client": {
+        "id": 123,
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john@example.com",
+        "phone": "314-555-0200",
+        "status": "active",
+        "registration_date": "2025-01-15"
+      },
+      "properties": [
+        {
+          "id": 5,
+          "address": "123 Main St, St. Louis, MO",
+          "property_type": "residential",
+          "lot_size": "0.25 acres"
+        }
+      ],
+      "recent_appointments": [
+        {
+          "id": 42,
+          "service_name": "Lawn Mowing",
+          "appointment_date": "2025-11-15",
+          "status": "completed",
+          "actual_cost": "45.00"
+        }
+      ]
+    }
+  }
+  ```
+
+**POST /admin/api/update-client-status.php**
+- **Purpose**: Change client account status
+- **Authentication**: Required (admin only)
+- **Request**:
+  ```json
+  {
+    "client_id": 123,
+    "status": "suspended",
+    "reason": "Payment overdue",
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "message": "Client status updated successfully"
+  }
+  ```
+
+### Admin Analytics Endpoints
+
+**GET /admin/api/get-dashboard-stats.php**
+- **Purpose**: Retrieve dashboard statistics
+- **Authentication**: Required (admin only)
+- **Request parameters**: `period` (week, month, quarter, year)
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "period": "month",
+      "stats": {
+        "total_appointments": 156,
+        "completed_appointments": 142,
+        "pending_appointments": 8,
+        "cancelled_appointments": 6,
+        "total_revenue": "7,850.00",
+        "new_clients": 12,
+        "active_clients": 89
+      },
+      "chart_data": {
+        "appointments_by_day": [
+          {"date": "2025-11-01", "count": 12},
+          {"date": "2025-11-02", "count": 15}
+        ],
+        "revenue_by_service": [
+          {"service": "Lawn Mowing", "revenue": "4,500.00"},
+          {"service": "Lawn Treatment", "revenue": "3,350.00"}
+        ]
+      }
+    }
+  }
+  ```
+
+**GET /admin/api/get-revenue-report.php**
+- **Purpose**: Generate detailed revenue report
+- **Authentication**: Required (admin only)
+- **Request parameters**: `start_date`, `end_date`, `group_by` (day, week, month)
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "period": {
+        "start_date": "2025-11-01",
+        "end_date": "2025-11-30"
+      },
+      "summary": {
+        "total_revenue": "7,850.00",
+        "total_appointments": 156,
+        "average_revenue_per_appointment": "50.32"
+      },
+      "breakdown": [
+        {
+          "date": "2025-11-01",
+          "revenue": "450.00",
+          "appointments": 9,
+          "services": [
+            {"name": "Lawn Mowing", "count": 6, "revenue": "270.00"},
+            {"name": "Lawn Treatment", "count": 3, "revenue": "180.00"}
+          ]
+        }
+      ]
+    }
+  }
+  ```
+
 ## Security Considerations
 
 ### CSRF Protection

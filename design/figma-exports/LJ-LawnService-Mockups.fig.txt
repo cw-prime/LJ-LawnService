@@ -1,2 +1,0 @@
-PLACEHOLDER: `LJ-LawnService-Mockups.fig`
-This is a text placeholder for the Figma .fig export. Replace with the real `.fig` file exported from Figma after using "Paste to Figma".
