@@ -42,6 +42,12 @@
 
     // Initialize file upload drag and drop
     initFileUploadDragDrop();
+
+    // Initialize password strength indicator
+    initPasswordStrength();
+
+    // Initialize flash message auto-dismiss
+    initFlashMessages();
   }
 
   /**
@@ -470,6 +476,60 @@
         }
       }
     });
+  }
+
+  /**
+   * Initialize password strength indicator
+   */
+  function initPasswordStrength() {
+    // Check if password strength script is loaded
+    if (typeof window.PasswordStrength !== 'undefined' && window.PasswordStrength.init) {
+      window.PasswordStrength.init();
+    }
+  }
+
+  /**
+   * Initialize flash message auto-dismiss functionality
+   */
+  function initFlashMessages() {
+    // Find all flash messages
+    const flashMessages = document.querySelectorAll('.flash-message');
+
+    if (flashMessages.length === 0) {
+      return; // No flash messages found
+    }
+
+    flashMessages.forEach(function(message) {
+      // Auto-dismiss after 5 seconds
+      const dismissTimer = setTimeout(function() {
+        dismissFlashMessage(message);
+      }, 5000);
+
+      // Manual dismiss on close button click
+      const closeButton = message.querySelector('.flash-close');
+      if (closeButton) {
+        closeButton.addEventListener('click', function() {
+          clearTimeout(dismissTimer);
+          dismissFlashMessage(message);
+        });
+      }
+    });
+
+    /**
+     * Dismiss a flash message with animation
+     * @param {HTMLElement} messageElement - The flash message element
+     */
+    function dismissFlashMessage(messageElement) {
+      // Add dismissing class for fade-out animation
+      messageElement.classList.add('dismissing');
+
+      // Remove from DOM after animation completes
+      setTimeout(function() {
+        if (messageElement.parentNode) {
+          messageElement.parentNode.removeChild(messageElement);
+        }
+      }, 300);
+    }
   }
 
   /**

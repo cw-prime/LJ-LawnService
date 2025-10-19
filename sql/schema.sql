@@ -17,6 +17,7 @@ USE lj_lawnservice;
 
 -- Drop tables in reverse dependency order for clean reinstall
 DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS rate_limits;
 DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS appointments;
 DROP TABLE IF EXISTS properties;
@@ -114,11 +115,22 @@ CREATE TABLE password_resets (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Temporary password reset tokens (1-hour expiration, single-use)';
 
--- 6. audit_log table - Security and action audit trail
+-- 6. rate_limits table - Rate limiting for authentication and form submissions
+CREATE TABLE rate_limits (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    identifier VARCHAR(255) NOT NULL COMMENT 'Email address or IP address',
+    attempt_count INT DEFAULT 1,
+    first_attempt_time DATETIME NOT NULL,
+    last_attempt_time DATETIME NOT NULL,
+    INDEX idx_identifier (identifier),
+    INDEX idx_last_attempt_time (last_attempt_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Rate limiting for authentication and form submissions';
+
+-- 7. audit_log table - Security and action audit trail
 CREATE TABLE audit_log (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
-    action VARCHAR(100) NOT NULL,
+    event_type VARCHAR(100) NOT NULL,
     entity_type VARCHAR(50) NULL,
     entity_id INT NULL,
     ip_address VARCHAR(45) NULL COMMENT 'Supports IPv6',
@@ -126,7 +138,7 @@ CREATE TABLE audit_log (
     details TEXT NULL COMMENT 'For JSON data',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_user_id (user_id),
-    INDEX idx_action (action),
+    INDEX idx_event_type (event_type),
     INDEX idx_created_at (created_at),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Security and action audit trail';

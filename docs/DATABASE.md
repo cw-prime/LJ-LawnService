@@ -102,7 +102,7 @@
 - **Columns**:
   - `id` (INT, PRIMARY KEY, AUTO_INCREMENT)
   - `user_id` (INT, NULL, FOREIGN KEY → users.id)
-  - `action` (VARCHAR(100), NOT NULL)
+  - `event_type` (VARCHAR(100), NOT NULL)
   - `entity_type` (VARCHAR(50), NULL)
   - `entity_id` (INT, NULL)
   - `ip_address` (VARCHAR(45), NULL)
@@ -151,6 +151,135 @@ WHERE appointment_date = ?
   AND status IN ('confirmed', 'pending')
   AND id != ?;
 ```
+
+## Authentication Queries
+
+### User Registration
+
+**Check Email Uniqueness:**
+```sql
+SELECT id FROM users WHERE email = ?;
+```
+If returns a row, email is already registered.
+
+**Create New User:**
+```sql
+INSERT INTO users (email, password_hash, first_name, last_name, phone, role, status, email_verified)
+VALUES (?, ?, ?, ?, ?, 'client', 'active', FALSE);
+```
+Use `execute_insert()` to get the new user ID.
+
+### User Login
+
+**Fetch User by Email:**
+```sql
+SELECT id, email, password_hash, first_name, last_name, phone, role, status
+FROM users
+WHERE email = ? AND status = 'active';
+```
+Returns user data if email exists and account is active.
+
+**Update Last Login:**
+```sql
+UPDATE users SET last_login = NOW() WHERE id = ?;
+```
+Called after successful login.
+
+### Password Reset
+
+**Create Reset Token:**
+```sql
+INSERT INTO password_resets (user_id, token, expires_at, used)
+VALUES (?, ?, ?, FALSE);
+```
+Token expires 1 hour from creation.
+
+**Validate Reset Token:**
+```sql
+SELECT pr.id, pr.user_id, pr.token, u.email, u.first_name
+FROM password_resets pr
+JOIN users u ON pr.user_id = u.id
+WHERE pr.token = ? AND pr.used = FALSE AND pr.expires_at > NOW();
+```
+Returns token data if valid, unused, and not expired.
+
+**Update Password:**
+```sql
+UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?;
+```
+Called after password reset validation.
+
+**Mark Token as Used:**
+```sql
+UPDATE password_resets SET used = TRUE WHERE token = ?;
+```
+Prevents token reuse.
+
+**Clean Up Expired Tokens:**
+```sql
+DELETE FROM password_resets WHERE expires_at < NOW() OR used = TRUE;
+```
+Should be run periodically via cron job.
+
+### Rate Limiting
+
+**Check Rate Limit:**
+```sql
+SELECT attempt_count, first_attempt_time, last_attempt_time
+FROM rate_limits
+WHERE identifier = ?;
+```
+Used by `check_rate_limit()` function.
+
+**Record Attempt:**
+```sql
+-- If record exists:
+UPDATE rate_limits
+SET attempt_count = attempt_count + 1, last_attempt_time = NOW()
+WHERE identifier = ?;
+
+-- If record doesn't exist:
+INSERT INTO rate_limits (identifier, attempt_count, first_attempt_time, last_attempt_time)
+VALUES (?, 1, NOW(), NOW());
+```
+
+**Reset Rate Limit:**
+```sql
+DELETE FROM rate_limits WHERE identifier = ?;
+```
+
+**Clean Up Old Entries:**
+```sql
+DELETE FROM rate_limits WHERE last_attempt_time < DATE_SUB(NOW(), INTERVAL 24 HOUR);
+```
+
+### Audit Logging
+
+**Log Authentication Event:**
+```sql
+INSERT INTO audit_log (event_type, user_id, ip_address, user_agent, details, created_at)
+VALUES (?, ?, ?, ?, ?, NOW());
+```
+Details stored as JSON string.
+
+**Query Recent Login Attempts:**
+```sql
+SELECT * FROM audit_log
+WHERE event_type IN ('login', 'login_failed')
+AND created_at > DATE_SUB(NOW(), INTERVAL 24 HOUR)
+ORDER BY created_at DESC;
+```
+
+**Query Failed Logins for User:**
+```sql
+SELECT * FROM audit_log
+WHERE event_type = 'login_failed'
+AND JSON_EXTRACT(details, '$.email') = ?
+ORDER BY created_at DESC
+LIMIT 10;
+```
+
+These queries are used by the authentication system implemented in Phase 5.
 
 ## Migration Strategy
 

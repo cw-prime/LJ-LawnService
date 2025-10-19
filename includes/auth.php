@@ -18,6 +18,7 @@ if (!defined('LJ_LAWN_SERVICE')) {
 
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/security.php';
 
 /**
  * Authentication State Check Functions
@@ -257,7 +258,7 @@ function get_current_user_role() {
  * @return array|null User data or null if not logged in
  */
 // Shared cache variable at file scope
-static $cached_user_data = null;
+$cached_user_data = null;
 
 function get_current_user_data() {
     global $cached_user_data;
@@ -274,7 +275,7 @@ function get_current_user_data() {
     // Fetch user from database
     $user_id = get_current_user_id();
     $sql = "SELECT id, first_name, last_name, email, role, phone, created_at, updated_at, last_login
-            FROM users WHERE id = ? AND is_active = 1";
+            FROM users WHERE id = ? AND status = 'active'";
 
     $user = fetch_one($sql, [$user_id]);
 

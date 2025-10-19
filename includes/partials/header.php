@@ -13,6 +13,13 @@ if (!defined('LJ_LAWN_SERVICE')) {
 // Include config for constants
 require_once __DIR__ . '/../config.php';
 
+// Include auth for login state check
+require_once __DIR__ . '/../auth.php';
+
+// Initialize session
+require_once __DIR__ . '/../session.php';
+init_session();
+
 /**
  * Determine current page for active navigation state
  */
@@ -87,9 +94,28 @@ $current_page = getCurrentPage();
             <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary">
                 Get Free Quote
             </a>
-            <a href="<?php echo BASE_URL; ?>/auth/login.php" class="btn btn-secondary">
-                Client Login
-            </a>
+            <?php if (is_logged_in()): ?>
+                <!-- User is logged in -->
+                <div class="user-menu">
+                    <a href="#" class="user-menu-toggle">
+                        Welcome, <?php echo sanitize_string($_SESSION['first_name']); ?>
+                        <span class="user-menu-arrow">▼</span>
+                    </a>
+                    <div class="user-menu-dropdown">
+                        <?php if (is_admin()): ?>
+                            <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="user-menu-link">Admin Dashboard</a>
+                        <?php else: ?>
+                            <a href="<?php echo BASE_URL; ?>/client/dashboard.php" class="user-menu-link">Client Dashboard</a>
+                        <?php endif; ?>
+                        <a href="<?php echo BASE_URL; ?>/auth/logout.php" class="user-menu-link logout">Logout</a>
+                    </div>
+                </div>
+            <?php else: ?>
+                <!-- User is not logged in -->
+                <a href="<?php echo BASE_URL; ?>/auth/login.php" class="btn btn-secondary">
+                    Client Login
+                </a>
+            <?php endif; ?>
         </div>
 
         <!-- Mobile Hamburger Menu -->
@@ -141,9 +167,23 @@ $current_page = getCurrentPage();
             <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary">
                 Get Free Quote
             </a>
-            <a href="<?php echo BASE_URL; ?>/auth/login.php" class="btn btn-secondary">
-                Client Login
-            </a>
+            <?php if (is_logged_in()): ?>
+                <!-- User is logged in -->
+                <div class="mobile-user-info">
+                    <p class="mobile-user-welcome">Welcome, <?php echo sanitize_string($_SESSION['first_name']); ?></p>
+                    <?php if (is_admin()): ?>
+                        <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="btn btn-secondary">Admin Dashboard</a>
+                    <?php else: ?>
+                        <a href="<?php echo BASE_URL; ?>/client/dashboard.php" class="btn btn-secondary">Client Dashboard</a>
+                    <?php endif; ?>
+                    <a href="<?php echo BASE_URL; ?>/auth/logout.php" class="btn btn-logout">Logout</a>
+                </div>
+            <?php else: ?>
+                <!-- User is not logged in -->
+                <a href="<?php echo BASE_URL; ?>/auth/login.php" class="btn btn-secondary">
+                    Client Login
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 </header>

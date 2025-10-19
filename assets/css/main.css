@@ -40,6 +40,7 @@
 @import 'about.css';
 @import 'services.css';
 @import 'contact.css';
+@import 'auth.css'; /* Authentication pages styles */
 
 /* ===================================
    Global Styles
