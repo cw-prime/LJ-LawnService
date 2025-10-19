@@ -1,0 +1,2 @@
+PLACEHOLDER: `admin-panel-variant-1-SELECTED.png`
+Replace this file with the real 2x PNG export from Google Stitch. Filename must be exactly `admin-panel-variant-1-SELECTED.png`.

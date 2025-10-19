@@ -1,0 +1,612 @@
+/* CLIENT DASHBOARD VARIANT 1 CSS */
+/* This is a placeholder CSS file. The actual styles should be generated in Google Stitch using the provided prompt. */
+/* Replace this content with the exported CSS from Stitch after generating the design. */
+
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    color: #1F2937;
+    background: #F9FAFB;
+}
+
+.dashboard-header {
+    background: #2D5016;
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+}
+
+.nav-links a:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #E8F5E9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #2D5016;
+}
+
+.notification-badge {
+    background: #EF4444;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.dashboard-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.dashboard-content {
+    display: grid;
+    gap: 2rem;
+}
+
+.dashboard-overview h1 {
+    color: #2D5016;
+    margin-bottom: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.stat-card h3 {
+    color: #2D5016;
+    margin-bottom: 1rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2D5016;
+    margin-bottom: 0.5rem;
+}
+
+.upcoming-appointments h2,
+.quick-actions h2,
+.service-history h2,
+.property-info h2,
+.active-plans h2,
+.notifications h2,
+.payment-info h2,
+.support h2 {
+    color: #2D5016;
+    margin-bottom: 1.5rem;
+}
+
+.appointment-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.appointment-card.featured {
+    border: 2px solid #2D5016;
+    position: relative;
+}
+
+.appointment-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+.service-icon {
+    font-size: 2rem;
+    background: #E8F5E9;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.appointment-details h3 {
+    margin-bottom: 0.5rem;
+    color: #1F2937;
+}
+
+.date-time,
+.address {
+    margin-bottom: 0.25rem;
+    color: #6B7280;
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status.confirmed {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.status.pending {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status.completed {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.technician-info {
+    text-align: center;
+}
+
+.tech-photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-bottom: 0.5rem;
+}
+
+.appointment-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-outline {
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background: #2D5016;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1B3A0F;
+}
+
+.btn-secondary {
+    background: #6B7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4B5563;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #6B7280;
+    border: 2px solid #6B7280;
+}
+
+.btn-outline:hover {
+    background: #6B7280;
+    color: white;
+}
+
+.calendar-link {
+    color: #2D5016;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.calendar-link:hover {
+    text-decoration: underline;
+}
+
+.quick-actions {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    text-align: center;
+    padding: 2rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.action-card:hover {
+    border-color: #2D5016;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.action-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.action-card h3 {
+    color: #2D5016;
+    margin-bottom: 0.5rem;
+}
+
+.action-card p {
+    color: #6B7280;
+    margin-bottom: 1.5rem;
+}
+
+.service-history {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.history-table {
+    margin-bottom: 1.5rem;
+}
+
+.history-header,
+.history-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.history-header {
+    font-weight: 600;
+    color: #2D5016;
+    border-bottom: 2px solid #E5E7EB;
+}
+
+.btn-link {
+    color: #2D5016;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.view-all-link {
+    color: #2D5016;
+    text-decoration: none;
+    font-weight: 600;
+    display: block;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.view-all-link:hover {
+    text-decoration: underline;
+}
+
+.property-info,
+.active-plans,
+.notifications,
+.payment-info {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.property-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+}
+
+.property-details h3 {
+    color: #2D5016;
+    margin-bottom: 1rem;
+}
+
+.property-details p {
+    margin-bottom: 0.5rem;
+    color: #6B7280;
+}
+
+.property-photos img {
+    width: 150px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.plan-card {
+    border: 1px solid #E5E7EB;
+    padding: 2rem;
+    border-radius: 8px;
+}
+
+.plan-card h3 {
+    color: #2D5016;
+    margin-bottom: 1rem;
+}
+
+.plan-card ul {
+    margin-bottom: 1.5rem;
+}
+
+.plan-card li {
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.plan-card li:before {
+    content: "✓";
+    color: #2D5016;
+    font-weight: bold;
+    position: absolute;
+    left: 0;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notification-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: 1rem;
+    background: #F9FAFB;
+    border-radius: 8px;
+}
+
+.notification-icon {
+    font-size: 1.5rem;
+}
+
+.notification-content p {
+    margin-bottom: 0.25rem;
+}
+
+.notification-time {
+    color: #6B7280;
+    font-size: 0.9rem;
+}
+
+.mark-read {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6B7280;
+}
+
+.payment-methods {
+    margin-bottom: 2rem;
+}
+
+.payment-method {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    background: #F9FAFB;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.card-icon {
+    font-size: 1.5rem;
+}
+
+.default-badge {
+    background: #2D5016;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.support {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.support-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.support-option {
+    text-align: center;
+    padding: 2rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+
+.support-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.support-option h3 {
+    color: #2D5016;
+    margin-bottom: 0.5rem;
+}
+
+.support-option p {
+    color: #6B7280;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-footer {
+    background: #1F2937;
+    color: white;
+    padding: 2rem;
+    margin-top: 3rem;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .nav-links {
+        display: none; /* Mobile menu would go here */
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .appointment-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-header,
+    .history-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .property-card {
+        grid-template-columns: 1fr;
+    }
+
+    .notification-item {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .payment-method {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .support-options {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+}

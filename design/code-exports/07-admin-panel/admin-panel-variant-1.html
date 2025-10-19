@@ -1,0 +1,484 @@
+<!-- ADMIN PANEL VARIANT 1: Calendar View More Prominent -->
+<!-- This is a placeholder HTML file. The actual design should be generated in Google Stitch using the provided prompt. -->
+<!-- Replace this content with the exported HTML from Stitch after generating the design. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawrence Jackson Lawn Service - Admin Panel Variant 1</title>
+    <link rel="stylesheet" href="admin-panel-variant-1.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">LJ Lawn Service</div>
+                <div class="user-info">
+                    <div class="avatar">LJ</div>
+                    <div class="user-details">
+                        <div class="name">Lawrence Jackson</div>
+                        <div class="role">Admin</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#appointments" class="nav-item">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-label">Appointments</span>
+                </a>
+                <a href="#clients" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">Clients</span>
+                </a>
+                <a href="#services" class="nav-item">
+                    <span class="nav-icon">🔧</span>
+                    <span class="nav-label">Services</span>
+                </a>
+                <a href="#reports" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-label">Reports</span>
+                </a>
+                <a href="#settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn">
+                    <span class="btn-icon">🚪</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Home -->
+            <div class="page-section active" id="dashboard-section">
+                <header class="page-header">
+                    <h1>Dashboard</h1>
+                    <div class="header-actions">
+                        <select class="date-range-select">
+                            <option value="7days">Last 7 days</option>
+                            <option value="30days">Last 30 days</option>
+                            <option value="month">This Month</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <button class="btn-primary">Add Appointment</button>
+                    </div>
+                </header>
+
+                <!-- Summary Statistics -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-content">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Today's Appointments</div>
+                            <div class="stat-trend positive">+2 from yesterday</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-content">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">Pending Requests</div>
+                            <a href="#" class="stat-link">View All</a>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-content">
+                            <div class="stat-value">127</div>
+                            <div class="stat-label">Total Clients</div>
+                            <div class="stat-trend positive">+5 this week</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <div class="stat-value">$12,450</div>
+                            <div class="stat-label">Monthly Revenue</div>
+                            <div class="stat-trend positive">+12% from last month</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Schedule -->
+                <div class="schedule-section">
+                    <h2>Today's Schedule</h2>
+                    <div class="schedule-timeline">
+                        <div class="timeline-item">
+                            <div class="time">9:00 AM</div>
+                            <div class="appointment-card">
+                                <div class="appointment-header">
+                                    <span class="service-type">Lawn Mowing</span>
+                                    <span class="status confirmed">Confirmed</span>
+                                </div>
+                                <div class="appointment-details">
+                                    <div class="client-name">John Smith</div>
+                                    <div class="address">123 Main St, St. Louis, MO</div>
+                                </div>
+                                <div class="appointment-actions">
+                                    <button class="btn-link">Call</button>
+                                    <button class="btn-link">View</button>
+                                    <button class="btn-link">Complete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">11:00 AM</div>
+                            <div class="appointment-card">
+                                <div class="appointment-header">
+                                    <span class="service-type">Fertilization</span>
+                                    <span class="status en-route">En Route</span>
+                                </div>
+                                <div class="appointment-details">
+                                    <div class="client-name">Sarah Johnson</div>
+                                    <div class="address">456 Oak Ave, St. Louis, MO</div>
+                                </div>
+                                <div class="appointment-actions">
+                                    <button class="btn-link">Call</button>
+                                    <button class="btn-link">View</button>
+                                    <button class="btn-link">Complete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">2:00 PM</div>
+                            <div class="appointment-card">
+                                <div class="appointment-header">
+                                    <span class="service-type">Aeration</span>
+                                    <span class="status pending">Pending</span>
+                                </div>
+                                <div class="appointment-details">
+                                    <div class="client-name">Mike Davis</div>
+                                    <div class="address">789 Pine St, St. Louis, MO</div>
+                                </div>
+                                <div class="appointment-actions">
+                                    <button class="btn-link">Call</button>
+                                    <button class="btn-link">View</button>
+                                    <button class="btn-link">Confirm</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#appointments" class="view-all-link">View Full Calendar</a>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <h2>Recent Activity</h2>
+                    <div class="activity-feed">
+                        <div class="activity-item">
+                            <div class="activity-icon">📅</div>
+                            <div class="activity-content">
+                                <p>New booking request from Jane Doe</p>
+                                <span class="activity-time">5 min ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">✅</div>
+                            <div class="activity-content">
+                                <p>Appointment completed: 123 Main St</p>
+                                <span class="activity-time">1 hour ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">💳</div>
+                            <div class="activity-content">
+                                <p>Payment received: $85</p>
+                                <span class="activity-time">2 hours ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">👤</div>
+                            <div class="activity-content">
+                                <p>New client registered: Bob Wilson</p>
+                                <span class="activity-time">3 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="view-all-link">View All Activity</a>
+                </div>
+
+                <!-- Quick Stats Chart -->
+                <div class="chart-section">
+                    <h2>Appointments This Month</h2>
+                    <div class="chart-placeholder">
+                        <p>Bar chart showing appointments per day</p>
+                        <p>Legend: Completed (green), Cancelled (red), Pending (yellow)</p>
+                    </div>
+                </div>
+
+                <!-- Pending Actions -->
+                <div class="actions-section">
+                    <h2>Requires Your Attention</h2>
+                    <div class="action-items">
+                        <div class="action-item">
+                            <div class="action-icon">📋</div>
+                            <div class="action-content">
+                                <p>8 booking requests awaiting confirmation</p>
+                                <button class="btn-secondary">Review</button>
+                            </div>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-icon">💰</div>
+                            <div class="action-content">
+                                <p>3 invoices unpaid over 30 days</p>
+                                <button class="btn-secondary">Send Reminder</button>
+                            </div>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-icon">💬</div>
+                            <div class="action-content">
+                                <p>2 client messages unread</p>
+                                <button class="btn-secondary">View Messages</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Page -->
+            <div class="page-section" id="appointments-section">
+                <header class="page-header">
+                    <h1>Appointments</h1>
+                    <div class="header-actions">
+                        <button class="btn-primary">Add New Appointment</button>
+                    </div>
+                </header>
+
+                <div class="view-toggles">
+                    <button class="view-toggle active" data-view="calendar">Calendar View</button>
+                    <button class="view-toggle" data-view="list">List View</button>
+                    <button class="view-toggle" data-view="map">Map View</button>
+                </div>
+
+                <div class="filters-section">
+                    <div class="filters">
+                        <select class="filter-select">
+                            <option value="all">All Status</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <select class="filter-select">
+                            <option value="all">All Services</option>
+                            <option value="mowing">Mowing</option>
+                            <option value="fertilization">Fertilization</option>
+                            <option value="aeration">Aeration</option>
+                            <option value="weed-control">Weed Control</option>
+                        </select>
+                        <input type="text" class="search-input" placeholder="Search by client name or address">
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="calendar-view active">
+                    <div class="calendar-placeholder">
+                        <p>Full calendar widget (month view default)</p>
+                        <p>Appointments shown as colored blocks on dates</p>
+                        <p>Color-coded by status or service type</p>
+                        <p>Click appointment to view details in modal</p>
+                        <p>Drag-and-drop to reschedule</p>
+                    </div>
+                </div>
+
+                <!-- List View -->
+                <div class="list-view">
+                    <div class="appointments-table">
+                        <div class="table-header">
+                            <span>Date/Time</span>
+                            <span>Client</span>
+                            <span>Service</span>
+                            <span>Address</span>
+                            <span>Status</span>
+                            <span>Actions</span>
+                        </div>
+                        <div class="table-row">
+                            <span>Oct 20, 2:00 PM</span>
+                            <span>John Smith</span>
+                            <span>Lawn Mowing</span>
+                            <span>123 Main St</span>
+                            <span class="status confirmed">Confirmed</span>
+                            <div class="row-actions">
+                                <button class="btn-link">View</button>
+                                <button class="btn-link">Edit</button>
+                                <button class="btn-link">Cancel</button>
+                            </div>
+                        </div>
+                        <!-- More rows would be here -->
+                    </div>
+                    <div class="bulk-actions">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="select-all">
+                            <span>Select All</span>
+                        </label>
+                        <button class="btn-secondary" disabled>Mark Complete</button>
+                        <button class="btn-secondary" disabled>Send Reminder</button>
+                        <button class="btn-outline" disabled>Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div class="map-view">
+                    <div class="map-placeholder">
+                        <p>Interactive map of St. Louis</p>
+                        <p>Pins for each appointment, color-coded by status</p>
+                        <p>Click pin to see appointment details</p>
+                        <p>Route optimization button</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other sections would be implemented similarly -->
+            <div class="page-section" id="clients-section">
+                <h1>Clients</h1>
+                <p>Clients management interface would go here</p>
+            </div>
+
+            <div class="page-section" id="services-section">
+                <h1>Services</h1>
+                <p>Services management interface would go here</p>
+            </div>
+
+            <div class="page-section" id="reports-section">
+                <h1>Reports</h1>
+                <p>Reports and analytics would go here</p>
+            </div>
+
+            <div class="page-section" id="settings-section">
+                <h1>Settings</h1>
+                <p>Settings interface would go here</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Appointment Detail Modal -->
+    <div class="modal" id="appointment-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Appointment Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="appointment-detail">
+                    <div class="detail-section">
+                        <h3>Client Information</h3>
+                        <p><strong>Name:</strong> John Smith</p>
+                        <p><strong>Phone:</strong> <a href="tel:314-555-0123">314-555-0123</a></p>
+                        <p><strong>Email:</strong> john@example.com</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Service Details</h3>
+                        <p><strong>Service:</strong> Lawn Mowing</p>
+                        <p><strong>Date & Time:</strong> October 20, 2023 at 2:00 PM</p>
+                        <p><strong>Address:</strong> 123 Main St, St. Louis, MO 63101</p>
+                        <p><strong>Special Instructions:</strong> Please use side gate</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Property Information</h3>
+                        <p><strong>Size:</strong> Medium (5,000-10,000 sq ft)</p>
+                        <p><strong>Photos:</strong> <a href="#" class="btn-link">View Photos</a></p>
+                        <p><strong>Notes:</strong> Previous service completed satisfactorily</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Pricing & Status</h3>
+                        <p><strong>Estimated Cost:</strong> $45</p>
+                        <p><strong>Actual Cost:</strong> <input type="number" value="45" step="0.01"></p>
+                        <p><strong>Payment Status:</strong> <select>
+                            <option>Pending</option>
+                            <option>Paid</option>
+                            <option>Overdue</option>
+                        </select></p>
+                        <p><strong>Status:</strong> <select>
+                            <option>Pending</option>
+                            <option>Confirmed</option>
+                            <option>En Route</option>
+                            <option>Completed</option>
+                            <option>Cancelled</option>
+                        </select></p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Internal Notes</h3>
+                        <textarea rows="3" placeholder="Add internal notes..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary">Edit</button>
+                <button class="btn-secondary">Reschedule</button>
+                <button class="btn-outline">Cancel</button>
+                <button class="btn-primary">Mark Complete</button>
+                <button class="btn-secondary">Generate Invoice</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basic navigation and modal functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            const pageSections = document.querySelectorAll('.page-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1) + '-section';
+
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Show target section
+                    pageSections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+            // View toggles for appointments
+            const viewToggles = document.querySelectorAll('.view-toggle');
+            const views = document.querySelectorAll('.calendar-view, .list-view, .map-view');
+
+            viewToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const viewType = this.dataset.view;
+
+                    viewToggles.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    views.forEach(view => view.classList.remove('active'));
+                    document.querySelector(`.${viewType}-view`).classList.add('active');
+                });
+            });
+
+            // Modal functionality
+            const modal = document.getElementById('appointment-modal');
+            const closeBtn = modal.querySelector('.close');
+
+            closeBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            // Click outside to close
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

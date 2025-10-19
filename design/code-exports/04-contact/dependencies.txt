@@ -1,0 +1,5 @@
+Google Fonts: Inter (https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)
+Placeholder images: Replace with actual contact/hero photos from Unsplash/Pexels
+Icons: Replace emoji with actual SVG icons from design/assets/icons/
+Interactive elements: Form validation requires JavaScript, map integration needs Google Maps API or similar
+Form handling: Backend form processing needed for quote requests

@@ -1,0 +1,300 @@
+/* ABOUT PAGE VARIANT 1 CSS */
+/* This is a placeholder CSS file. The actual styles should be generated in Google Stitch using the provided prompt. */
+/* Replace this content with the exported CSS from Stitch after generating the design. */
+
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    color: #1F2937;
+}
+
+header {
+    background: #2D5016;
+    color: white;
+    padding: 1rem;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    background: linear-gradient(rgba(45, 80, 22, 0.8), rgba(45, 80, 22, 0.8)), url('placeholder-hero.jpg');
+    background-size: cover;
+    color: white;
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.2rem;
+}
+
+.founder-story {
+    padding: 4rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.story-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+.story-content img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.story-text h2 {
+    color: #2D5016;
+    margin-bottom: 1rem;
+}
+
+.mission-values {
+    background: #F0F9F0;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.value-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.value-card h3 {
+    color: #2D5016;
+    margin-bottom: 1rem;
+}
+
+.timeline {
+    padding: 4rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.timeline-events {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.event {
+    background: #2D5016;
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    flex: 1 1 200px;
+}
+
+.team {
+    background: #F9FAFB;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.team-member img {
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.credentials {
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.credentials-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.credentials-list > div {
+    background: #E8F5E9;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.community {
+    background: #F0F9F0;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.community-photos img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.why-choose-us {
+    padding: 4rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.why-choose-us ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.why-choose-us li {
+    background: #E8F5E9;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.testimonial {
+    background: #2D5016;
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.testimonial blockquote {
+    font-size: 1.5rem;
+    font-style: italic;
+    margin: 0;
+}
+
+.cta {
+    padding: 4rem 2rem;
+    text-align: center;
+    background: #F0F9F0;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-block;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #2D5016;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1B3A0F;
+}
+
+.btn-secondary {
+    background: white;
+    color: #2D5016;
+    border: 2px solid #2D5016;
+}
+
+.btn-secondary:hover {
+    background: #2D5016;
+    color: white;
+}
+
+footer {
+    background: #1F2937;
+    color: white;
+    padding: 2rem;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.footer-section h3 {
+    color: #E8F5E9;
+    margin-bottom: 1rem;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-section a {
+    color: white;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    nav ul {
+        display: none; /* Hamburger menu would go here */
+    }
+
+    .story-content {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
+
+    .timeline-events {
+        flex-direction: column;
+    }
+}

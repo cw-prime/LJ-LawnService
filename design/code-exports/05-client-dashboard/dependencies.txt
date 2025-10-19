@@ -1,0 +1,6 @@
+Google Fonts: Inter (https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)
+Placeholder images: Replace with actual client photos, technician photos, property photos from secure sources
+Icons: Replace emoji with actual SVG icons from design/assets/icons/
+Interactive elements: Real-time notifications require WebSocket or polling, calendar integration needs API
+Authentication: User session management and secure data fetching required
+Data management: Backend API for appointments, payments, notifications, user profile

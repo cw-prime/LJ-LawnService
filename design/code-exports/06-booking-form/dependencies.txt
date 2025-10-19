@@ -1,0 +1,8 @@
+Google Fonts: Inter (https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)
+Placeholder images: Replace with calendar/date picker interface graphics
+Icons: Replace emoji with actual SVG icons from design/assets/icons/
+Interactive elements: Full JavaScript required for multi-step form navigation, calendar widget, form validation, file upload preview, real-time cost calculation
+Backend integration: Form submission handling, appointment scheduling API, payment processing, email notifications
+Calendar integration: Date picker library (e.g., Flatpickr), availability checking, Google Calendar export
+File upload: Client-side image preview, server-side processing and storage
+Validation: Real-time form validation, error handling, success states

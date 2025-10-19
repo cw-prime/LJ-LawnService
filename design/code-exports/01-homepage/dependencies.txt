@@ -1,0 +1,18 @@
+# Dependencies for Homepage Variant 1
+# This file lists fonts, CDNs, and external resources used in the design
+
+## Fonts
+- Inter (Google Fonts): https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap
+
+## Icons
+- No external icon libraries used in this variant
+- Using emoji icons as placeholders
+
+## Images
+- Hero background image: placeholder-lawn.jpg (replace with actual high-quality lawn photo)
+- Before/after images: placeholder-before.jpg, placeholder-after.jpg (replace with actual transformation photos)
+
+## Notes
+- All images should be optimized for web (WebP format preferred, PNG fallback)
+- Ensure images are properly licensed or owned by Lawrence Jackson Lawn Service
+- Font loading should include font-display: swap for performance

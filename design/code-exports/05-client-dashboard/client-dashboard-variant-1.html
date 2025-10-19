@@ -1,0 +1,296 @@
+<!-- CLIENT DASHBOARD VARIANT 1: Upcoming Appointment More Prominent -->
+<!-- This is a placeholder HTML file. The actual design should be generated in Google Stitch using the provided prompt. -->
+<!-- Replace this content with the exported HTML from Stitch after generating the design. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawrence Jackson Lawn Service - Client Dashboard Variant 1</title>
+    <link rel="stylesheet" href="client-dashboard-variant-1.css">
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="logo">Lawrence Jackson Lawn Service</div>
+            <nav class="nav-links">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#appointments">My Appointments</a>
+                <a href="#profile">Profile</a>
+                <a href="#logout">Logout</a>
+            </nav>
+            <div class="user-info">
+                <span>Welcome back, John!</span>
+                <div class="avatar">JD</div>
+                <span class="notification-badge">3</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="dashboard-content">
+            <section class="dashboard-overview">
+                <h1>Your Dashboard</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Next Appointment</h3>
+                        <p class="stat-value">Tomorrow, 2:00 PM</p>
+                        <p>Lawn Mowing Service</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Services</h3>
+                        <p class="stat-value">12</p>
+                        <p>Since joining</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Account Since</h3>
+                        <p class="stat-value">March 2023</p>
+                        <p>2 years with us</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Loyalty Points</h3>
+                        <p class="stat-value">450</p>
+                        <p>$45 in rewards</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="upcoming-appointments">
+                <h2>Upcoming Appointments</h2>
+                <div class="appointment-card featured">
+                    <div class="appointment-header">
+                        <div class="service-icon">🌱</div>
+                        <div class="appointment-details">
+                            <h3>Lawn Mowing Service</h3>
+                            <p class="date-time">Tomorrow, October 19 at 2:00 PM</p>
+                            <p class="address">123 Main St, St. Louis, MO 63101</p>
+                            <span class="status confirmed">Confirmed</span>
+                        </div>
+                        <div class="technician-info">
+                            <img src="placeholder-tech.jpg" alt="Technician" class="tech-photo">
+                            <p>Mike Johnson</p>
+                        </div>
+                    </div>
+                    <div class="appointment-actions">
+                        <button class="btn-secondary">Reschedule</button>
+                        <button class="btn-outline">Cancel</button>
+                        <a href="#" class="calendar-link">Add to Calendar</a>
+                    </div>
+                </div>
+
+                <div class="additional-appointments">
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <div class="service-icon">🌿</div>
+                            <div class="appointment-details">
+                                <h3>Fertilization Service</h3>
+                                <p class="date-time">November 5 at 10:00 AM</p>
+                                <p class="address">123 Main St, St. Louis, MO 63101</p>
+                                <span class="status pending">Pending Confirmation</span>
+                            </div>
+                        </div>
+                        <div class="appointment-actions">
+                            <button class="btn-secondary">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" style="display: none;">
+                    <h3>No upcoming appointments</h3>
+                    <p>Your next service will appear here</p>
+                    <button class="btn-primary">Book New Service</button>
+                </div>
+            </section>
+
+            <section class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <div class="action-card">
+                        <div class="action-icon">📅</div>
+                        <h3>Book New Service</h3>
+                        <p>Schedule your next lawn care service</p>
+                        <button class="btn-primary">Book Now</button>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">📋</div>
+                        <h3>View Service History</h3>
+                        <p>See all your past appointments</p>
+                        <button class="btn-secondary">View History</button>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">💳</div>
+                        <h3>Update Payment Method</h3>
+                        <p>Manage your payment information</p>
+                        <button class="btn-secondary">Update Payment</button>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">🎁</div>
+                        <h3>Refer a Friend</h3>
+                        <p>Earn rewards by referring friends</p>
+                        <button class="btn-secondary">Refer Now</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="service-history">
+                <h2>Recent Service History</h2>
+                <div class="history-table">
+                    <div class="history-header">
+                        <span>Date</span>
+                        <span>Service</span>
+                        <span>Technician</span>
+                        <span>Status</span>
+                        <span>Actions</span>
+                    </div>
+                    <div class="history-row">
+                        <span>Oct 12, 2023</span>
+                        <span>Lawn Mowing</span>
+                        <span>Mike Johnson</span>
+                        <span class="status completed">Completed</span>
+                        <a href="#" class="btn-link">View Details</a>
+                    </div>
+                    <div class="history-row">
+                        <span>Sep 28, 2023</span>
+                        <span>Fertilization</span>
+                        <span>Sarah Davis</span>
+                        <span class="status completed">Completed</span>
+                        <a href="#" class="btn-link">View Details</a>
+                    </div>
+                    <div class="history-row">
+                        <span>Sep 14, 2023</span>
+                        <span>Weed Control</span>
+                        <span>Mike Johnson</span>
+                        <span class="status completed">Completed</span>
+                        <a href="#" class="btn-link">View Details</a>
+                    </div>
+                </div>
+                <a href="#" class="view-all-link">View All History</a>
+            </section>
+
+            <section class="property-info">
+                <h2>My Property</h2>
+                <div class="property-card">
+                    <div class="property-details">
+                        <h3>123 Main St, St. Louis, MO 63101</h3>
+                        <p>Property Size: Medium (5,000-10,000 sq ft)</p>
+                        <p>Lawn Type: Cool-season grass</p>
+                        <p>Special Instructions: Please use side gate for access</p>
+                    </div>
+                    <div class="property-photos">
+                        <img src="placeholder-property.jpg" alt="Property photo">
+                    </div>
+                    <button class="btn-secondary">Edit Property Info</button>
+                </div>
+            </section>
+
+            <section class="active-plans">
+                <h2>Active Plans</h2>
+                <div class="plan-card">
+                    <h3>Complete Lawn Care Package</h3>
+                    <ul>
+                        <li>Weekly mowing</li>
+                        <li>Monthly fertilization</li>
+                        <li>Seasonal weed control</li>
+                        <li>Core aeration (2x/year)</li>
+                    </ul>
+                    <p>Next scheduled: November 5, 2023</p>
+                    <p>Renewal: March 2024</p>
+                    <button class="btn-secondary">Manage Plan</button>
+                </div>
+            </section>
+
+            <section class="notifications">
+                <h2>Notifications</h2>
+                <div class="notification-list">
+                    <div class="notification-item">
+                        <div class="notification-icon">📅</div>
+                        <div class="notification-content">
+                            <p>Your appointment is confirmed for tomorrow at 2:00 PM</p>
+                            <span class="notification-time">2 hours ago</span>
+                        </div>
+                        <button class="mark-read">×</button>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">💳</div>
+                        <div class="notification-content">
+                            <p>Invoice ready for September 28 service</p>
+                            <span class="notification-time">1 day ago</span>
+                        </div>
+                        <button class="mark-read">×</button>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-icon">🎁</div>
+                        <div class="notification-content">
+                            <p>Special offer: 20% off aeration this month</p>
+                            <span class="notification-time">3 days ago</span>
+                        </div>
+                        <button class="mark-read">×</button>
+                    </div>
+                </div>
+                <a href="#" class="view-all-link">View All Notifications</a>
+            </section>
+
+            <section class="payment-info">
+                <h2>Payment Methods</h2>
+                <div class="payment-methods">
+                    <div class="payment-method">
+                        <div class="card-icon">💳</div>
+                        <div class="card-details">
+                            <p>**** **** **** 1234</p>
+                            <p>Expires 12/25</p>
+                        </div>
+                        <span class="default-badge">Default</span>
+                    </div>
+                </div>
+                <div class="payment-actions">
+                    <button class="btn-secondary">Add New Payment Method</button>
+                    <a href="#" class="btn-link">View Invoices</a>
+                </div>
+            </section>
+
+            <section class="support">
+                <h2>Need Help?</h2>
+                <div class="support-options">
+                    <div class="support-option">
+                        <div class="support-icon">📞</div>
+                        <h3>Call Us</h3>
+                        <p>314-258-3229</p>
+                        <p>Monday-Saturday: 7am-7pm</p>
+                        <a href="tel:314-258-3229" class="btn-primary">Call Now</a>
+                    </div>
+                    <div class="support-option">
+                        <div class="support-icon">💬</div>
+                        <h3>Send Message</h3>
+                        <p>Get help from our support team</p>
+                        <button class="btn-secondary">Send Message</button>
+                    </div>
+                    <div class="support-option">
+                        <div class="support-icon">❓</div>
+                        <h3>View FAQs</h3>
+                        <p>Find answers to common questions</p>
+                        <a href="#" class="btn-link">View FAQs</a>
+                    </div>
+                    <div class="support-option">
+                        <div class="support-icon">🚨</div>
+                        <h3>Report Issue</h3>
+                        <p>Let us know about any problems</p>
+                        <button class="btn-secondary">Report Issue</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="dashboard-footer">
+        <div class="footer-content">
+            <p>&copy; 2023 Lawrence Jackson Lawn Service. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Support</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

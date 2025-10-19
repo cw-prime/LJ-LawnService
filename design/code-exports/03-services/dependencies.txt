@@ -1,0 +1,4 @@
+Google Fonts: Inter (https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)
+Placeholder images: Replace with actual before/after lawn care photos from Unsplash/Pexels
+Icons: Replace emoji with actual SVG icons from design/assets/icons/
+Interactive elements: Before/after slider requires JavaScript (consider libraries like TwentyTwenty or custom implementation)

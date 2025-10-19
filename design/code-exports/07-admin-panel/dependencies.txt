@@ -1,0 +1,9 @@
+Google Fonts: Inter (https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)
+Placeholder images: Replace with actual admin avatar, technician photos, chart graphics
+Icons: Replace emoji with actual SVG icons from design/assets/icons/
+Interactive elements: Full calendar widget (FullCalendar library), drag-and-drop scheduling, real-time data updates, chart rendering (Chart.js), map integration (Google Maps API)
+Backend integration: Complete admin API for appointments, clients, services, reports, user management, notifications
+Data management: Real-time dashboard updates, bulk operations, advanced filtering and search
+Authentication: Admin user sessions, role-based permissions, secure data access
+File handling: Document uploads, image management, export functionality (PDF, CSV)
+Notifications: Real-time alerts, email/SMS integration, push notifications
