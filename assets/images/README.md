@@ -50,45 +50,60 @@ assets/images/
 - **Dimensions**: 1920×1080px (16:9 aspect ratio)
 - **Subject**: High-quality lawn care scenes
 - **Files**:
-  - `hero-home.jpg` (Homepage hero)
-  - `hero-about.jpg` (About page hero)
-  - `hero-services.jpg` (Services page hero)
-  - `hero-contact.jpg` (Contact page hero)
+  - `placeholder-hero.jpg` (Homepage hero)
+  - `placeholder-hero.webp` (WebP version)
 
 #### Services (`services/`)
 - **Dimensions**: 800×600px (4:3 aspect ratio)
 - **Subject**: Professional lawn care equipment and results
 - **Files**:
-  - `service-mowing.jpg` (Lawn mowing service)
-  - `service-fertilization.jpg` (Fertilization service)
-  - `service-aeration.jpg` (Aeration service)
-  - `service-weed-control.jpg` (Weed control service)
+  - `placeholder-service-mowing.jpg` (Lawn mowing service)
+  - `placeholder-service-mowing.webp` (WebP version)
+  - `placeholder-service-fertilization.jpg` (Fertilization service)
+  - `placeholder-service-fertilization.webp` (WebP version)
+  - `placeholder-service-aeration.jpg` (Aeration service)
+  - `placeholder-service-aeration.webp` (WebP version)
+  - `placeholder-service-weed-control.jpg` (Weed control service)
+  - `placeholder-service-weed-control.webp` (WebP version)
 
 #### Gallery (`gallery/`)
 - **Dimensions**: 800×600px (4:3 aspect ratio)
 - **Subject**: Before/after transformations
 - **Files**:
-  - `before-after-mowing-1.jpg`
-  - `before-after-fertilization-1.jpg`
-  - `before-after-aeration-1.jpg`
-  - `before-after-weed-control-1.jpg`
+  - `before-after-mowing-1.jpg` (Mowing before/after)
+  - `before-after-mowing-1.webp` (WebP version)
+  - `before-after-fertilization-1.jpg` (Fertilization before/after)
+  - `before-after-fertilization-1.webp` (WebP version)
+  - `before-after-aeration-1.jpg` (Aeration before/after)
+  - `before-after-aeration-1.webp` (WebP version)
+  - `before-after-weed-control-1.jpg` (Weed control before/after)
+  - `before-after-weed-control-1.webp` (WebP version)
 
 #### Team (`team/`)
 - **Dimensions**: 400×400px (1:1 aspect ratio)
 - **Subject**: Professional headshots
 - **Files**:
-  - `lawrence-jackson-headshot.jpg`
-  - `team-member-1.jpg`
-  - `team-member-2.jpg`
+  - `lawrence-jackson-headshot.jpg` (Founder headshot)
+  - `lawrence-jackson-headshot.webp` (WebP version)
+  - `lawrence-signature.jpg` (Signature)
+  - `lawrence-signature.webp` (WebP version)
+  - `team-member-1.jpg` (Team member photo)
+  - `team-member-1.webp` (WebP version)
+  - `team-member-2.jpg` (Team member photo)
+  - `team-member-2.webp` (WebP version)
 
 #### Testimonials (`testimonials/`)
-- **Dimensions**: 80×80px (1:1 aspect ratio)
+- **Dimensions**: 120×120px (1:1 aspect ratio)
 - **Subject**: Customer photos (with permission)
 - **Files**:
-  - `testimonial-customer-1.jpg`
-  - `testimonial-customer-2.jpg`
-  - `testimonial-customer-3.jpg`
-  - `testimonial-customer-4.jpg`
+  - `testimonial-customer-1.jpg` (Customer testimonial)
+  - `testimonial-customer-1.webp` (WebP version)
+  - `testimonial-customer-2.jpg` (Customer testimonial)
+  - `testimonial-customer-2.webp` (WebP version)
+  - `testimonial-customer-3.jpg` (Customer testimonial)
+  - `testimonial-customer-3.webp` (WebP version)
+  - `testimonial-customer-4.jpg` (Customer testimonial)
+  - `testimonial-customer-4.webp` (WebP version)
 
 #### Neighborhoods (`neighborhoods/`)
 - **Dimensions**: 600×400px (3:2 aspect ratio)
@@ -135,45 +150,34 @@ assets/images/
 </picture>
 ```
 
-## Placeholder Images
-
-During development, the following placeholder images are used:
-- `placeholder-hero.jpg` (1920×1080px)
-- `placeholder-service.jpg` (800×600px)
-- `placeholder-logo.svg` (vector logo)
-
-These should be replaced with actual photos of Lawrence Jackson's lawn service.
-
 ## Current Image Inventory
 
-The following placeholder images are currently available in the assets/images directory. These are temporary placeholders pending real assets:
+The following images are currently available in the assets/images directory:
 
 **Testimonial Images:**
-- `testimonial-customer-1.{webp,jpg,svg}` - Placeholder for customer testimonial
-- `testimonial-customer-2.{webp,jpg,svg}` - Placeholder for customer testimonial
-- `testimonial-customer-3.{webp,jpg,svg}` - Placeholder for customer testimonial
-- `testimonial-customer-4.{webp,jpg,svg}` - Placeholder for customer testimonial
+- `testimonial-customer-1.{webp,jpg,svg}` - Customer testimonial avatar
+- `testimonial-customer-2.{webp,jpg,svg}` - Customer testimonial avatar
+- `testimonial-customer-3.{webp,jpg,svg}` - Customer testimonial avatar
+- `testimonial-customer-4.{webp,jpg,svg}` - Customer testimonial avatar
 
 **Team Images:**
-- `lawrence-jackson-headshot.{webp,jpg,svg}` - Placeholder for founder headshot
-- `team-member-1.{webp,jpg,svg}` - Placeholder for team member photo
-- `team-member-2.{webp,jpg,svg}` - Placeholder for team member photo
+- `lawrence-jackson-headshot.{webp,jpg,svg}` - Founder headshot
+- `lawrence-signature.{webp,jpg,svg}` - Signature
+- `team-member-1.{webp,jpg,svg}` - Team member photo
+- `team-member-2.{webp,jpg,svg}` - Team member photo
 
 **Before/After Images:**
-- `before-after-mowing-1.{webp,jpg,svg}` - Placeholder for mowing before/after
-- `before-after-aeration-1.{webp,jpg,svg}` - Placeholder for aeration before/after
-- `before-after-fertilization-1.{webp,jpg,svg}` - Placeholder for fertilization before/after
-- `before-after-weed-control-1.{webp,jpg,svg}` - Placeholder for weed control before/after
-
-**Signature:**
-- `lawrence-signature.{webp,jpg,svg}` - Placeholder for signature
+- `before-after-mowing-1.{webp,jpg,svg}` - Mowing before/after
+- `before-after-aeration-1.{webp,jpg,svg}` - Aeration before/after
+- `before-after-fertilization-1.{webp,jpg,svg}` - Fertilization before/after
+- `before-after-weed-control-1.{webp,jpg,svg}` - Weed control before/after
 
 **Placeholder Images:**
-- `placeholder-hero.{webp,jpg,svg}` - Hero section placeholder (1920×1080px, ≤100KB)
-- `placeholder-service-mowing.{webp,jpg}` - Mowing service placeholder (800×600px, ≤50KB)
-- `placeholder-service-fertilization.{webp,jpg}` - Fertilization service placeholder (800×600px, ≤50KB)
-- `placeholder-service-aeration.{webp,jpg}` - Aeration service placeholder (800×600px, ≤50KB)
-- `placeholder-service-weed-control.{webp,jpg}` - Weed control service placeholder (800×600px, ≤50KB)
+- `placeholder-hero.{webp,jpg,svg}` - Hero section placeholder (1920×1080px)
+- `placeholder-service-mowing.{webp,jpg}` - Mowing service placeholder (800×600px)
+- `placeholder-service-fertilization.{webp,jpg}` - Fertilization service placeholder (800×600px)
+- `placeholder-service-aeration.{webp,jpg}` - Aeration service placeholder (800×600px)
+- `placeholder-service-weed-control.{webp,jpg}` - Weed control service placeholder (800×600px)
 
 All images include:
 - Proper WebP source with JPEG fallback using `<picture>` elements
