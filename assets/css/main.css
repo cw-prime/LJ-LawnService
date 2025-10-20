@@ -41,6 +41,7 @@
 @import 'services.css';
 @import 'contact.css';
 @import 'auth.css'; /* Authentication pages styles */
+@import 'client-portal.css'; /* Client portal pages styles */
 
 /* ===================================
    Global Styles

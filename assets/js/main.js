@@ -48,6 +48,9 @@
 
     // Initialize flash message auto-dismiss
     initFlashMessages();
+    
+    // Initialize user menu dropdown
+    initUserMenu();
   }
 
   /**
@@ -529,6 +532,136 @@
           messageElement.parentNode.removeChild(messageElement);
         }
       }, 300);
+    }
+  }
+
+  /**
+   * Initialize user menu dropdown functionality
+   */
+  function initUserMenu() {
+    const userMenuToggles = document.querySelectorAll('.user-menu-toggle');
+    
+    if (userMenuToggles.length === 0) {
+      return; // No user menus found
+    }
+    
+    userMenuToggles.forEach(toggle => {
+      const userMenu = toggle.closest('.user-menu');
+      const dropdown = userMenu.querySelector('.user-menu-dropdown');
+      
+      if (!dropdown) return;
+      
+      // Toggle dropdown on click
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+        
+        // Close all other dropdowns
+        closeAllUserMenus();
+        
+        // Toggle current dropdown
+        if (!isExpanded) {
+          toggle.setAttribute('aria-expanded', 'true');
+          dropdown.setAttribute('aria-hidden', 'false');
+          
+          // Add click outside listener
+          document.addEventListener('click', handleOutsideClick);
+          
+          // Add escape key listener
+          document.addEventListener('keydown', handleEscapeKey);
+        }
+      });
+      
+      // Handle keyboard navigation
+      toggle.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle.click();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          toggle.click();
+          
+          // Focus first menu item
+          const firstMenuItem = dropdown.querySelector('.user-menu-link');
+          if (firstMenuItem) {
+            firstMenuItem.focus();
+          }
+        }
+      });
+      
+      // Handle menu item keyboard navigation
+      const menuItems = dropdown.querySelectorAll('.user-menu-link');
+      menuItems.forEach((item, index) => {
+        item.addEventListener('keydown', function(e) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const nextItem = menuItems[index + 1];
+            if (nextItem) {
+              nextItem.focus();
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prevItem = menuItems[index - 1];
+            if (prevItem) {
+              prevItem.focus();
+            } else {
+              // Focus back to toggle
+              toggle.focus();
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeUserMenu(userMenu);
+            toggle.focus();
+          }
+        });
+      });
+    });
+    
+    /**
+     * Handle clicks outside the user menu
+     */
+    function handleOutsideClick(e) {
+      if (!e.target.closest('.user-menu')) {
+        closeAllUserMenus();
+        document.removeEventListener('click', handleOutsideClick);
+        document.removeEventListener('keydown', handleEscapeKey);
+      }
+    }
+    
+    /**
+     * Handle escape key press
+     */
+    function handleEscapeKey(e) {
+      if (e.key === 'Escape') {
+        closeAllUserMenus();
+        document.removeEventListener('click', handleOutsideClick);
+        document.removeEventListener('keydown', handleEscapeKey);
+      }
+    }
+    
+    /**
+     * Close all user menus
+     */
+    function closeAllUserMenus() {
+      userMenuToggles.forEach(toggle => {
+        const userMenu = toggle.closest('.user-menu');
+        closeUserMenu(userMenu);
+      });
+    }
+    
+    /**
+     * Close a specific user menu
+     */
+    function closeUserMenu(userMenu) {
+      const toggle = userMenu.querySelector('.user-menu-toggle');
+      const dropdown = userMenu.querySelector('.user-menu-dropdown');
+      
+      if (toggle && dropdown) {
+        toggle.setAttribute('aria-expanded', 'false');
+        dropdown.setAttribute('aria-hidden', 'true');
+      }
     }
   }
 

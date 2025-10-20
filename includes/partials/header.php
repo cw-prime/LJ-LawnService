@@ -16,9 +16,8 @@ require_once __DIR__ . '/../config.php';
 // Include auth for login state check
 require_once __DIR__ . '/../auth.php';
 
-// Initialize session
+// Include session functions (but don't initialize - pages should call init_session())
 require_once __DIR__ . '/../session.php';
-init_session();
 
 /**
  * Determine current page for active navigation state
@@ -97,17 +96,56 @@ $current_page = getCurrentPage();
             <?php if (is_logged_in()): ?>
                 <!-- User is logged in -->
                 <div class="user-menu">
-                    <a href="#" class="user-menu-toggle">
-                        Welcome, <?php echo sanitize_string($_SESSION['first_name']); ?>
+                    <button class="user-menu-toggle" aria-expanded="false" aria-haspopup="true">
+                        <div class="user-avatar">
+                            <?php echo strtoupper(substr($_SESSION['first_name'], 0, 1) . substr($_SESSION['last_name'], 0, 1)); ?>
+                        </div>
+                        <span class="user-name"><?php echo sanitize_string($_SESSION['first_name']); ?></span>
                         <span class="user-menu-arrow">▼</span>
-                    </a>
-                    <div class="user-menu-dropdown">
+                    </button>
+                    <div class="user-menu-dropdown" aria-hidden="true">
+                        <div class="user-menu-header">
+                            <div class="user-avatar">
+                                <?php echo strtoupper(substr($_SESSION['first_name'], 0, 1) . substr($_SESSION['last_name'], 0, 1)); ?>
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name"><?php echo sanitize_string($_SESSION['first_name'] . ' ' . $_SESSION['last_name']); ?></div>
+                                <div class="user-email"><?php echo sanitize_string($_SESSION['email']); ?></div>
+                            </div>
+                        </div>
+                        <div class="user-menu-divider"></div>
                         <?php if (is_admin()): ?>
-                            <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="user-menu-link">Admin Dashboard</a>
+                            <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="user-menu-link">
+                                <span class="menu-icon">🔧</span>
+                                Admin Dashboard
+                            </a>
                         <?php else: ?>
-                            <a href="<?php echo BASE_URL; ?>/client/dashboard.php" class="user-menu-link">Client Dashboard</a>
+                            <a href="<?php echo BASE_URL; ?>/client/dashboard.php" class="user-menu-link">
+                                <span class="menu-icon">🏠</span>
+                                Dashboard
+                            </a>
+                            <a href="<?php echo BASE_URL; ?>/client/appointments.php" class="user-menu-link">
+                                <span class="menu-icon">📅</span>
+                                My Appointments
+                            </a>
+                            <a href="<?php echo BASE_URL; ?>/client/properties.php" class="user-menu-link">
+                                <span class="menu-icon">🏠</span>
+                                My Properties
+                            </a>
+                            <a href="<?php echo BASE_URL; ?>/client/profile.php" class="user-menu-link">
+                                <span class="menu-icon">👤</span>
+                                My Profile
+                            </a>
+                            <a href="<?php echo BASE_URL; ?>/client/settings.php" class="user-menu-link">
+                                <span class="menu-icon">⚙️</span>
+                                Settings
+                            </a>
                         <?php endif; ?>
-                        <a href="<?php echo BASE_URL; ?>/auth/logout.php" class="user-menu-link logout">Logout</a>
+                        <div class="user-menu-divider"></div>
+                        <a href="<?php echo BASE_URL; ?>/auth/logout.php" class="user-menu-link logout">
+                            <span class="menu-icon">🚪</span>
+                            Logout
+                        </a>
                     </div>
                 </div>
             <?php else: ?>
@@ -186,4 +224,204 @@ $current_page = getCurrentPage();
             <?php endif; ?>
         </div>
     </div>
+
+    <!-- Auto-include client navigation for client pages -->
+    <?php
+    // Check if current page is in client directory and user is logged in
+    $request_uri = $_SERVER['REQUEST_URI'] ?? '';
+    $script_name = basename($_SERVER['PHP_SELF']);
+    $is_client_page = (strpos($request_uri, '/client/') !== false) ||
+                      (strpos($_SERVER['SCRIPT_NAME'], '/client/') !== false) ||
+                      (in_array($script_name, ['dashboard.php', 'appointments.php', 'properties.php', 'profile.php', 'settings.php']) &&
+                       strpos(dirname($_SERVER['PHP_SELF']), '/client') !== false);
+
+    if ($is_client_page && is_logged_in()) {
+        include __DIR__ . '/client-nav.php';
+    }
+    ?>
 </header>
+
+<style>
+/* User Menu Dropdown Styles */
+.user-menu {
+    position: relative;
+    margin-left: var(--space-md);
+}
+
+.user-menu-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    background: none;
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--border-radius-md);
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: var(--text-small);
+}
+
+.user-menu-toggle:hover {
+    border-color: var(--color-primary-green);
+    box-shadow: var(--shadow-subtle);
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary-green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-bold);
+    font-size: var(--text-small);
+    flex-shrink: 0;
+}
+
+.user-name {
+    font-weight: var(--font-medium);
+    color: var(--color-dark-gray);
+    white-space: nowrap;
+}
+
+.user-menu-arrow {
+    color: var(--color-medium-gray);
+    transition: transform 0.2s ease;
+    font-size: 10px;
+}
+
+.user-menu-toggle[aria-expanded="true"] .user-menu-arrow {
+    transform: rotate(180deg);
+}
+
+.user-menu-dropdown {
+    position: absolute;
+    top: calc(100% + var(--space-sm));
+    right: 0;
+    background: white;
+    border: 1px solid var(--color-light-gray);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-medium);
+    min-width: 250px;
+    z-index: var(--z-dropdown);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+}
+
+.user-menu-toggle[aria-expanded="true"] + .user-menu-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-menu-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--color-light-gray);
+}
+
+.user-menu-header .user-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--text-body);
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-info .user-name {
+    font-weight: var(--font-semibold);
+    color: var(--color-dark-gray);
+    margin-bottom: var(--space-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-email {
+    font-size: var(--text-small);
+    color: var(--color-medium-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-menu-divider {
+    height: 1px;
+    background: var(--color-light-gray);
+    margin: var(--space-xs) 0;
+}
+
+.user-menu-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    color: var(--color-dark-gray);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+    font-size: var(--text-small);
+}
+
+.user-menu-link:hover {
+    background: var(--color-light-gray);
+    text-decoration: none;
+    color: var(--color-dark-gray);
+}
+
+.user-menu-link.logout {
+    color: var(--color-error);
+}
+
+.user-menu-link.logout:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.menu-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 767px) {
+    .user-menu {
+        margin-left: var(--space-sm);
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .user-menu-dropdown {
+        right: -50px;
+        min-width: 220px;
+    }
+
+    .user-menu-header {
+        padding: var(--space-md);
+    }
+
+    .user-menu-link {
+        padding: var(--space-sm) var(--space-md);
+    }
+}
+
+/* Tablet and Desktop */
+@media (min-width: 768px) {
+    .user-menu-dropdown {
+        right: 0;
+        min-width: 280px;
+    }
+}
+</style>
+
