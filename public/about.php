@@ -23,7 +23,7 @@ $meta_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St.
 $og_title = 'About Lawrence Jackson Lawn Service | St. Louis Lawn Care Experts';
 $og_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St. Louis lawn care experts since 2013. Discover our mission, values, and commitment to quality lawn care.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/about';
+$canonical_url = BASE_URL . '/public/about';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -41,7 +41,7 @@ $canonical_url = BASE_URL . '/about';
                 <div class="page-hero-content">
                     <!-- Breadcrumb -->
                     <nav class="breadcrumb" aria-label="Breadcrumb">
-                        <a href="<?php echo BASE_URL; ?>/" class="breadcrumb-link">Home</a>
+                        <a href="<?php echo BASE_URL; ?>/public/" class="breadcrumb-link">Home</a>
                         <span class="breadcrumb-separator">›</span>
                         <span class="breadcrumb-current">About</span>
                     </nav>
@@ -406,7 +406,7 @@ $canonical_url = BASE_URL . '/about';
                         "I've been using Lawrence Jackson Lawn Service for 3 years now, and they've consistently exceeded my expectations. My lawn has never looked better, and their team is always professional and courteous. I wouldn't trust anyone else with my lawn care needs!"
                     </p>
 
-                    <a href="<?php echo BASE_URL; ?>/contact" class="testimonial-read-more">
+                    <a href="<?php echo BASE_URL; ?>/public/contact" class="testimonial-read-more">
                         Read More Reviews →
                     </a>
                 </div>
@@ -420,7 +420,7 @@ $canonical_url = BASE_URL . '/about';
                 <p class="about-cta-subtitle">Experience the Lawrence Jackson difference</p>
 
                 <div class="about-cta-buttons">
-                    <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large">
+                    <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary btn-large">
                         Get Free Quote
                     </a>
                     <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">

@@ -26,7 +26,7 @@ $meta_description = 'Get in touch with Lawrence Jackson Lawn Service for profess
 $og_title = 'Contact Us | Lawrence Jackson Lawn Service';
 $og_description = 'Get in touch with Lawrence Jackson Lawn Service for professional lawn care in St. Louis. Call us at 314-258-3229 or fill out our contact form for a free quote.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/contact';
+$canonical_url = BASE_URL . '/public/contact';
 
 // Initialize form variables
 $form_name = '';
@@ -123,7 +123,7 @@ $csrf_token = get_csrf_token();
                 <div class="contact-hero-content">
                     <!-- Breadcrumb -->
                     <nav class="breadcrumb" aria-label="Breadcrumb">
-                        <a href="<?php echo BASE_URL; ?>/" class="breadcrumb-link">Home</a>
+                        <a href="<?php echo BASE_URL; ?>/public/" class="breadcrumb-link">Home</a>
                         <span class="breadcrumb-separator">›</span>
                         <span class="breadcrumb-current">Contact</span>
                     </nav>

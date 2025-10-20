@@ -23,7 +23,7 @@ $meta_description = 'Comprehensive lawn care services in St. Louis: lawn mowing,
 $og_title = 'Professional Lawn Care Services | Lawrence Jackson Lawn Service';
 $og_description = 'Comprehensive lawn care services in St. Louis: lawn mowing, fertilization, aeration, and weed control. Expert care for beautiful, healthy lawns.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/services';
+$canonical_url = BASE_URL . '/public/services';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -62,7 +62,7 @@ $canonical_url = BASE_URL . '/services';
                         <h2>Lawn Mowing</h2>
                         <p class="service-tagline">Professional mowing for a perfectly manicured lawn</p>
                         <div class="service-price-large">Starting at $35</div>
-                        <a href="<?php echo BASE_URL; ?>/contact" class="service-cta-link">Get Exact Quote →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/contact" class="service-cta-link">Get Exact Quote →</a>
                     </div>
                 </div>
 
@@ -218,7 +218,7 @@ $canonical_url = BASE_URL . '/services';
                         <h2>Fertilization</h2>
                         <p class="service-tagline">Custom fertilization programs for vibrant, healthy lawns</p>
                         <div class="service-price-large">Starting at $50</div>
-                        <a href="<?php echo BASE_URL; ?>/contact" class="service-cta-link">Get Exact Quote →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/contact" class="service-cta-link">Get Exact Quote →</a>
                     </div>
                 </div>
 
@@ -374,7 +374,7 @@ $canonical_url = BASE_URL . '/services';
                         <h2>Aeration</h2>
                         <p class="service-tagline">Core aeration to relieve soil compaction and improve lawn health</p>
                         <div class="service-price-large">Starting at $75</div>
-                        <a href="<?php echo BASE_URL; ?>/contact" class="service-cta-link">Get Exact Quote →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/contact" class="service-cta-link">Get Exact Quote →</a>
                     </div>
                 </div>
 
@@ -530,7 +530,7 @@ $canonical_url = BASE_URL . '/services';
                         <h2>Weed Control</h2>
                         <p class="service-tagline">Targeted weed control treatments for a pristine lawn</p>
                         <div class="service-price-large">Starting at $40</div>
-                        <a href="<?php echo BASE_URL; ?>/contact" class="service-cta-link">Get Exact Quote →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/contact" class="service-cta-link">Get Exact Quote →</a>
                     </div>
                 </div>
 
@@ -706,7 +706,7 @@ $canonical_url = BASE_URL . '/services';
                         </ul>
 
                         <div class="package-cta">
-                            <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary">Choose Package</a>
+                            <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary">Choose Package</a>
                         </div>
                     </div>
 
@@ -736,7 +736,7 @@ $canonical_url = BASE_URL . '/services';
                         <div class="savings-badge">Save $60/month!</div>
 
                         <div class="package-cta">
-                            <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary">Choose Package</a>
+                            <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary">Choose Package</a>
                         </div>
                     </div>
 
@@ -769,13 +769,13 @@ $canonical_url = BASE_URL . '/services';
                         <div class="savings-badge">Save $70/month!</div>
 
                         <div class="package-cta">
-                            <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary">Choose Package</a>
+                            <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary">Choose Package</a>
                         </div>
                     </div>
                 </div>
 
                 <p class="text-center mt-lg">
-                    <a href="<?php echo BASE_URL; ?>/contact">Customize Your Package →</a>
+                    <a href="<?php echo BASE_URL; ?>/public/contact">Customize Your Package →</a>
                 </p>
             </div>
         </section>
@@ -831,7 +831,7 @@ $canonical_url = BASE_URL . '/services';
                 <h2>Ready to Get Started?</h2>
                 <p class="services-bottom-cta-subtitle">Choose your service and schedule your first appointment today</p>
 
-                <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large services-bottom-cta-button">
+                <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary btn-large services-bottom-cta-button">
                     Get Free Quote
                 </a>
 

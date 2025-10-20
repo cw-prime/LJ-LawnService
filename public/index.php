@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </p>
 
                 <div class="hero-cta-buttons">
-                    <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large">
+                    <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary btn-large">
                         Get Free Quote
                     </a>
                     <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <h3>Lawn Mowing</h3>
                         <p>Professional mowing with precision equipment for a perfectly manicured lawn every time.</p>
                         <div class="service-price">Starting at $35</div>
-                        <a href="<?php echo BASE_URL; ?>/services#mowing" class="service-link">Learn More →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/services#mowing" class="service-link">Learn More →</a>
                     </div>
 
                     <!-- Fertilization -->
@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <h3>Fertilization</h3>
                         <p>Custom fertilization programs to promote healthy growth and vibrant green color.</p>
                         <div class="service-price">Starting at $50</div>
-                        <a href="<?php echo BASE_URL; ?>/services#fertilization" class="service-link">Learn More →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/services#fertilization" class="service-link">Learn More →</a>
                     </div>
 
                     <!-- Aeration -->
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <h3>Aeration</h3>
                         <p>Core aeration to reduce soil compaction and improve water and nutrient absorption.</p>
                         <div class="service-price">Starting at $75</div>
-                        <a href="<?php echo BASE_URL; ?>/services#aeration" class="service-link">Learn More →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/services#aeration" class="service-link">Learn More →</a>
                     </div>
 
                     <!-- Weed Control -->
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <h3>Weed Control</h3>
                         <p>Targeted weed control treatments to eliminate unwanted plants without harming your grass.</p>
                         <div class="service-price">Starting at $40</div>
-                        <a href="<?php echo BASE_URL; ?>/services#weed-control" class="service-link">Learn More →</a>
+                        <a href="<?php echo BASE_URL; ?>/public/services#weed-control" class="service-link">Learn More →</a>
                     </div>
                 </div>
             </div>
@@ -311,7 +311,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <h2>Ready for a Beautiful Lawn?</h2>
                 <p class="final-cta-subtitle">Get your free quote today - no obligation</p>
 
-                <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-primary btn-large final-cta-button">
+                <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary btn-large final-cta-button">
                     Schedule Free Consultation
                 </a>
 
