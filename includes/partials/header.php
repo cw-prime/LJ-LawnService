@@ -98,19 +98,19 @@ $current_page = getCurrentPage();
                 <div class="user-menu">
                     <button class="user-menu-toggle" aria-expanded="false" aria-haspopup="true">
                         <div class="user-avatar">
-                            <?php echo strtoupper(substr($_SESSION['first_name'], 0, 1) . substr($_SESSION['last_name'], 0, 1)); ?>
+                            <?php echo strtoupper(substr($_SESSION['first_name'] ?? '', 0, 1) . substr($_SESSION['last_name'] ?? '', 0, 1)); ?>
                         </div>
-                        <span class="user-name"><?php echo sanitize_string($_SESSION['first_name']); ?></span>
+                        <span class="user-name"><?php echo sanitize_string($_SESSION['first_name'] ?? ''); ?></span>
                         <span class="user-menu-arrow">▼</span>
                     </button>
                     <div class="user-menu-dropdown" aria-hidden="true">
                         <div class="user-menu-header">
                             <div class="user-avatar">
-                                <?php echo strtoupper(substr($_SESSION['first_name'], 0, 1) . substr($_SESSION['last_name'], 0, 1)); ?>
+                                <?php echo strtoupper(substr($_SESSION['first_name'] ?? '', 0, 1) . substr($_SESSION['last_name'] ?? '', 0, 1)); ?>
                             </div>
                             <div class="user-info">
-                                <div class="user-name"><?php echo sanitize_string($_SESSION['first_name'] . ' ' . $_SESSION['last_name']); ?></div>
-                                <div class="user-email"><?php echo sanitize_string($_SESSION['email']); ?></div>
+                                <div class="user-name"><?php echo sanitize_string(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')); ?></div>
+                                <div class="user-email"><?php echo sanitize_string($_SESSION['email'] ?? ''); ?></div>
                             </div>
                         </div>
                         <div class="user-menu-divider"></div>
@@ -208,7 +208,7 @@ $current_page = getCurrentPage();
             <?php if (is_logged_in()): ?>
                 <!-- User is logged in -->
                 <div class="mobile-user-info">
-                    <p class="mobile-user-welcome">Welcome, <?php echo sanitize_string($_SESSION['first_name']); ?></p>
+                    <p class="mobile-user-welcome">Welcome, <?php echo sanitize_string($_SESSION['first_name'] ?? ''); ?></p>
                     <?php if (is_admin()): ?>
                         <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="btn btn-secondary">Admin Dashboard</a>
                     <?php else: ?>
