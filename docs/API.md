@@ -75,6 +75,46 @@ All responses return JSON with consistent structure:
   ```
 - **Rate limit**: 5 attempts per IP per 15 minutes
 
+**POST /auth/check-session.php**
+- **Purpose**: Check if user session is valid and retrieve session status
+- **Authentication**: Required (any authenticated user)
+- **Request**:
+  ```json
+  {
+    "csrf_token": "token_value"
+  }
+  ```
+- **Response (success)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "logged_in": true,
+      "user_id": 123,
+      "role": "client",
+      "time_remaining": 3480,
+      "session_expires_at": "2025-11-15T15:30:00Z"
+    }
+  }
+  ```
+- **Response (not logged in)**:
+  ```json
+  {
+    "success": false,
+    "error": "Not authenticated",
+    "code": "UNAUTHORIZED",
+    "data": {
+      "logged_in": false
+    }
+  }
+  ```
+- **Status codes**: 200 (session valid), 401 (not authenticated)
+- **Notes**:
+  - Returns time remaining in seconds before session expires
+  - Session cookies use `SameSite=Strict` and `Secure` flags
+  - Sessions timeout after 1 hour of inactivity
+  - Can be polled periodically to implement session timeout warnings on frontend
+
 ### Appointment Endpoints
 
 **POST /client/api/book-appointment.php**
@@ -145,6 +185,55 @@ All responses return JSON with consistent structure:
     "message": "Appointment cancelled successfully"
   }
   ```
+
+**GET /client/api/check-availability.php**
+- **Purpose**: Check if a specific date and time slot is available for booking
+- **Authentication**: Required (client or admin)
+- **Request parameters**:
+  - `date` (required): Appointment date in YYYY-MM-DD format
+  - `time` (required): Appointment time in HH:MM:SS format (24-hour)
+  - `service_id` (optional): Service ID to check duration conflicts
+- **Response (available)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "available": true,
+      "date": "2025-11-15",
+      "time": "10:00:00",
+      "message": "This time slot is available"
+    }
+  }
+  ```
+- **Response (not available)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "available": false,
+      "date": "2025-11-15",
+      "time": "10:00:00",
+      "message": "This time slot is already booked",
+      "next_available_slots": [
+        "11:00:00",
+        "14:00:00",
+        "15:30:00"
+      ]
+    }
+  }
+  ```
+- **Validation**:
+  - Date must be in the future (not past dates)
+  - Time must be within working hours (8:00 AM - 6:00 PM)
+  - Date format must be valid (YYYY-MM-DD)
+  - Time format must be valid (HH:MM:SS)
+- **Status codes**: 200 (success), 400 (invalid date/time), 401 (not authenticated)
+- **Rate limiting**: 30 requests per user per minute
+- **Notes**:
+  - Checks against existing appointments and crew availability
+  - Optionally suggests next 3 available time slots if requested slot is taken
+  - Time slots are typically scheduled in 30-minute increments
+  - Considers service duration to prevent overlapping bookings
 
 ### Admin Endpoints
 
