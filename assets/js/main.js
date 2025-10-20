@@ -48,9 +48,15 @@
 
     // Initialize flash message auto-dismiss
     initFlashMessages();
-    
+
     // Initialize user menu dropdown
     initUserMenu();
+
+    // Initialize booking wizard
+    initBookingWizard();
+    
+    // Initialize admin panel
+    initAdminPanelFeatures();
   }
 
   /**
@@ -540,40 +546,40 @@
    */
   function initUserMenu() {
     const userMenuToggles = document.querySelectorAll('.user-menu-toggle');
-    
+
     if (userMenuToggles.length === 0) {
       return; // No user menus found
     }
-    
+
     userMenuToggles.forEach(toggle => {
       const userMenu = toggle.closest('.user-menu');
       const dropdown = userMenu.querySelector('.user-menu-dropdown');
-      
+
       if (!dropdown) return;
-      
+
       // Toggle dropdown on click
       toggle.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-        
+
         // Close all other dropdowns
         closeAllUserMenus();
-        
+
         // Toggle current dropdown
         if (!isExpanded) {
           toggle.setAttribute('aria-expanded', 'true');
           dropdown.setAttribute('aria-hidden', 'false');
-          
+
           // Add click outside listener
           document.addEventListener('click', handleOutsideClick);
-          
+
           // Add escape key listener
           document.addEventListener('keydown', handleEscapeKey);
         }
       });
-      
+
       // Handle keyboard navigation
       toggle.addEventListener('keydown', function(e) {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -582,7 +588,7 @@
         } else if (e.key === 'ArrowDown') {
           e.preventDefault();
           toggle.click();
-          
+
           // Focus first menu item
           const firstMenuItem = dropdown.querySelector('.user-menu-link');
           if (firstMenuItem) {
@@ -590,7 +596,7 @@
           }
         }
       });
-      
+
       // Handle menu item keyboard navigation
       const menuItems = dropdown.querySelectorAll('.user-menu-link');
       menuItems.forEach((item, index) => {
@@ -618,7 +624,7 @@
         });
       });
     });
-    
+
     /**
      * Handle clicks outside the user menu
      */
@@ -629,7 +635,7 @@
         document.removeEventListener('keydown', handleEscapeKey);
       }
     }
-    
+
     /**
      * Handle escape key press
      */
@@ -640,7 +646,7 @@
         document.removeEventListener('keydown', handleEscapeKey);
       }
     }
-    
+
     /**
      * Close all user menus
      */
@@ -650,18 +656,38 @@
         closeUserMenu(userMenu);
       });
     }
-    
+
     /**
      * Close a specific user menu
      */
     function closeUserMenu(userMenu) {
       const toggle = userMenu.querySelector('.user-menu-toggle');
       const dropdown = userMenu.querySelector('.user-menu-dropdown');
-      
+
       if (toggle && dropdown) {
         toggle.setAttribute('aria-expanded', 'false');
         dropdown.setAttribute('aria-hidden', 'true');
       }
+    }
+  }
+
+  /**
+   * Initialize booking wizard
+   */
+  function initBookingWizard() {
+    // Check if booking wizard script is loaded
+    if (typeof window.BookingWizard !== 'undefined' && window.BookingWizard.init) {
+      window.BookingWizard.init();
+    }
+  }
+
+  /**
+   * Initialize admin panel
+   */
+  function initAdminPanelFeatures() {
+    // Check if admin script is loaded and we're on an admin page
+    if (typeof window.initAdminPanel === 'function' && document.querySelector('.admin-layout')) {
+      window.initAdminPanel();
     }
   }
 

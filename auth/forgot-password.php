@@ -20,6 +20,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/email.php';
 
 // Initialize session
 init_session();
@@ -73,29 +74,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             [$user['id'], $token, $expires_at]
                         );
 
-                        // Build reset URL
-                        $reset_url = BASE_URL . '/auth/reset-password.php?token=' . $token;
-
-                        // Email content (Phase 5: Log to error_log for testing)
-                        $email_subject = "Password Reset Request - Lawrence Jackson Lawn Service";
-                        $email_body = "Hello {$user['first_name']},\n\n";
-                        $email_body .= "You requested a password reset for your Lawrence Jackson Lawn Service account.\n\n";
-                        $email_body .= "Click the link below to reset your password:\n";
-                        $email_body .= $reset_url . "\n\n";
-                        $email_body .= "This link will expire in 1 hour for security reasons.\n\n";
-                        $email_body .= "If you did not request this password reset, you can safely ignore this email.\n\n";
-                        $email_body .= "Thank you,\n";
-                        $email_body .= "Lawrence Jackson Lawn Service\n";
-                        $email_body .= BUSINESS_PHONE . "\n";
-
-                        // Log email content for Phase 5 testing
-                        error_log("PASSWORD RESET EMAIL (Phase 5 - not sent):\n");
-                        error_log("To: {$user['email']}\n");
-                        error_log("Subject: {$email_subject}\n");
-                        error_log("Body:\n{$email_body}\n");
-                        error_log("Reset URL: {$reset_url}\n");
-
-                        // In Phase 9, this will send the actual email using PHPMailer
+                        // Send password reset email using email utility
+                        $email_sent = send_password_reset_email($user['id'], $token);
+                        
+                        if (!$email_sent) {
+                            error_log("Failed to send password reset email to {$email}");
+                            // Continue with generic success message for security
+                        }
 
                     } catch (Exception $e) {
                         error_log('Password reset token creation error: ' . $e->getMessage());

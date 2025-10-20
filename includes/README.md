@@ -302,6 +302,7 @@ require_once '../includes/headers.php';
 4. `session.php` - Requires config.php
 5. `auth.php` - Requires session.php, db.php
 6. `headers.php` - Requires config.php (for environment check)
+7. `email.php` - Requires config.php, security.php, db.php, PHPMailer library
 
 **Typical Page Structure:**
 ```php
@@ -333,7 +334,10 @@ init_session();
 // 9. Require authentication (automatically initializes session)
 require_login();
 
-// 10. Page logic
+// 10. Email utilities (for pages that send emails)
+require_once '../includes/email.php';
+
+// 11. Page logic
 // ...
 ?>
 ```
@@ -356,7 +360,10 @@ require_once '../includes/db.php';
 // 5. Security (CSRF helpers have internal session fallback)
 require_once '../includes/security.php';
 
-// 6. Page logic
+// 6. Email utilities (for pages that send emails)
+require_once '../includes/email.php';
+
+// 7. Page logic
 // CSRF helpers will work even without session.php loaded
 ?>
 ```
@@ -672,3 +679,50 @@ When implementing new features, ensure:
 - [ ] Log errors to error_log, not to screen
 - [ ] Display generic error messages to users
 - [ ] In production, disable error display in config.php
+
+### email.php (Phase 9)
+
+**Purpose:** Email sending utilities with PHPMailer integration and security measures
+
+**Dependencies:**
+- Requires config.php for SMTP settings
+- Requires security.php for validation/sanitization
+- Requires db.php for fetching email data
+- Requires PHPMailer library (installed via Composer)
+
+**Core Functions:**
+
+**Email Sending:**
+- `send_email($to, $subject, $body, $alt_body, $attachments, $reply_to)` - Send email via PHPMailer with SMTP
+- `send_appointment_confirmation($appointment_id)` - Send booking confirmation to client
+- `send_contact_form_notification($form_data)` - Send contact form to admin and auto-reply to customer
+- `send_password_reset_email($user_id, $token)` - Send password reset link
+- `send_appointment_reminder($appointment_id)` - Send 24-hour reminder (future/cron)
+
+**Email Security:**
+- `sanitize_email_subject($subject)` - Remove newlines, prevent header injection
+- `sanitize_email_body($html)` - Strip dangerous HTML tags
+- `validate_email_addresses($addresses)` - Validate array of emails
+- `prevent_email_injection($input)` - Detect injection attempts
+
+**Email Templates:**
+- `get_email_template($template_name, $variables)` - Load and render email template
+- `build_email_layout($content, $title)` - Wrap content in base email layout
+
+**Security:** All email functions prevent header injection, validate addresses, sanitize content, and log sending attempts
+
+**Usage:**
+```php
+require_once '../includes/email.php';
+
+// Send appointment confirmation
+if (send_appointment_confirmation($appointment_id)) {
+    echo 'Confirmation email sent';
+} else {
+    error_log('Failed to send confirmation email');
+}
+
+// Send contact form notification
+$form_data = ['name' => $name, 'email' => $email, 'message' => $message];
+send_contact_form_notification($form_data);
+```

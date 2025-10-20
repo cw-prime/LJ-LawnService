@@ -1,0 +1,444 @@
+<?php
+/**
+ * Admin Services Management - Lawrence Jackson Lawn Service
+ * 
+ * This page provides CRUD operations for lawn care services with reordering.
+ * 
+ * Only accessible by admin users.
+ */
+
+// Define security constant
+define('LJ_LAWN_SERVICE', true);
+
+// Include required files
+require_once __DIR__ . '/../includes/headers.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
+
+// Initialize secure session
+init_session();
+
+// Require admin role
+require_admin();
+
+// Get current admin user data
+$admin_user = get_current_user_data();
+
+// Handle form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($_POST['action'] === 'add') {
+        // CSRF validation
+        verify_csrf_token($_POST['csrf_token']);
+        
+        // Input validation
+        $name = validate_required($_POST['name'], 'Service name is required');
+        if ($name && !validate_length($name, 2, 100)) {
+            $name = false;
+            set_flash_message('Service name must be between 2 and 100 characters.', 'error');
+        }
+        
+        $description = sanitize_string($_POST['description'] ?? '');
+        $base_price = sanitize_float($_POST['base_price']);
+        if ($base_price <= 0) {
+            set_flash_message('Base price must be a positive number.', 'error');
+            $base_price = false;
+        }
+        
+        $duration_minutes = sanitize_int($_POST['duration_minutes'] ?? 0);
+        $active = isset($_POST['active']) ? 1 : 0;
+        $display_order = sanitize_int($_POST['display_order'] ?? 0);
+        
+        if ($name && $base_price !== false) {
+            // Insert service
+            $service_id = execute_insert(
+                "INSERT INTO services (name, description, base_price, duration_minutes, active, display_order) VALUES (?, ?, ?, ?, ?, ?)",
+                [$name, $description, $base_price, $duration_minutes, $active, $display_order]
+            );
+            
+            // Log action
+            log_auth_event('service_created', [
+                'service_id' => $service_id,
+                'service_name' => $name,
+                'admin_id' => get_current_user_id()
+            ]);
+            
+            set_flash_message('Service added successfully.', 'success');
+            header('Location: ' . $_SERVER['PHP_SELF']);
+            exit;
+        }
+    }
+    
+    if ($_POST['action'] === 'edit') {
+        // CSRF validation
+        verify_csrf_token($_POST['csrf_token']);
+        
+        // Input validation
+        $service_id = sanitize_int($_POST['service_id']);
+        $name = validate_required($_POST['name'], 'Service name is required');
+        if ($name && !validate_length($name, 2, 100)) {
+            $name = false;
+            set_flash_message('Service name must be between 2 and 100 characters.', 'error');
+        }
+        
+        $description = sanitize_string($_POST['description'] ?? '');
+        $base_price = sanitize_float($_POST['base_price']);
+        if ($base_price <= 0) {
+            set_flash_message('Base price must be a positive number.', 'error');
+            $base_price = false;
+        }
+        
+        $duration_minutes = sanitize_int($_POST['duration_minutes'] ?? 0);
+        $active = isset($_POST['active']) ? 1 : 0;
+        $display_order = sanitize_int($_POST['display_order'] ?? 0);
+        
+        if ($name && $base_price !== false) {
+            // Check for pending/confirmed appointments if deactivating
+            if (!$active) {
+                $pending_count = fetch_one(
+                    "SELECT COUNT(*) as count FROM appointments WHERE service_id = ? AND status IN ('pending', 'confirmed')",
+                    [$service_id]
+                )['count'] ?? 0;
+                
+                if ($pending_count > 0) {
+                    set_flash_message('Cannot deactivate service with pending or confirmed appointments.', 'error');
+                } else {
+                    // Update service
+                    execute_update(
+                        "UPDATE services SET name = ?, description = ?, base_price = ?, duration_minutes = ?, active = ?, display_order = ? WHERE id = ?",
+                        [$name, $description, $base_price, $duration_minutes, $active, $display_order, $service_id]
+                    );
+                    
+                    // Log action
+                    log_auth_event('service_updated', [
+                        'service_id' => $service_id,
+                        'admin_id' => get_current_user_id()
+                    ]);
+                    
+                    set_flash_message('Service updated successfully.', 'success');
+                    header('Location: ' . $_SERVER['PHP_SELF']);
+                    exit;
+                }
+            } else {
+                // Update service
+                execute_update(
+                    "UPDATE services SET name = ?, description = ?, base_price = ?, duration_minutes = ?, active = ?, display_order = ? WHERE id = ?",
+                    [$name, $description, $base_price, $duration_minutes, $active, $display_order, $service_id]
+                );
+                
+                // Log action
+                log_auth_event('service_updated', [
+                    'service_id' => $service_id,
+                    'admin_id' => get_current_user_id()
+                ]);
+                
+                set_flash_message('Service updated successfully.', 'success');
+                header('Location: ' . $_SERVER['PHP_SELF']);
+                exit;
+            }
+        }
+    }
+    
+    if ($_POST['action'] === 'delete') {
+        // CSRF validation
+        verify_csrf_token($_POST['csrf_token']);
+        
+        $service_id = sanitize_int($_POST['service_id']);
+        
+        // Check for appointments
+        $appointment_count = fetch_one(
+            "SELECT COUNT(*) as count FROM appointments WHERE service_id = ?",
+            [$service_id]
+        )['count'] ?? 0;
+        
+        if ($appointment_count > 0) {
+            set_flash_message('Cannot delete service with existing appointments. Deactivate instead.', 'error');
+        } else {
+            // Delete service
+            execute_update("DELETE FROM services WHERE id = ?", [$service_id]);
+            
+            // Log action
+            log_auth_event('service_deleted', [
+                'service_id' => $service_id,
+                'admin_id' => get_current_user_id()
+            ]);
+            
+            set_flash_message('Service deleted successfully.', 'success');
+        }
+        
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit;
+    }
+    
+    if ($_POST['action'] === 'reorder') {
+        // CSRF validation
+        verify_csrf_token($_POST['csrf_token']);
+        
+        $service_order = $_POST['service_order'] ?? [];
+        
+        // Handle JSON string from JavaScript
+        if (is_string($service_order)) {
+            $decoded_order = json_decode($service_order, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded_order)) {
+                $service_order = $decoded_order;
+            }
+        }
+        
+        if (is_array($service_order)) {
+            foreach ($service_order as $index => $service_id) {
+                $service_id = sanitize_int($service_id);
+                $display_order = sanitize_int($index) + 1;
+                
+                execute_update(
+                    "UPDATE services SET display_order = ? WHERE id = ?",
+                    [$display_order, $service_id]
+                );
+            }
+            
+            // Log action
+            log_auth_event('services_reordered', [
+                'admin_id' => get_current_user_id()
+            ]);
+            
+            // Return JSON response for AJAX
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
+            exit;
+        }
+    }
+}
+
+// Fetch all services
+$services = fetch_all(
+    "SELECT * FROM services ORDER BY display_order ASC, name ASC",
+    []
+);
+
+// Get maximum display order for new services
+$max_display_order = 0;
+if (!empty($services)) {
+    $max_display_order = max(array_column($services, 'display_order'));
+}
+
+// Helper functions
+function format_currency($amount) {
+    return '$' . number_format($amount ?? 0, 2);
+}
+
+function get_status_badge_class($active) {
+    return $active ? 'status-active' : 'status-inactive';
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services Management - LJ Lawn Service</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/admin-panel.css">
+</head>
+<body>
+    <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
+    
+    <div class="container">
+            <div class="page-header">
+                <h1>Services Management</h1>
+                <div class="header-actions">
+                    <button onclick="openAddServiceModal()" class="btn btn-primary">Add New Service</button>
+                </div>
+            </div>
+            
+            <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
+            
+            <!-- Services Table -->
+            <div class="services-table-container">
+                <?php if (empty($services)): ?>
+                    <div class="empty-state">
+                        <p>No services found.</p>
+                        <button onclick="openAddServiceModal()" class="btn btn-primary">Add First Service</button>
+                    </div>
+                <?php else: ?>
+                    <div class="admin-table">
+                        <div class="table-header">
+                            <div>Order</div>
+                            <div>Service Name</div>
+                            <div>Description</div>
+                            <div>Base Price</div>
+                            <div>Duration</div>
+                            <div>Status</div>
+                            <div>Actions</div>
+                        </div>
+                        
+                        <div id="services-list">
+                            <?php foreach ($services as $service): ?>
+                                <div class="table-row" data-service-id="<?php echo $service['id']; ?>">
+                                    <div class="drag-handle">
+                                        <span class="drag-icon">☰</span>
+                                    </div>
+                                    <div>
+                                        <strong><?php echo htmlspecialchars($service['name']); ?></strong>
+                                    </div>
+                                    <div>
+                                        <?php echo !empty($service['description']) ? htmlspecialchars(substr($service['description'], 0, 100)) : 'No description'; ?>
+                                        <?php if (!empty($service['description']) && strlen($service['description']) > 100): ?>
+                                            ...
+                                        <?php endif; ?>
+                                    </div>
+                                    <div><?php echo format_currency($service['base_price']); ?></div>
+                                    <div>
+                                        <?php if (!empty($service['duration_minutes'])): ?>
+                                            <?php echo $service['duration_minutes']; ?> min
+                                        <?php else: ?>
+                                            -
+                                        <?php endif; ?>
+                                    </div>
+                                    <div>
+                                        <span class="status-badge <?php echo get_status_badge_class($service['active']); ?>">
+                                            <?php echo $service['active'] ? 'Active' : 'Inactive'; ?>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <button onclick="openEditServiceModal(<?php echo htmlspecialchars(json_encode($service)); ?>)" class="btn btn-sm btn-secondary">Edit</button>
+                                        <button onclick="openDeleteServiceModal(<?php echo $service['id']; ?>, '<?php echo htmlspecialchars($service['name']); ?>')" class="btn btn-sm btn-danger">Delete</button>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    
+                    <div class="reorder-info">
+                        <p><strong>Tip:</strong> Drag and drop services to reorder them. The order affects how services appear on the public site and booking form.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    
+    <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
+    
+    <!-- Add Service Modal -->
+    <div id="addServiceModal" class="admin-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Service</h3>
+                <button onclick="closeAddServiceModal()" class="btn-close">&times;</button>
+            </div>
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="name">Service Name *</label>
+                        <input type="text" name="name" id="name" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea name="description" id="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="base_price">Base Price *</label>
+                        <input type="number" name="base_price" id="base_price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration_minutes">Duration (minutes)</label>
+                        <input type="number" name="duration_minutes" id="duration_minutes" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="display_order">Display Order</label>
+                        <input type="number" name="display_order" id="display_order" min="1" value="<?php echo $max_display_order + 1; ?>">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="active" checked>
+                            Active (shown on public site)
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Save Service</button>
+                    <button type="button" onclick="closeAddServiceModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Edit Service Modal -->
+    <div id="editServiceModal" class="admin-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Service</h3>
+                <button onclick="closeEditServiceModal()" class="btn-close">&times;</button>
+            </div>
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" name="service_id" id="edit_service_id">
+                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="edit_name">Service Name *</label>
+                        <input type="text" name="name" id="edit_name" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_description">Description</label>
+                        <textarea name="description" id="edit_description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_base_price">Base Price *</label>
+                        <input type="number" name="base_price" id="edit_base_price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_duration_minutes">Duration (minutes)</label>
+                        <input type="number" name="duration_minutes" id="edit_duration_minutes" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_display_order">Display Order</label>
+                        <input type="number" name="display_order" id="edit_display_order" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="active" id="edit_active">
+                            Active (shown on public site)
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Update Service</button>
+                    <button type="button" onclick="closeEditServiceModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Delete Service Modal -->
+    <div id="deleteServiceModal" class="admin-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Service</h3>
+                <button onclick="closeDeleteServiceModal()" class="btn-close">&times;</button>
+            </div>
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="service_id" id="delete_service_id">
+                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this service?</p>
+                    <p><strong><?php echo htmlspecialchars($_GET['service_name'] ?? ''); ?></strong></p>
+                    <div class="warning">
+                        <p><strong>Warning:</strong> This action cannot be undone.</p>
+                        <p>If this service has existing appointments, you cannot delete it. Consider deactivating it instead.</p>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    <button type="button" onclick="closeDeleteServiceModal()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/assets/js/admin.js"></script>
+</body>
+</html>

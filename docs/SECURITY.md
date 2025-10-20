@@ -15,6 +15,7 @@ The security measures documented in this file are implemented in the following P
 - **`includes/auth.php`** - Authentication state checks, role-based access control, login/logout
 - **`includes/headers.php`** - HTTP security headers configuration
 - **`includes/db.php`** - Database connection with prepared statements (Phase 2)
+- **`includes/email.php`** - Email sending utilities with security measures (Phase 9)
 
 See `includes/README.md` for complete function reference and usage examples.
 
@@ -198,6 +199,193 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 - Rename uploaded files: Use unique, non-guessable names
 - Store uploads outside web root
 - Serve files through PHP script with authorization check
+
+## Email Security
+
+### Email Header Injection Prevention
+
+**Vulnerability:**
+Email header injection occurs when attackers insert newline characters (\r\n) into email headers to add additional headers (BCC, CC, Subject) or inject spam content.
+
+**Attack Example:**
+```
+Subject: Quote Request\r\nBCC: spam@example.com\r\nBCC: spam2@example.com
+```
+
+**Prevention:**
+- Remove all newline characters from email subjects and headers
+- Use `sanitize_email_subject($subject)` function from email.php
+- Validates all email addresses with `validate_email()`
+- Use PHPMailer library which has built-in header injection protection
+
+**Implementation:**
+```php
+// Sanitize subject
+$subject = sanitize_email_subject($_POST['subject']);
+
+// Validate email addresses
+if (!validate_email($to_email)) {
+die('Invalid email address');
+}
+
+// Use PHPMailer methods (safe)
+$mail->setFrom($from_email, $from_name);
+$mail->addAddress($to_email);
+$mail->Subject = $subject;
+```
+
+### Email Address Validation
+
+**Validation Rules:**
+- Use `validate_email($email)` from security.php
+- Checks format with `filter_var($email, FILTER_VALIDATE_EMAIL)`
+- Rejects invalid formats, missing @, invalid domains
+
+**Sanitization:**
+- Use `sanitize_email($email)` from security.php
+- Removes illegal characters
+- Prevents injection attempts
+
+**Multiple Recipients:**
+- Validate each recipient individually
+- Use `validate_email_addresses($array)` for arrays
+- Reject send if any address invalid
+- Log invalid email attempts
+
+### Email Content Sanitization
+
+**HTML Email Bodies:**
+- Use `sanitize_email_body($html)` function
+- Allows safe HTML tags only (p, br, strong, em, a, ul, li, h1-h6)
+- Removes dangerous tags (script, iframe, object, embed, form)
+- Uses `strip_tags()` with whitelist or HTML Purifier
+- Prevents XSS in email content
+
+**Plain Text Bodies:**
+- Use `sanitize_string()` to escape special characters
+- Remove control characters
+- Limit length to prevent abuse
+
+**User Input in Emails:**
+- Never include raw user input in emails
+- Always sanitize with appropriate function
+- Use email templates with variable replacement
+- Validate before sanitizing
+
+### Spam Prevention
+
+**Rate Limiting:**
+- Contact form: 5 submissions per IP per hour
+- Password reset: 3 requests per email per hour
+- Implemented with `check_rate_limit()` function
+- Prevents email flooding and abuse
+
+**Honeypot Fields:**
+- Add hidden field to forms: `<input type="text" name="website" style="display:none">`
+- Check in processing: `if (!empty($_POST['website'])) { /* reject */ }`
+- Bots fill all fields, humans won't see hidden field
+- Silently reject (don't show error message)
+
+**Time-Based Validation:**
+- Add timestamp to form: `<input type="hidden" name="form_timestamp" value="<?= time() ?>">`
+- Check submission time: `time() - $_POST['form_timestamp'] >= 3`
+- If submitted too quickly (< 3 seconds), likely bot
+- Reject or require additional verification
+
+**Content Filtering:**
+- Check for spam keywords (optional)
+- Detect excessive links in message
+- Validate message length (not too short or too long)
+- Check for suspicious patterns
+
+### SMTP Security
+
+**Authentication:**
+- Always use SMTP authentication (not PHP mail() function)
+- Use TLS encryption (port 587) or SSL (port 465)
+- Store SMTP credentials in config.php (not in code)
+- Use strong password for SMTP account
+- Rotate SMTP password periodically
+
+**Connection Security:**
+- Use encrypted connection (TLS/SSL)
+- Verify SSL certificate (PHPMailer SMTPSecure setting)
+- Don't allow unencrypted connections in production
+- Set SMTPAutoTLS to true for automatic TLS
+
+**Error Handling:**
+- Never expose SMTP errors to users
+- Log SMTP errors to error_log
+- Display generic error: "Email sending failed"
+- In development, can enable PHPMailer debug output
+
+### Email Deliverability
+
+**SPF Record:**
+- Configure SPF record in DNS to authorize sending server
+- Example: `v=spf1 include:yourdomain.com ~all`
+- Prevents email spoofing
+- Improves deliverability
+
+**DKIM Signing:**
+- Enable DKIM in cPanel Email Deliverability
+- Signs emails with cryptographic signature
+- Verifies email authenticity
+- Reduces spam classification
+
+**DMARC Policy:**
+- Set DMARC policy in DNS
+- Specifies how to handle failed SPF/DKIM
+- Example: `v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com`
+- Improves email security and deliverability
+
+**Sender Reputation:**
+- Use consistent from address
+- Don't send spam or unsolicited emails
+- Monitor bounce rates
+- Maintain email list hygiene
+- Provide unsubscribe option (future feature)
+
+### Email Logging and Monitoring
+
+**Audit Logging:**
+- Log all email sending to audit_log table
+- Include: recipient, subject, template used, success/failure, timestamp
+- Event types: 'email_sent', 'email_failed'
+- Details: JSON with email type, recipient, error message if failed
+
+**Error Logging:**
+- Log all email failures to error_log
+- Include: recipient, subject, error message, SMTP response
+- Review logs regularly for delivery issues
+- Monitor for patterns (specific domain blocking, authentication failures)
+
+**Monitoring:**
+- Track email sending success rate
+- Monitor bounce rates
+- Alert on repeated failures
+- Review spam complaints
+- Check email queue (if using queue system)
+
+### Email Security Checklist
+
+- [ ] All email subjects sanitized (no newlines)
+- [ ] All email addresses validated before sending
+- [ ] All email content sanitized (HTML and plain text)
+- [ ] SMTP authentication configured
+- [ ] TLS/SSL encryption enabled
+- [ ] Rate limiting implemented on email-triggering forms
+- [ ] Honeypot fields added to public forms
+- [ ] Time-based validation implemented
+- [ ] File attachments validated (type, size, content)
+- [ ] Email sending logged to audit_log
+- [ ] Email errors logged to error_log
+- [ ] SPF, DKIM, DMARC configured
+- [ ] Email templates tested in major clients
+- [ ] Plain text alternatives provided
+- [ ] Unsubscribe option available (future)
+
+See `docs/EMAIL_SYSTEM.md` for complete email implementation documentation and `includes/email.php` for function reference.
 
 ## HTTP Security Headers
 

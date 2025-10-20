@@ -13,6 +13,9 @@ if (!defined('LJ_LAWN_SERVICE')) {
 // Include config for constants
 require_once __DIR__ . '/../config.php';
 
+// Include auth for user session check (for live chat visitor info)
+require_once __DIR__ . '/../auth.php';
+
 // Get current year
 $current_year = date('Y');
 ?>
@@ -158,3 +161,33 @@ $current_year = date('Y');
         </div>
     </div>
 </footer>
+
+<!-- Tawk.to Live Chat Widget -->
+<?php if (defined('TAWK_TO_WIDGET_ID') && !empty(TAWK_TO_WIDGET_ID)): ?>
+<script type="text/javascript">
+    var Tawk_API = Tawk_API || {};
+    var Tawk_LoadStart = new Date();
+    
+    <?php if (function_exists('is_logged_in') && is_logged_in()): ?>
+    // Set visitor information if user is logged in
+    <?php
+    $user = get_current_user_data();
+    if ($user):
+    ?>
+    Tawk_API.visitor = {
+        name: '<?php echo addslashes($user['first_name'] . ' ' . $user['last_name']); ?>',
+        email: '<?php echo addslashes($user['email']); ?>'
+    };
+    <?php endif; ?>
+    <?php endif; ?>
+    
+    (function() {
+        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/<?php echo TAWK_TO_WIDGET_ID; ?>/default';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        s0.parentNode.insertBefore(s1, s0);
+    })();
+</script>
+<?php endif; ?>

@@ -78,6 +78,24 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('My Appointments', 'View your appointment history and upcoming services'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <style>
+        .header-actions {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .header-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -87,7 +105,10 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
         <div class="container">
             <div class="page-header">
                 <h1>My Appointments</h1>
-                <a href="<?php echo BASE_URL; ?>/client/book-appointment.php" class="btn btn-primary">Book New Service</a>
+                <div class="header-actions">
+                    <a href="<?php echo BASE_URL; ?>/client/calendar.php" class="btn btn-outline">Calendar View</a>
+                    <a href="<?php echo BASE_URL; ?>/client/book-appointment.php" class="btn btn-primary">Book New Service</a>
+                </div>
             </div>
 
             <!-- Filter Tabs -->

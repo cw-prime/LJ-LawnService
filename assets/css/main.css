@@ -42,6 +42,8 @@
 @import 'contact.css';
 @import 'auth.css'; /* Authentication pages styles */
 @import 'client-portal.css'; /* Client portal pages styles */
+@import 'booking-form.css'; /* Booking form and appointment scheduling styles */
+@import 'admin-panel.css'; /* Admin panel and dashboard styles */
 
 /* ===================================
    Global Styles

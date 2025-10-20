@@ -455,6 +455,449 @@ Admins can access all data, but they use the admin panel (different pages) with 
 
 These queries ensure proper data isolation and security in the client portal.
 
+## Appointment Booking Queries
+
+### Service Selection
+
+**Fetch Active Services for Booking:**
+```sql
+SELECT id, name, description, base_price, duration_minutes
+FROM services
+WHERE active = TRUE
+ORDER BY display_order ASC;
+```
+Returns all active services for display in booking form Step 1.
+
+**Verify Service Exists and Active:**
+```sql
+SELECT id, name, base_price FROM services WHERE id = ? AND active = TRUE;
+```
+Validates service selection before creating appointment.
+
+### Property Management for Booking
+
+**Fetch User Properties for Selection:**
+```sql
+SELECT id, address, city, state, zip_code, property_size
+FROM properties
+WHERE user_id = ?
+ORDER BY created_at ASC;
+```
+Returns user's properties for dropdown in booking form Step 2.
+
+**Verify Property Ownership:**
+```sql
+SELECT id FROM properties WHERE id = ? AND user_id = ?;
+```
+Ensures selected property belongs to current user.
+
+**Create New Property During Booking:**
+```sql
+INSERT INTO properties (user_id, address, city, state, zip_code, property_size, lawn_condition, special_instructions)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+```
+Creates property if user selects "Add new property" in booking form.
+
+### Availability Checking
+
+**Check Time Slot Availability (New Booking):**
+```sql
+SELECT COUNT(*) as conflict_count
+FROM appointments
+WHERE appointment_date = ?
+  AND appointment_time = ?
+  AND status IN ('pending', 'confirmed', 'in_progress');
+```
+Returns count of conflicting appointments. If count > 0, slot is unavailable.
+
+**Check Time Slot Availability (Rescheduling):**
+```sql
+SELECT COUNT(*) as conflict_count
+FROM appointments
+WHERE appointment_date = ?
+  AND appointment_time = ?
+  AND status IN ('pending', 'confirmed', 'in_progress')
+  AND id != ?;
+```
+Excludes current appointment from conflict check when rescheduling.
+
+**Get Booked Time Slots for Date:**
+```sql
+SELECT appointment_time, COUNT(*) as booking_count
+FROM appointments
+WHERE appointment_date = ?
+  AND status IN ('pending', 'confirmed', 'in_progress')
+GROUP BY appointment_time;
+```
+Returns all booked time slots for a specific date (for calendar display).
+
+### Appointment Creation
+
+**Create New Appointment:**
+```sql
+INSERT INTO appointments
+(user_id, property_id, service_id, appointment_date, appointment_time, status, estimated_cost, notes, created_at)
+VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, NOW());
+```
+Creates appointment with 'pending' status awaiting admin confirmation.
+
+**Get Appointment Details:**
+```sql
+SELECT a.*,
+       s.name as service_name, s.description as service_description, s.base_price,
+       p.address, p.city, p.state, p.zip_code, p.property_size, p.special_instructions
+FROM appointments a
+JOIN services s ON a.service_id = s.id
+JOIN properties p ON a.property_id = p.id
+WHERE a.id = ? AND a.user_id = ?;
+```
+Fetches complete appointment information with service and property details.
+
+### Appointment Modification
+
+**Reschedule Appointment:**
+```sql
+UPDATE appointments
+SET appointment_date = ?, appointment_time = ?, updated_at = NOW()
+WHERE id = ? AND user_id = ? AND status IN ('pending', 'confirmed');
+```
+Updates date/time, includes status check to prevent rescheduling completed appointments.
+
+**Cancel Appointment:**
+```sql
+UPDATE appointments
+SET status = 'cancelled',
+    admin_notes = CONCAT(COALESCE(admin_notes, ''), '\nCancelled by client on ', NOW(), ': ', ?),
+    updated_at = NOW()
+WHERE id = ? AND user_id = ? AND status IN ('pending', 'confirmed');
+```
+Marks as cancelled, appends cancellation reason to admin_notes.
+
+### Cost Calculation
+
+**Get Service Base Price:**
+```sql
+SELECT base_price FROM services WHERE id = ?;
+```
+
+**Calculate Estimated Cost:**
+- Server-side calculation based on service base_price and property_size
+- Multipliers:
+  - Small: base_price × 1.0
+  - Medium: base_price × 1.2
+  - Large: base_price × 1.5
+- Store in estimated_cost column
+- Actual cost set by admin after service completion
+
+### Security Notes
+
+**Prepared Statements:**
+All queries use prepared statements to prevent SQL injection:
+```php
+// CORRECT:
+$appointment = fetch_one("SELECT * FROM appointments WHERE id = ? AND user_id = ?", [$id, get_current_user_id()]);
+
+// WRONG - SQL injection vulnerability:
+$appointment = fetch_one("SELECT * FROM appointments WHERE id = {$_GET['id']}");
+```
+
+**Ownership Verification:**
+Always include `user_id = get_current_user_id()` in WHERE clause:
+```php
+// CORRECT:
+execute_update("UPDATE appointments SET status = ? WHERE id = ? AND user_id = ?",
+               ['cancelled', $id, get_current_user_id()]);
+
+// WRONG - can cancel other users' appointments:
+execute_update("UPDATE appointments SET status = ? WHERE id = ?",
+               ['cancelled', $id]);
+```
+
+**Availability Checking:**
+Use parameterized queries to prevent SQL injection in date/time values:
+```php
+// CORRECT:
+$conflicts = fetch_one("SELECT COUNT(*) as count FROM appointments WHERE appointment_date = ? AND appointment_time = ?",
+                       [$date, $time]);
+
+// WRONG - SQL injection risk:
+$conflicts = fetch_one("SELECT COUNT(*) as count FROM appointments WHERE appointment_date = '{$date}'");
+```
+
+These queries ensure secure, efficient appointment booking with proper data isolation and conflict prevention.
+
+## Admin Panel Queries
+
+### Dashboard Statistics
+
+**Today's Appointments:**
+```sql
+SELECT COUNT(*) as total,
+       SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
+       SUM(CASE WHEN status IN ('pending', 'confirmed') THEN 1 ELSE 0 END) as upcoming
+FROM appointments
+WHERE appointment_date = CURDATE();
+```
+
+**Pending Requests:**
+```sql
+SELECT COUNT(*) as total FROM appointments WHERE status = 'pending';
+```
+
+**Total Active Clients:**
+```sql
+SELECT COUNT(*) as total FROM users WHERE role = 'client' AND status = 'active';
+```
+
+**Monthly Revenue:**
+```sql
+SELECT SUM(actual_cost) as revenue
+FROM appointments
+WHERE status = 'completed'
+  AND MONTH(completed_at) = MONTH(CURDATE())
+  AND YEAR(completed_at) = YEAR(CURDATE());
+```
+
+**Today's Schedule:**
+```sql
+SELECT a.*, u.first_name, u.last_name, u.phone, s.name as service_name, p.address, p.city
+FROM appointments a
+JOIN users u ON a.user_id = u.id
+JOIN services s ON a.service_id = s.id
+JOIN properties p ON a.property_id = p.id
+WHERE a.appointment_date = CURDATE()
+ORDER BY a.appointment_time ASC;
+```
+
+### Appointment Management
+
+**Fetch All Appointments with Filters:**
+```sql
+SELECT a.*, u.first_name, u.last_name, u.email, u.phone,
+       s.name as service_name, s.base_price,
+       p.address, p.city, p.state
+FROM appointments a
+JOIN users u ON a.user_id = u.id
+JOIN services s ON a.service_id = s.id
+JOIN properties p ON a.property_id = p.id
+WHERE 1=1
+  -- Add filters dynamically:
+  AND a.status = ?  -- Status filter
+  AND a.service_id = ?  -- Service filter
+  AND a.appointment_date = ?  -- Date filter
+  AND (CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR p.address LIKE ?)  -- Search
+ORDER BY a.appointment_date DESC, a.appointment_time DESC;
+```
+
+**Update Appointment Status:**
+```sql
+UPDATE appointments
+SET status = ?, actual_cost = ?, admin_notes = ?, completed_at = ?, updated_at = NOW()
+WHERE id = ?;
+```
+Note: No `user_id` check - admin can update any appointment.
+
+**Fetch Appointment Details:**
+```sql
+SELECT a.*,
+       u.first_name, u.last_name, u.email, u.phone,
+       s.name as service_name, s.description as service_description, s.base_price,
+       p.address, p.city, p.state, p.zip_code, p.property_size, p.special_instructions
+FROM appointments a
+JOIN users u ON a.user_id = u.id
+JOIN services s ON a.service_id = s.id
+JOIN properties p ON a.property_id = p.id
+WHERE a.id = ?;
+```
+
+### Client Management
+
+**Fetch All Clients with Statistics:**
+```sql
+SELECT u.*,
+       COUNT(DISTINCT a.id) as total_appointments,
+       SUM(CASE WHEN a.status = 'completed' THEN a.actual_cost ELSE 0 END) as total_spent,
+       MAX(a.appointment_date) as last_service_date
+FROM users u
+LEFT JOIN appointments a ON u.id = a.user_id
+WHERE u.role = 'client'
+GROUP BY u.id
+ORDER BY u.created_at DESC;
+```
+
+**Search Clients:**
+```sql
+SELECT * FROM users
+WHERE role = 'client'
+  AND (CONCAT(first_name, ' ', last_name) LIKE ?
+       OR email LIKE ?
+       OR phone LIKE ?)
+ORDER BY last_name ASC;
+```
+Parameters: `["%$search%", "%$search%", "%$search%"]`
+
+**Fetch Client Details:**
+```sql
+SELECT * FROM users WHERE id = ? AND role = 'client';
+```
+
+**Fetch Client Appointments:**
+```sql
+SELECT a.*, s.name as service_name, p.address
+FROM appointments a
+JOIN services s ON a.service_id = s.id
+JOIN properties p ON a.property_id = p.id
+WHERE a.user_id = ?
+ORDER BY a.appointment_date DESC;
+```
+
+**Update Client Information:**
+```sql
+UPDATE users
+SET first_name = ?, last_name = ?, email = ?, phone = ?, status = ?, updated_at = NOW()
+WHERE id = ? AND role = 'client';
+```
+
+### Service Management
+
+**Fetch All Services:**
+```sql
+SELECT * FROM services ORDER BY display_order ASC, name ASC;
+```
+
+**Create Service:**
+```sql
+INSERT INTO services (name, description, base_price, duration_minutes, active, display_order)
+VALUES (?, ?, ?, ?, ?, ?);
+```
+
+**Update Service:**
+```sql
+UPDATE services
+SET name = ?, description = ?, base_price = ?, duration_minutes = ?, active = ?, display_order = ?
+WHERE id = ?;
+```
+
+**Delete Service:**
+```sql
+-- First check for appointments:
+SELECT COUNT(*) as count FROM appointments WHERE service_id = ?;
+
+-- If count is 0, safe to delete:
+DELETE FROM services WHERE id = ?;
+```
+
+**Reorder Services:**
+```sql
+UPDATE services SET display_order = ? WHERE id = ?;
+```
+Executed for each service in new order.
+
+### Reports and Analytics
+
+**Revenue by Date Range:**
+```sql
+SELECT SUM(actual_cost) as revenue, COUNT(*) as appointment_count
+FROM appointments
+WHERE status = 'completed' AND completed_at BETWEEN ? AND ?;
+```
+
+**Revenue by Service:**
+```sql
+SELECT s.name, SUM(a.actual_cost) as revenue, COUNT(a.id) as count
+FROM appointments a
+JOIN services s ON a.service_id = s.id
+WHERE a.status = 'completed' AND a.completed_at BETWEEN ? AND ?
+GROUP BY s.id
+ORDER BY revenue DESC;
+```
+
+**Daily Revenue Trend:**
+```sql
+SELECT DATE(completed_at) as date, SUM(actual_cost) as daily_revenue
+FROM appointments
+WHERE status = 'completed' AND completed_at BETWEEN ? AND ?
+GROUP BY DATE(completed_at)
+ORDER BY date ASC;
+```
+
+**Top Clients by Spending:**
+```sql
+SELECT u.first_name, u.last_name, u.email,
+       SUM(a.actual_cost) as total_spent,
+       COUNT(a.id) as appointment_count
+FROM users u
+JOIN appointments a ON u.id = a.user_id
+WHERE a.status = 'completed' AND a.completed_at BETWEEN ? AND ?
+GROUP BY u.id
+ORDER BY total_spent DESC
+LIMIT 10;
+```
+
+**Appointment Status Distribution:**
+```sql
+SELECT status, COUNT(*) as count
+FROM appointments
+WHERE appointment_date BETWEEN ? AND ?
+GROUP BY status;
+```
+
+### Admin User Management
+
+**Fetch All Admin Users:**
+```sql
+SELECT id, first_name, last_name, email, phone, last_login, status
+FROM users
+WHERE role = 'admin'
+ORDER BY created_at ASC;
+```
+
+**Create Admin User:**
+```sql
+INSERT INTO users (email, password_hash, first_name, last_name, phone, role, status, email_verified)
+VALUES (?, ?, ?, ?, ?, 'admin', 'active', TRUE);
+```
+
+**Prevent Deleting Last Admin:**
+```sql
+SELECT COUNT(*) as admin_count FROM users WHERE role = 'admin' AND status = 'active';
+```
+If count = 1, prevent deletion/deactivation.
+
+### Security Notes
+
+**Admin Data Access:**
+Admin queries do NOT filter by `user_id` - admins can access all data:
+```php
+// ADMIN QUERY (correct):
+$appointments = fetch_all("SELECT * FROM appointments ORDER BY appointment_date DESC", []);
+
+// CLIENT QUERY (for comparison):
+$appointments = fetch_all("SELECT * FROM appointments WHERE user_id = ?", [get_current_user_id()]);
+```
+
+**Admin Authorization:**
+Always verify admin role before executing admin queries:
+```php
+// At top of every admin page:
+require_admin();
+
+// This ensures only admins can access all data
+```
+
+**Audit Logging:**
+Log all admin actions for accountability:
+```php
+log_auth_event('appointment_status_updated', [
+    'appointment_id' => $appointment_id,
+    'old_status' => $old_status,
+    'new_status' => $new_status,
+    'admin_id' => get_current_user_id()
+]);
+```
+
+These queries enable comprehensive business management while maintaining security through role-based access control and audit logging.
+
 ## Migration Strategy
 
 - Initial schema: `sql/schema.sql`

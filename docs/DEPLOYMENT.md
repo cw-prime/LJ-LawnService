@@ -44,6 +44,8 @@
      - Set database credentials (staging database)
      - Set `BASE_URL` to staging subdomain URL
      - Enable error display for debugging: `ini_set('display_errors', 1)`
+     - Set SMTP credentials for email testing
+     - Configure Tawk.to widget ID (optional for staging)
 
 5. **Import Database Schema:**
    - cPanel → phpMyAdmin
@@ -103,6 +105,9 @@
      - Disable error display: `ini_set('display_errors', 0)`
      - Enable error logging: `ini_set('log_errors', 1)`
      - Set log file path: `/home/username/logs/php_errors.log`
+     - Set SMTP credentials for production email sending
+     - Configure Tawk.to widget ID for live chat
+     - Set `ADMIN_EMAIL` for contact form notifications
 
 6. **Import Database Schema:**
    - cPanel → phpMyAdmin
@@ -353,3 +358,132 @@ Options -Indexes
 - Update dependencies
 - Optimize database
 - Test disaster recovery procedure
+
+## Email Configuration
+
+### SMTP Configuration
+
+1. **Set Up Email Account:**
+   - Create dedicated email account: `noreply@yourdomain.com`
+   - Use business email account for sending notifications
+   - Ensure email account is configured to allow SMTP relay
+
+2. **Configure SMTP Settings in config.php:**
+   ```php
+   // SMTP Configuration
+   define('SMTP_HOST', 'mail.yourdomain.com');
+   define('SMTP_PORT', 587); // Use 587 for TLS, 465 for SSL
+   define('SMTP_USER', 'noreply@yourdomain.com');
+   define('SMTP_PASS', 'your_email_password');
+   define('SMTP_FROM_EMAIL', 'noreply@yourdomain.com');
+   define('SMTP_FROM_NAME', 'Lawrence Jackson Lawn Service');
+   define('ADMIN_EMAIL', 'lawrence@yourdomain.com');
+   ```
+
+3. **Install PHPMailer:**
+   - Run: `composer install` (in project root)
+   - This installs PHPMailer to vendor/ directory
+   - The email system will automatically detect and use PHPMailer
+
+### Email Deliverability Configuration
+
+1. **SPF Record Setup:**
+   - Navigate to cPanel → Zone Editor
+   - Add SPF TXT record for your domain:
+     ```
+     v=spf1 include:yourdomain.com ~all
+     ```
+   - Wait for DNS propagation (up to 24 hours)
+
+2. **DKIM Configuration:**
+   - cPanel → Email Deliverability
+   - Find your domain
+   - Click "Manage" for DKIM
+   - Enable DKIM signing
+   - Follow instructions to add DNS record if needed
+
+3. **DMARC Policy Setup:**
+   - cPanel → Zone Editor
+   - Add DMARC TXT record for your domain:
+     ```
+     _dmarc.yourdomain.com TXT "v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com"
+     ```
+   - This tells receiving servers how to handle unauthenticated emails
+
+### Email Testing
+
+1. **Test Email Configuration:**
+   - Create test script: `test-email.php` (outside web root)
+   - Run script to verify SMTP settings work
+   - Delete test script after testing
+
+2. **Test Contact Form:**
+   - Submit contact form with valid data
+   - Verify admin receives notification email
+   - Verify customer receives auto-reply email
+
+3. **Test Appointment Confirmation:**
+   - Create test appointment booking
+   - Verify confirmation email is sent to customer
+   - Check email content and links
+
+### Tawk.to Live Chat Configuration
+
+1. **Sign Up for Tawk.to:**
+   - Visit https://www.tawk.to
+   - Create account with business email
+   - Set up widget
+
+2. **Get Widget ID:**
+   - Navigate to Administration → Property Settings
+   - Find your widget ID (format: "your_widget_id/default")
+
+3. **Configure in config.php:**
+   ```php
+   // Tawk.to Live Chat
+   define('TAWK_TO_WIDGET_ID', 'your_widget_id/default');
+   ```
+
+4. **Test Live Chat:**
+   - Verify widget appears on all pages
+   - Test chat functionality
+   - Check visitor identification for logged-in users
+
+### Email Security Checklist
+
+- [ ] SMTP account uses strong password
+- [ ] Email credentials stored securely in config.php (chmod 600)
+- [ ] SPF record configured correctly
+- [ ] DKIM signing enabled and working
+- [ ] DMARC policy set (even if p=none initially)
+- [ ] PHPMailer installed via Composer
+- [ ] Email templates render correctly in major clients
+- [ ] Contact form sends both admin and customer emails
+- [ ] Password reset emails work with valid tokens
+- [ ] Tawk.to widget configured and functional
+- [ ] Email sending logged to audit_log
+- [ ] Error logging configured for email failures
+
+### Troubleshooting Email Issues
+
+1. **Emails Not Sending:**
+   - Check SMTP credentials in config.php
+   - Verify email account allows SMTP relay
+   - Check cPanel email delivery logs
+   - Review PHP error logs for PHPMailer errors
+   - Test SMTP connection with online tool
+
+2. **Emails Going to Spam:**
+   - Verify SPF record is correct
+   - Check DKIM signature is valid
+   - Review email content for spam trigger words
+   - Ensure unsubscribe link is present (future feature)
+   - Check sender reputation with online tools
+
+3. **Tawk.to Not Working:**
+   - Verify widget ID is correct in config.php
+   - Check for JavaScript errors in browser console
+   - Ensure Tawk.to domain is allowed in CSP headers
+   - Test widget in incognito/private browser mode
+
+See `docs/EMAIL_SYSTEM.md` for complete email system documentation.

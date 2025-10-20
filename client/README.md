@@ -7,9 +7,13 @@ This directory contains all authenticated client pages where customers can manag
 - `dashboard.php` - Client dashboard with upcoming appointments and quick actions
 - `profile.php` - Edit personal information (name, email, phone, password)
 - `properties.php` - Manage property addresses and details
-- `book-appointment.php` - Book new lawn care appointments
+- `book-appointment.php` - Book new lawn care appointments (multi-step wizard)
 - `appointments.php` - View appointment history and manage bookings
+- `appointment-details.php` - View detailed appointment information
+- `reschedule-appointment.php` - Change appointment date and time
+- `cancel-appointment.php` - Cancel appointments with confirmation
 - `settings.php` - Account settings and preferences
+- `api/check-availability.php` - AJAX endpoint for availability checking
 
 ## Authentication
 
@@ -38,6 +42,29 @@ See `design/mockups/05-client-dashboard/` for UI mockups and design specificatio
 
 ## Implementation Status
 
+✅ **Phase 7 Complete: Appointment Scheduling System**
+
+**Implemented Pages:**
+- `book-appointment.php`: Multi-step booking wizard with service selection, property details, scheduling, and confirmation
+- `appointment-details.php`: View detailed appointment information with management options
+- `reschedule-appointment.php`: Change appointment date and time with availability checking
+- `cancel-appointment.php`: Cancel appointments with confirmation dialog and reason collection
+- `api/check-availability.php`: AJAX endpoint for real-time availability checking
+
+**Booking Wizard Features:**
+- Step 1: Service selection with pricing information
+- Step 2: Property selection or new property creation
+- Step 3: Date and time selection with availability checking
+- Step 4: Confirmation with summary and terms acceptance
+- Real-time availability checking to prevent double-booking
+- Responsive design for mobile devices
+- Accessibility features (keyboard navigation, screen reader support)
+
+**Shared Components:**
+- `assets/css/booking-form.css`: Booking wizard and appointment management styles
+- `assets/js/booking-wizard.js`: Multi-step form functionality and validation
+- Integration with main JavaScript initialization
+
 ✅ **Phase 6 Complete: Client Portal - Dashboard & Profile Management**
 
 **Implemented Pages:**
@@ -51,11 +78,6 @@ See `design/mockups/05-client-dashboard/` for UI mockups and design specificatio
 - `includes/partials/client-nav.php`: Client portal navigation
 - `assets/css/client-portal.css`: Portal-specific styles
 - User menu dropdown in header for authenticated users
-
-⏳ **Phase 7 Next: Appointment Scheduling System**
-- `book-appointment.php`: Book new appointments (to be implemented)
-- Reschedule and cancel functionality
-- Appointment details and management
 
 ## Testing the Client Portal
 
@@ -88,19 +110,19 @@ See `design/mockups/05-client-dashboard/` for UI mockups and design specificatio
 - Test touch targets (44px minimum)
 - Test mobile navigation
 
-## Known Limitations (Phase 6)
+## Known Limitations (Phase 7)
 
-- Appointment booking not yet implemented (Phase 7)
-- Cannot reschedule or cancel appointments (Phase 7)
 - Payment method management placeholder (future)
 - Loyalty points placeholder (future)
 - Notification preferences placeholder (Phase 9)
 - No file upload for property photos (future)
 - No invoice viewing (future)
+- No recurring appointments (future enhancement)
+- No calendar integration (future enhancement)
 
 These features will be implemented in subsequent phases.
 
 ## Implementation Phases
 
 - ✅ **Phase 6: Client Portal - Dashboard & Profile Management** - Dashboard, profile, properties, appointments, settings
-- ⏳ **Phase 7: Appointment Scheduling System** - Booking and appointment management
+- ✅ **Phase 7: Appointment Scheduling System** - Booking, rescheduling, cancellation, and availability checking

@@ -1,0 +1,346 @@
+<?php
+/**
+ * Admin Dashboard - Lawrence Jackson Lawn Service
+ * 
+ * This page displays the admin dashboard with today's schedule, pending requests,
+ * quick statistics, recent activity, and business metrics.
+ * 
+ * Only accessible by admin users.
+ */
+
+// Define security constant
+define('LJ_LAWN_SERVICE', true);
+
+// Include required files
+require_once __DIR__ . '/../includes/headers.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
+
+// Initialize secure session
+init_session();
+
+// Require admin role
+require_admin();
+
+// Get current admin user data
+$admin_user = get_current_user_data();
+
+// Fetch dashboard statistics
+$today_stats = fetch_one(
+    "SELECT COUNT(*) as total, 
+            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, 
+            SUM(CASE WHEN status IN ('pending', 'confirmed') THEN 1 ELSE 0 END) as upcoming 
+     FROM appointments 
+     WHERE appointment_date = CURDATE()",
+    []
+);
+
+$pending_requests = fetch_one(
+    "SELECT COUNT(*) as total FROM appointments WHERE status = 'pending'",
+    []
+);
+
+$total_clients = fetch_one(
+    "SELECT COUNT(*) as total FROM users WHERE role = 'client' AND status = 'active'",
+    []
+);
+
+$monthly_revenue = fetch_one(
+    "SELECT SUM(actual_cost) as revenue 
+     FROM appointments 
+     WHERE status = 'completed' 
+     AND MONTH(completed_at) = MONTH(CURDATE()) 
+     AND YEAR(completed_at) = YEAR(CURDATE())",
+    []
+);
+
+// Fetch today's schedule
+$today_schedule = fetch_all(
+    "SELECT a.*, u.first_name, u.last_name, u.phone, s.name as service_name, p.address, p.city 
+     FROM appointments a 
+     JOIN users u ON a.user_id = u.id 
+     JOIN services s ON a.service_id = s.id 
+     JOIN properties p ON a.property_id = p.id 
+     WHERE a.appointment_date = CURDATE() 
+     ORDER BY a.appointment_time ASC",
+    []
+);
+
+// Fetch recent activity
+$recent_activity = fetch_all(
+    "SELECT al.*, u.first_name, u.last_name 
+     FROM audit_log al 
+     LEFT JOIN users u ON al.user_id = u.id 
+     WHERE al.event_type IN ('appointment_booked', 'appointment_cancelled', 'appointment_completed', 'registration', 'payment_received') 
+     ORDER BY al.created_at DESC 
+     LIMIT 10",
+    []
+);
+
+// Calculate pending actions
+$pending_appointments_count = $pending_requests['total'] ?? 0;
+$unpaid_invoices_count = 0; // Placeholder for future feature
+$unread_messages_count = 0; // Placeholder for future feature
+$total_pending_actions = $pending_appointments_count + $unpaid_invoices_count + $unread_messages_count;
+
+// Format currency
+function format_currency($amount) {
+    return '$' . number_format($amount ?? 0, 2);
+}
+
+// Format time relative to now
+function time_ago($datetime) {
+    $time = strtotime($datetime);
+    $now = time();
+    $diff = $now - $time;
+    
+    if ($diff < 60) return 'Just now';
+    if ($diff < 3600) return floor($diff / 60) . ' min ago';
+    if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
+    return date('M j, Y', $time);
+}
+
+// Get status badge class
+function get_status_badge_class($status) {
+    switch ($status) {
+        case 'pending': return 'status-pending';
+        case 'confirmed': return 'status-confirmed';
+        case 'in_progress': return 'status-in-progress';
+        case 'completed': return 'status-completed';
+        case 'cancelled': return 'status-cancelled';
+        default: return 'status-unknown';
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - LJ Lawn Service</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/admin-panel.css">
+</head>
+<body>
+    <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
+    
+    <div class="container">
+            <div class="page-header">
+                <h1>Admin Dashboard</h1>
+                <div class="header-actions">
+                    <a href="/admin/appointments.php" class="btn btn-primary">View All Appointments</a>
+                    <a href="/admin/clients.php" class="btn btn-secondary">Manage Clients</a>
+                </div>
+            </div>
+            
+            <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
+            
+            <!-- Statistics Grid -->
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-content">
+                        <div class="stat-value"><?php echo $today_stats['total'] ?? 0; ?></div>
+                        <div class="stat-label">Today's Appointments</div>
+                        <div class="stat-trend positive"><?php echo ($today_stats['completed'] ?? 0); ?> completed</div>
+                    </div>
+                </div>
+                
+                <div class="admin-stat-card">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-content">
+                        <div class="stat-value"><?php echo $pending_requests['total'] ?? 0; ?></div>
+                        <div class="stat-label">Pending Requests</div>
+                        <div class="stat-trend">Awaiting confirmation</div>
+                    </div>
+                </div>
+                
+                <div class="admin-stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-value"><?php echo $total_clients['total'] ?? 0; ?></div>
+                        <div class="stat-label">Total Clients</div>
+                        <div class="stat-trend">Active customers</div>
+                    </div>
+                </div>
+                
+                <div class="admin-stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <div class="stat-value"><?php echo format_currency($monthly_revenue['revenue']); ?></div>
+                        <div class="stat-label">Monthly Revenue</div>
+                        <div class="stat-trend">This month</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-dashboard-grid">
+                <!-- Today's Schedule -->
+                <div class="schedule-timeline">
+                    <div class="section-header">
+                        <h2>Today's Schedule</h2>
+                        <a href="/admin/appointments.php" class="btn-link">View All</a>
+                    </div>
+                    
+                    <?php if (empty($today_schedule)): ?>
+                        <div class="empty-state">
+                            <p>No appointments scheduled for today.</p>
+                            <a href="/admin/appointments.php" class="btn btn-primary">Schedule Appointment</a>
+                        </div>
+                    <?php else: ?>
+                        <div class="timeline-items">
+                            <?php foreach ($today_schedule as $appointment): ?>
+                                <div class="timeline-item">
+                                    <div class="time"><?php echo date('g:i A', strtotime($appointment['appointment_time'])); ?></div>
+                                    <div class="appointment-card <?php echo get_status_badge_class($appointment['status']); ?>">
+                                        <div class="appointment-header">
+                                            <h4><?php echo htmlspecialchars($appointment['first_name'] . ' ' . $appointment['last_name']); ?></h4>
+                                            <span class="status-badge <?php echo get_status_badge_class($appointment['status']); ?>">
+                                                <?php echo ucfirst($appointment['status']); ?>
+                                            </span>
+                                        </div>
+                                        <div class="appointment-details">
+                                            <p><strong>Service:</strong> <?php echo htmlspecialchars($appointment['service_name']); ?></p>
+                                            <p><strong>Address:</strong> <?php echo htmlspecialchars($appointment['address'] . ', ' . $appointment['city']); ?></p>
+                                            <p><strong>Phone:</strong> <a href="tel:<?php echo htmlspecialchars($appointment['phone']); ?>"><?php echo htmlspecialchars($appointment['phone']); ?></a></p>
+                                        </div>
+                                        <div class="appointment-actions">
+                                            <button onclick="openAppointmentModal(<?php echo $appointment['id']; ?>)" class="btn btn-sm btn-secondary">View Details</button>
+                                            <?php if ($appointment['status'] === 'pending'): ?>
+                                                <form method="POST" action="/admin/appointments.php" style="display: inline;">
+                                                    <input type="hidden" name="action" value="update_status">
+                                                    <input type="hidden" name="appointment_id" value="<?php echo $appointment['id']; ?>">
+                                                    <input type="hidden" name="new_status" value="confirmed">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                                                    <button type="submit" class="btn btn-sm btn-primary">Confirm</button>
+                                                </form>
+                                            <?php elseif ($appointment['status'] === 'confirmed'): ?>
+                                                <form method="POST" action="/admin/appointments.php" style="display: inline;">
+                                                    <input type="hidden" name="action" value="update_status">
+                                                    <input type="hidden" name="appointment_id" value="<?php echo $appointment['id']; ?>">
+                                                    <input type="hidden" name="new_status" value="completed">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                                                    <button type="submit" class="btn btn-sm btn-success">Mark Complete</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                
+                <!-- Pending Actions -->
+                <div class="pending-actions">
+                    <div class="section-header">
+                        <h2>Pending Actions</h2>
+                        <span class="badge"><?php echo $total_pending_actions; ?></span>
+                    </div>
+                    
+                    <?php if ($total_pending_actions === 0): ?>
+                        <div class="empty-state">
+                            <p>No pending actions. All caught up!</p>
+                        </div>
+                    <?php else: ?>
+                        <div class="pending-items">
+                            <?php if ($pending_appointments_count > 0): ?>
+                                <div class="pending-item">
+                                    <div class="pending-icon">📅</div>
+                                    <div class="pending-content">
+                                        <h4><?php echo $pending_appointments_count; ?> Pending Appointment<?php echo $pending_appointments_count > 1 ? 's' : ''; ?></h4>
+                                        <p>Awaiting confirmation</p>
+                                    </div>
+                                    <div class="pending-action">
+                                        <a href="/admin/appointments.php?status=pending" class="btn btn-sm btn-primary">Review</a>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <?php if ($unpaid_invoices_count > 0): ?>
+                                <div class="pending-item">
+                                    <div class="pending-icon">💳</div>
+                                    <div class="pending-content">
+                                        <h4><?php echo $unpaid_invoices_count; ?> Unpaid Invoice<?php echo $unpaid_invoices_count > 1 ? 's' : ''; ?></h4>
+                                        <p>Payment collection needed</p>
+                                    </div>
+                                    <div class="pending-action">
+                                        <a href="/admin/reports.php" class="btn btn-sm btn-primary">Send Reminder</a>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <?php if ($unread_messages_count > 0): ?>
+                                <div class="pending-item">
+                                    <div class="pending-icon">💬</div>
+                                    <div class="pending-content">
+                                        <h4><?php echo $unread_messages_count; ?> Unread Message<?php echo $unread_messages_count > 1 ? 's' : ''; ?></h4>
+                                        <p>Client inquiries</p>
+                                    </div>
+                                    <div class="pending-action">
+                                        <a href="#" class="btn btn-sm btn-primary">View Messages</a>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <!-- Recent Activity Feed -->
+            <div class="activity-feed">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <a href="/admin/reports.php" class="btn-link">View All Reports</a>
+                </div>
+                
+                <?php if (empty($recent_activity)): ?>
+                    <div class="empty-state">
+                        <p>No recent activity to display.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="activity-items">
+                        <?php foreach ($recent_activity as $activity): ?>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <?php
+                                    $icon = '📝';
+                                    switch ($activity['event_type']) {
+                                        case 'appointment_booked': $icon = '📅'; break;
+                                        case 'appointment_cancelled': $icon = '❌'; break;
+                                        case 'appointment_completed': $icon = '✅'; break;
+                                        case 'registration': $icon = '👤'; break;
+                                        case 'payment_received': $icon = '💰'; break;
+                                    }
+                                    echo $icon;
+                                    ?>
+                                </div>
+                                <div class="activity-content">
+                                    <h4><?php echo htmlspecialchars($activity['event_type']); ?></h4>
+                                    <p><?php echo htmlspecialchars($activity['details'] ?? 'No details available'); ?></p>
+                                    <div class="activity-meta">
+                                        <?php if (!empty($activity['first_name'])): ?>
+                                            <span>by <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?></span>
+                                        <?php endif; ?>
+                                        <span class="activity-time"><?php echo time_ago($activity['created_at']); ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    
+    <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
+    
+    <!-- Appointment Modal -->
+    <?php include __DIR__ . '/../includes/partials/appointment-modal.php'; ?>
+    
+    <script src="/assets/js/admin.js"></script>
+</body>
+</html>

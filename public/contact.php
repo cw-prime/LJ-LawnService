@@ -17,6 +17,9 @@ require_once __DIR__ . '/../includes/config.php';
 // Include security utilities
 require_once __DIR__ . '/../includes/security.php';
 
+// Include email utilities
+require_once __DIR__ . '/../includes/email.php';
+
 // Include meta tags helper
 require_once __DIR__ . '/../includes/partials/meta-tags.php';
 
@@ -47,60 +50,185 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'])) {
         $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Security token expired. Please try again.</span></div>';
     } else {
-        // Sanitize form inputs
-        $form_name = htmlspecialchars(trim($_POST['name'] ?? ''));
-        $form_phone = htmlspecialchars(trim($_POST['phone'] ?? ''));
-        $form_email = htmlspecialchars(trim($_POST['email'] ?? ''));
-        $form_address = htmlspecialchars(trim($_POST['address'] ?? ''));
-        $form_service = htmlspecialchars(trim($_POST['service'] ?? ''));
-        $form_property_size = htmlspecialchars(trim($_POST['property_size'] ?? ''));
-        $form_message = htmlspecialchars(trim($_POST['message'] ?? ''));
-
-        // Handle file uploads
-        if (isset($_FILES['photos']) && $_FILES['photos']['error'][0] !== UPLOAD_ERR_NO_FILE) {
+        // Check rate limiting
+        $ip_address = get_client_ip();
+        if (!check_rate_limit('contact_form_' . $ip_address, 5, 3600)) {
+            $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Too many submissions. Please try again in 1 hour.</span></div>';
+        } else if (
+            // Check honeypot field (bot detection)
+            !empty($_POST['website']) ||
+            // Check form timestamp (submitted too quickly)
+            (isset($_POST['form_timestamp']) && (time() - $_POST['form_timestamp'] < 3))
+        ) {
+            // Silently reject bots - show success but don't send email
+            $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
+            
+            // Reset form fields
+            $form_name = '';
+            $form_phone = '';
+            $form_email = '';
+            $form_address = '';
+            $form_service = '';
+            $form_property_size = '';
+            $form_message = '';
             $form_photos = [];
-            $file_count = count($_FILES['photos']['name']);
+        } else {
+            // Validate form inputs
+            $errors = [];
+            
+            $form_name = trim($_POST['name'] ?? '');
+            if (!validate_required($form_name) || !validate_length($form_name, 2, 100)) {
+                $errors[] = 'Please enter a valid name (2-100 characters)';
+            }
+            
+            $form_phone = trim($_POST['phone'] ?? '');
+            if (!validate_required($form_phone) || !validate_phone($form_phone)) {
+                $errors[] = 'Please enter a valid phone number';
+            }
+            
+            $form_email = trim($_POST['email'] ?? '');
+            if (!validate_required($form_email) || !validate_email($form_email)) {
+                $errors[] = 'Please enter a valid email address';
+            }
+            
+            $form_address = trim($_POST['address'] ?? '');
+            if (!validate_required($form_address)) {
+                $errors[] = 'Please enter a service address';
+            }
+            
+            $form_service = trim($_POST['service'] ?? '');
+            $valid_services = ['mowing', 'fertilization', 'aeration', 'weed-control', 'package', 'other'];
+            if (!in_array($form_service, $valid_services)) {
+                $errors[] = 'Please select a valid service';
+            }
+            
+            $form_property_size = trim($_POST['property_size'] ?? '');
+            $valid_sizes = ['small', 'medium', 'large'];
+            if (!in_array($form_property_size, $valid_sizes)) {
+                $errors[] = 'Please select a property size';
+            }
+            
+            $form_message = trim($_POST['message'] ?? '');
+            
+            // Sanitize inputs
+            $form_name = sanitize_string($form_name);
+            $form_phone = sanitize_string($form_phone);
+            $form_email = sanitize_email($form_email);
+            $form_address = sanitize_string($form_address);
+            $form_service = sanitize_string($form_service);
+            $form_property_size = sanitize_string($form_property_size);
+            $form_message = sanitize_string($form_message);
+            
+            // If there are validation errors, display them
+            if (!empty($errors)) {
+                $error_list = '<ul class="error-list">';
+                foreach ($errors as $error) {
+                    $error_list .= '<li>' . htmlspecialchars($error) . '</li>';
+                }
+                $error_list .= '</ul>';
+                $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Please fix the following errors:</span>' . $error_list . '</div>';
+            } else {
 
-            for ($i = 0; $i < $file_count; $i++) {
-                if ($_FILES['photos']['error'][$i] === UPLOAD_ERR_OK) {
-                    $tmp_name = $_FILES['photos']['tmp_name'][$i];
-                    $name = basename($_FILES['photos']['name'][$i]);
+                // Handle file uploads with validation
+                $form_photos = [];
+                if (isset($_FILES['photos']) && $_FILES['photos']['error'][0] !== UPLOAD_ERR_NO_FILE) {
+                    $file_count = count($_FILES['photos']['name']);
+                    $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                    $max_size = 5 * 1024 * 1024; // 5MB per file
+                    $max_files = 3;
 
-                    // Create uploads directory if it doesn't exist
-                    $uploads_dir = __DIR__ . '/../uploads/contact/';
-                    if (!is_dir($uploads_dir)) {
-                        mkdir($uploads_dir, 0755, true);
+                    if ($file_count > $max_files) {
+                        $errors[] = 'Maximum ' . $max_files . ' files allowed';
                     }
 
-                    // Generate unique filename
-                    $unique_name = time() . '_' . $name;
-                    $upload_file = $uploads_dir . $unique_name;
+                    for ($i = 0; $i < $file_count && $i < $max_files; $i++) {
+                        if ($_FILES['photos']['error'][$i] === UPLOAD_ERR_OK) {
+                            $tmp_name = $_FILES['photos']['tmp_name'][$i];
+                            $name = basename($_FILES['photos']['name'][$i]);
+                            $size = $_FILES['photos']['size'][$i];
+                            $type = $_FILES['photos']['type'][$i];
 
-                    // Move uploaded file
-                    if (move_uploaded_file($tmp_name, $upload_file)) {
-                        $form_photos[] = [
-                            'name' => $name,
-                            'path' => $upload_file,
-                            'size' => $_FILES['photos']['size'][$i]
-                        ];
+                            // Validate file type
+                            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                            $detected_type = finfo_file($finfo, $tmp_name);
+                            finfo_close($finfo);
+
+                            if (!in_array($detected_type, $allowed_types)) {
+                                $errors[] = 'Only JPG, PNG, and WebP images are allowed';
+                                continue;
+                            }
+
+                            // Validate file size
+                            if ($size > $max_size) {
+                                $errors[] = 'File "' . $name . '" is too large (max 5MB)';
+                                continue;
+                            }
+
+                            // Create uploads directory if it doesn't exist
+                            $uploads_dir = __DIR__ . '/../uploads/contact/';
+                            if (!is_dir($uploads_dir)) {
+                                mkdir($uploads_dir, 0755, true);
+                            }
+
+                            // Generate unique filename
+                            $extension = pathinfo($name, PATHINFO_EXTENSION);
+                            $unique_name = time() . '_' . uniqid() . '.' . $extension;
+                            $upload_file = $uploads_dir . $unique_name;
+
+                            // Move uploaded file
+                            if (move_uploaded_file($tmp_name, $upload_file)) {
+                                $form_photos[] = $upload_file;
+                            } else {
+                                $errors[] = 'Failed to upload file "' . $name . '"';
+                            }
+                        }
+                    }
+                }
+
+                // If there are validation errors after file upload, display them
+                if (!empty($errors)) {
+                    $error_list = '<ul class="error-list">';
+                    foreach ($errors as $error) {
+                        $error_list .= '<li>' . htmlspecialchars($error) . '</li>';
+                    }
+                    $error_list .= '</ul>';
+                    $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Please fix the following errors:</span>' . $error_list . '</div>';
+                } else {
+                    // Prepare form data for email
+                    $form_data = [
+                        'name' => $form_name,
+                        'email' => $form_email,
+                        'phone' => $form_phone,
+                        'address' => $form_address,
+                        'service' => $form_service,
+                        'property_size' => $form_property_size,
+                        'message' => $form_message,
+                        'photos' => $form_photos
+                    ];
+
+                    // Send email notification
+                    if (send_contact_form_notification($form_data)) {
+                        $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
+                        
+                        // Record rate limit attempt
+                        record_rate_limit_attempt('contact_form_' . $ip_address);
+                        
+                        // Reset form fields after successful submission
+                        $form_name = '';
+                        $form_phone = '';
+                        $form_email = '';
+                        $form_address = '';
+                        $form_service = '';
+                        $form_property_size = '';
+                        $form_message = '';
+                        $form_photos = [];
+                    } else {
+                        $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>We\'re experiencing technical difficulties. Please call us at 314-258-3229.</span></div>';
+                        error_log("Contact form email send failed for: " . $form_email);
                     }
                 }
             }
         }
-
-        // For now, just show success message
-        // In Phase 9, we'll implement actual email sending
-        $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
-
-        // Reset form fields after successful submission
-        $form_name = '';
-        $form_phone = '';
-        $form_email = '';
-        $form_address = '';
-        $form_service = '';
-        $form_property_size = '';
-        $form_message = '';
-        $form_photos = [];
     }
 }
 
@@ -193,6 +321,12 @@ $csrf_token = get_csrf_token();
                 <form class="contact-form" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>#form" data-validate>
                     <!-- CSRF Token -->
                     <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+                    
+                    <!-- Honeypot Field (Bot Detection) -->
+                    <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-label="Leave this field blank">
+                    
+                    <!-- Form Timestamp (Time-based Validation) -->
+                    <input type="hidden" name="form_timestamp" value="<?php echo time(); ?>">
 
                     <!-- Name and Phone -->
                     <div class="form-row">
