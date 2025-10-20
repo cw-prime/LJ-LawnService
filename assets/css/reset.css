@@ -28,7 +28,7 @@ ol[role='list'] {
 /* Set core root defaults */
 html {
   scroll-behavior: smooth;
-  
+
   /* Allow smooth scroll override for users who prefer reduced motion */
   @media (prefers-reduced-motion: reduce) {
     scroll-behavior: auto;
@@ -76,7 +76,7 @@ select {
   html:focus-within {
    scroll-behavior: auto;
   }
-  
+
   *,
   *::before,
   *::after {
@@ -102,16 +102,14 @@ button {
   cursor: pointer;
 }
 
-/* Form elements normalization */
+/* Form elements normalization - less aggressive to allow component styles */
 input,
 textarea,
 select {
-  background-color: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
+  font: inherit;
+  color: inherit;
+  /* Only reset margin, let components handle other styles */
   margin: 0;
-  width: 100%;
 }
 
 /* Remove textarea resize */
