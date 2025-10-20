@@ -41,8 +41,20 @@ define('BUSINESS_PHONE', '314-258-3229');
 define('BUSINESS_NAME', 'Lawrence Jackson Lawn Service');
 define('BUSINESS_ADDRESS', '123 Main St, St. Louis, MO 63101');
 
-// API Keys
+// API Keys and Third-Party Services
+
+// Google Analytics 4 Configuration
+// Get Measurement ID from Google Analytics 4 property (format: G-XXXXXXXXXX)
+// 1. Create GA4 property at analytics.google.com
+// 2. Create Web data stream
+// 3. Copy Measurement ID from stream details
+// 4. Paste into this constant
+// Leave empty to disable analytics tracking
+// Tracking only loads in production environment (ENVIRONMENT === 'production')
 define('GOOGLE_ANALYTICS_ID', 'G-XXXXXXXXXX');
+
+// Tawk.to Live Chat Configuration
+// Get widget ID from Tawk.to dashboard
 define('TAWK_TO_WIDGET_ID', 'widget_id');
 
 // PHP Settings

@@ -29,7 +29,7 @@ Disallow: /*.dev
 Disallow: /*.development
 
 # Sitemap location
-Sitemap: https://ljlawn.com/sitemap.xml
+Sitemap: https://lawrencejacksonlawnservice.com/sitemap.xml
 
 # Crawl delay (optional, adjust as needed)
 Crawl-delay: 1

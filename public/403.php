@@ -31,7 +31,7 @@ header('HTTP/1.0 403 Forbidden');
 <html lang="en">
 <head>
     <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -71,6 +71,6 @@ header('HTTP/1.0 403 Forbidden');
 
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
 
-    <script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
+    <script src="<?php echo get_asset_path('/assets/js/main', 'js'); ?>" defer></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ) {
             // Silently reject bots - show success but don't send email
             $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
-            
+
             // Reset form fields
             $form_name = '';
             $form_phone = '';
@@ -75,41 +75,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Validate form inputs
             $errors = [];
-            
+
             $form_name = trim($_POST['name'] ?? '');
             if (!validate_required($form_name) || !validate_length($form_name, 2, 100)) {
                 $errors[] = 'Please enter a valid name (2-100 characters)';
             }
-            
+
             $form_phone = trim($_POST['phone'] ?? '');
             if (!validate_required($form_phone) || !validate_phone($form_phone)) {
                 $errors[] = 'Please enter a valid phone number';
             }
-            
+
             $form_email = trim($_POST['email'] ?? '');
             if (!validate_required($form_email) || !validate_email($form_email)) {
                 $errors[] = 'Please enter a valid email address';
             }
-            
+
             $form_address = trim($_POST['address'] ?? '');
             if (!validate_required($form_address)) {
                 $errors[] = 'Please enter a service address';
             }
-            
+
             $form_service = trim($_POST['service'] ?? '');
             $valid_services = ['mowing', 'fertilization', 'aeration', 'weed-control', 'package', 'other'];
             if (!in_array($form_service, $valid_services)) {
                 $errors[] = 'Please select a valid service';
             }
-            
+
             $form_property_size = trim($_POST['property_size'] ?? '');
             $valid_sizes = ['small', 'medium', 'large'];
             if (!in_array($form_property_size, $valid_sizes)) {
                 $errors[] = 'Please select a property size';
             }
-            
+
             $form_message = trim($_POST['message'] ?? '');
-            
+
             // Sanitize inputs
             $form_name = sanitize_string($form_name);
             $form_phone = sanitize_string($form_phone);
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $form_service = sanitize_string($form_service);
             $form_property_size = sanitize_string($form_property_size);
             $form_message = sanitize_string($form_message);
-            
+
             // If there are validation errors, display them
             if (!empty($errors)) {
                 $error_list = '<ul class="error-list">';
@@ -209,10 +209,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Send email notification
                     if (send_contact_form_notification($form_data)) {
                         $form_message_display = '<div class="form-message success show"><span class="success-icon">✓</span><span>Thank you! We\'ll contact you within 24 hours.</span></div>';
-                        
+
                         // Record rate limit attempt
                         record_rate_limit_attempt('contact_form_' . $ip_address);
-                        
+
                         // Reset form fields after successful submission
                         $form_name = '';
                         $form_phone = '';
@@ -239,7 +239,7 @@ $csrf_token = get_csrf_token();
 <html lang="en">
 <head>
     <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -321,10 +321,10 @@ $csrf_token = get_csrf_token();
                 <form class="contact-form" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>#form" data-validate>
                     <!-- CSRF Token -->
                     <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
-                    
+
                     <!-- Honeypot Field (Bot Detection) -->
                     <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-label="Leave this field blank">
-                    
+
                     <!-- Form Timestamp (Time-based Validation) -->
                     <input type="hidden" name="form_timestamp" value="<?php echo time(); ?>">
 
@@ -698,6 +698,6 @@ $csrf_token = get_csrf_token();
 
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
 
-    <script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
+    <script src="<?php echo get_asset_path('/assets/js/main', 'js'); ?>" defer></script>
 </body>
 </html>

@@ -90,10 +90,10 @@ function set_content_security_policy() {
 
     // Add third-party domains based on environment
     $third_party_domains = [
-        'script-src' => " https://embed.tawk.to https://www.google-analytics.com",
+        'script-src' => " https://embed.tawk.to https://www.googletagmanager.com https://www.google-analytics.com",
         'style-src' => " https://fonts.googleapis.com",
         'font-src' => " https://fonts.gstatic.com",
-        'connect-src' => " https://embed.tawk.to"
+        'connect-src' => " https://embed.tawk.to https://www.google-analytics.com"
     ];
 
     foreach ($third_party_domains as $directive => $domains) {

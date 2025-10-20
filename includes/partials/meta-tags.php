@@ -23,6 +23,27 @@ require_once __DIR__ . '/../config.php';
  * @param string $og_image Open Graph image (optional)
  * @param string $canonical_url Canonical URL (optional)
  */
+/**
+ * Get asset path with minification support
+ *
+ * @param string $asset_path Path to the asset without extension
+ * @param string $extension File extension (css or js)
+ * @return string Full path to the asset (minified in production)
+ */
+function get_asset_path($asset_path, $extension) {
+    $base_url = defined('BASE_URL') ? BASE_URL : '';
+
+    // In production, use minified versions
+    if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
+        $min_path = $asset_path . '.min.' . $extension;
+        // Check if minified file exists (in a real implementation, you might want to check file existence)
+        return $base_url . $min_path;
+    }
+
+    // In development/staging, use non-minified versions
+    return $base_url . $asset_path . '.' . $extension;
+}
+
 function render_meta_tags($page_title, $meta_description, $og_title = null, $og_description = null, $og_image = null, $canonical_url = null) {
     // Set defaults
     $site_name = defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service';
@@ -40,15 +61,25 @@ function render_meta_tags($page_title, $meta_description, $og_title = null, $og_
 
     // Generate canonical URL if not provided
     if (!$canonical_url) {
-        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'];
-        $uri = $_SERVER['REQUEST_URI'];
+        // In production, use the canonical domain from BASE_URL
+        if (defined('ENVIRONMENT') && ENVIRONMENT === 'production' && $base_url && $base_url !== 'http://localhost/LJ-LawnService') {
+            $uri = $_SERVER['REQUEST_URI'];
+            // Remove /public/ and .php from canonical URLs
+            $uri = str_replace('/public/', '/', $uri);
+            $uri = preg_replace('/\.php$/', '', $uri);
+            $canonical_url = $base_url . $uri;
+        } else {
+            // In development, use the current host
+            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'];
+            $uri = $_SERVER['REQUEST_URI'];
 
-        // Remove /public/ and .php from canonical URLs
-        $uri = str_replace('/public/', '/', $uri);
-        $uri = preg_replace('/\.php$/', '', $uri);
+            // Remove /public/ and .php from canonical URLs
+            $uri = str_replace('/public/', '/', $uri);
+            $uri = preg_replace('/\.php$/', '', $uri);
 
-        $canonical_url = $protocol . '://' . $host . $uri;
+            $canonical_url = $protocol . '://' . $host . $uri;
+        }
     }
 
     // Default OG image if not provided
@@ -131,6 +162,18 @@ function render_meta_tags($page_title, $meta_description, $og_title = null, $og_
         "serviceType": "Lawn Care Service"
     }
     </script>
+
+    <!-- Google Analytics 4 -->
+    <?php if (defined('ENVIRONMENT') && ENVIRONMENT === 'production' && defined('GOOGLE_ANALYTICS_ID') && !empty(GOOGLE_ANALYTICS_ID)): ?>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= GOOGLE_ANALYTICS_ID ?>"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '<?= GOOGLE_ANALYTICS_ID ?>');
+    </script>
+    <?php endif; ?>
+
 
     <!-- Page Title -->
     <title><?php echo htmlspecialchars($page_title); ?> | <?php echo htmlspecialchars($site_name); ?></title>

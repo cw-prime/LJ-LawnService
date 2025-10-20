@@ -3,7 +3,7 @@
    ===================================
    Imports all stylesheets in correct order
    Single entry point for all CSS
-   
+
    Import Order:
    1. Google Fonts
    2. CSS Variables
@@ -185,6 +185,120 @@ img[loading="lazy"].loaded {
 }
 
 /* ===================================
+   Button Loading States
+   =================================== */
+
+/* Loading state for buttons */
+.btn.loading,
+button.loading,
+input[type="submit"].loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.btn.loading::before,
+button.loading::before,
+input[type="submit"].loading::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  border-top-color: currentColor;
+  animation: spin 1s linear infinite;
+}
+
+/* Form messages */
+.form-message {
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  border-radius: var(--border-radius-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  animation: slideDown 0.3s ease-out;
+}
+
+.form-message.success {
+  background-color: var(--color-success-bg, #D1FAE5);
+  color: var(--color-success-text, #065F46);
+  border: 1px solid var(--color-success-border, #10B981);
+}
+
+.form-message.error {
+  background-color: var(--color-error-bg, #FEE2E2);
+  color: var(--color-error-text, #991B1B);
+  border: 1px solid var(--color-error-border, #EF4444);
+}
+
+.form-message.warning {
+  background-color: var(--color-warning-bg, #FEF3C7);
+  color: var(--color-warning-text, #92400E);
+  border: 1px solid var(--color-warning-border, #F59E0B);
+}
+
+.form-message.info {
+  background-color: var(--color-info-bg, #DBEAFE);
+  color: var(--color-info-text, #1E40AF);
+  border: 1px solid var(--color-info-border, #3B82F6);
+}
+
+.form-message .success-icon,
+.form-message .error-icon {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+/* Save indicator for drag and drop */
+.save-indicator {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-white);
+  padding: var(--space-lg);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.save-indicator .loading-spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 3px;
+}
+
+/* Animation keyframes */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===================================
    Print Styles
    =================================== */
 
@@ -199,36 +313,36 @@ img[loading="lazy"].loaded {
   .contact-bottom-cta-button {
     display: none !important;
   }
-  
+
   /* Adjust colors for print */
   body {
     background: var(--color-white) !important;
     color: var(--color-dark-gray) !important;
   }
-  
+
   /* Ensure text is black on white */
   * {
     color: var(--color-dark-gray) !important;
     background: transparent !important;
   }
-  
+
   /* Hide background images */
   .hero,
   .services-hero,
   .page-hero {
     background: none !important;
   }
-  
+
   /* Ensure links are underlined */
   a {
     text-decoration: underline !important;
   }
-  
+
   /* Adjust spacing */
   .section {
     padding: var(--space-lg) 0 !important;
   }
-  
+
   /* Ensure content doesn't break across pages */
   .card,
   .service-card,
@@ -243,14 +357,14 @@ img[loading="lazy"].loaded {
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  
+
   /* Print URLs after links */
   a[href^="http"]:after {
     content: " (" attr(href) ")";
     font-size: 0.8em;
     color: var(--color-medium-gray);
   }
-  
+
   /* Print phone numbers */
   a[href^="tel"]:after {
     content: " (" attr(href) ")";
@@ -304,14 +418,14 @@ img[loading="lazy"].loaded {
     display: flex;
     flex-wrap: wrap;
   }
-  
+
   .grid-cols-1,
   .grid-cols-2,
   .grid-cols-3,
   .grid-cols-4 {
     flex: 1 1 100%;
   }
-  
+
   @media (min-width: 768px) {
     .grid-cols-2,
     .service-grid,
@@ -322,7 +436,7 @@ img[loading="lazy"].loaded {
       flex: 1 1 50%;
     }
   }
-  
+
   @media (min-width: 1024px) {
     .grid-cols-3,
     .grid-cols-4,
@@ -341,37 +455,37 @@ img[loading="lazy"].loaded {
     background-color: #2D5016;
     color: #FFFFFF;
   }
-  
+
   .btn-secondary {
     background-color: #FFFFFF;
     color: #2D5016;
     border-color: #2D5016;
   }
-  
+
   .site-header {
     background-color: #FFFFFF;
   }
-  
+
   .site-footer {
     background-color: #1F2937;
     color: #FFFFFF;
   }
-  
+
   /* Fallback spacing */
   .section {
     padding: 64px 0;
   }
-  
+
   .container {
     padding: 0 16px;
   }
-  
+
   @media (min-width: 768px) {
     .container {
       padding: 0 24px;
     }
   }
-  
+
   @media (min-width: 1024px) {
     .container {
       padding: 0 32px;

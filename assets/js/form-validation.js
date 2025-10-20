@@ -202,8 +202,11 @@
 
       // Check if form is valid
       if (this.isValid) {
-        // Submit the form normally (server will handle success message)
-        this.form.submit();
+        // Show loading state
+        this.showLoadingState();
+
+        // Submit the form via fetch to handle response properly
+        this.submitForm();
       } else {
         this.showErrors();
         this.focusFirstInvalidField();
@@ -480,6 +483,150 @@
         field.errorMessage = '';
       });
       this.hideErrors();
+    }
+
+    /**
+     * Show loading state on form submission
+     */
+    showLoadingState() {
+      const submitButton = this.form.querySelector('button[type="submit"], input[type="submit"]');
+
+      if (submitButton) {
+        // Store original text
+        submitButton.dataset.originalText = submitButton.textContent || submitButton.value;
+
+        // Disable button
+        submitButton.disabled = true;
+        submitButton.classList.add('loading');
+
+        // Update button text
+        if (submitButton.tagName === 'BUTTON') {
+          submitButton.innerHTML = '<span class="loading-spinner"></span> Sending...';
+        } else {
+          submitButton.value = 'Sending...';
+        }
+      }
+
+      // Disable all form inputs
+      this.fields.forEach(field => {
+        field.element.disabled = true;
+      });
+    }
+
+    /**
+     * Hide loading state
+     */
+    hideLoadingState() {
+      const submitButton = this.form.querySelector('button[type="submit"], input[type="submit"]');
+
+      if (submitButton) {
+        // Restore original text
+        const originalText = submitButton.dataset.originalText;
+        if (originalText) {
+          if (submitButton.tagName === 'BUTTON') {
+            submitButton.textContent = originalText;
+          } else {
+            submitButton.value = originalText;
+          }
+        }
+
+        // Enable button
+        submitButton.disabled = false;
+        submitButton.classList.remove('loading');
+      }
+
+      // Re-enable form inputs
+      this.fields.forEach(field => {
+        field.element.disabled = false;
+      });
+    }
+
+    /**
+     * Submit form via fetch with proper error handling
+     */
+    submitForm() {
+      const formData = new FormData(this.form);
+
+      fetch(this.form.action || window.location.href, {
+        method: this.form.method || 'POST',
+        body: formData,
+        credentials: 'same-origin'
+      })
+      .then(response => {
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return response.json().then(data => {
+            if (response.ok) {
+              return { success: true, data };
+            } else {
+              return { success: false, error: data.error || data.message || 'Server error' };
+            }
+          });
+        } else {
+          // Handle HTML response (traditional form submission)
+          if (response.ok) {
+            return { success: true, html: response.url };
+          } else {
+            return { success: false, error: 'Form submission failed' };
+          }
+        }
+      })
+      .then(result => {
+        this.hideLoadingState();
+
+        if (result.success) {
+          if (result.data) {
+            // Handle JSON response
+            if (result.data.redirect) {
+              window.location.href = result.data.redirect;
+            } else if (result.data.message) {
+              this.showSuccessMessage(result.data.message);
+            } else {
+              this.showSuccess();
+            }
+          } else if (result.html) {
+            // Handle successful HTML submission (redirect)
+            window.location.href = result.html;
+          } else {
+            // Default success handling
+            this.showSuccess();
+          }
+        } else {
+          // Handle error
+          this.showErrorMessage(result.error || 'An error occurred. Please try again.');
+        }
+      })
+      .catch(error => {
+        this.hideLoadingState();
+        console.error('Form submission error:', error);
+        this.showErrorMessage('Network error. Please check your connection and try again.');
+      });
+    }
+
+    /**
+     * Show error message
+     */
+    showErrorMessage(message) {
+      // Create error message
+      const errorMessage = document.createElement('div');
+      errorMessage.className = 'form-message error';
+      errorMessage.setAttribute('role', 'alert');
+      errorMessage.innerHTML = `
+        <span class="error-icon">✕</span>
+        <span>${message}</span>
+      `;
+
+      // Insert before form
+      this.form.parentNode.insertBefore(errorMessage, this.form);
+
+      // Scroll to error message
+      errorMessage.scrollIntoView({ behavior: 'smooth' });
+
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        errorMessage.remove();
+      }, 5000);
     }
   }
 
