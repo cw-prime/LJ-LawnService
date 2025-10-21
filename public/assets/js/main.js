@@ -164,10 +164,20 @@
                 const faqItem = this.parentElement;
                 const isActive = faqItem.classList.contains('active');
 
-                // Close all FAQ items
-                document.querySelectorAll('.faq-item').forEach(item => {
-                    item.classList.remove('active');
-                });
+                // Find the parent FAQ section
+                const faqSection = faqItem.closest('.faq-section, .faq-list');
+
+                // Close all FAQ items in the same section
+                if (faqSection) {
+                    faqSection.querySelectorAll('.faq-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                } else {
+                    // Fallback: close all FAQ items on the page
+                    document.querySelectorAll('.faq-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                }
 
                 // Open clicked item if it wasn't active
                 if (!isActive) {
