@@ -325,7 +325,7 @@ function get_first_day_of_month($year, $month) {
                         <input type="text" name="search" id="search" placeholder="Client name or address" value="<?php echo htmlspecialchars($search); ?>">
                     </div>
                     
-                    <div class="filter-group">
+                    <div class="filter-group filter-actions">
                         <button type="submit" class="btn btn-primary">Apply Filters</button>
                         <a href="?" class="btn btn-secondary">Clear</a>
                     </div>

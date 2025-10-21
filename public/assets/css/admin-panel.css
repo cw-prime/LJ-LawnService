@@ -730,13 +730,26 @@
     display: flex;
     gap: var(--space-md);
     flex-wrap: wrap;
-    align-items: end;
+    align-items: flex-end;
 }
 
 .filter-group {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+    min-width: 180px;
+}
+
+.filter-group.filter-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-top: 24px;
+    min-width: auto;
+}
+
+.filters-form .btn {
+    margin: 0;
 }
 
 .filter-group label {

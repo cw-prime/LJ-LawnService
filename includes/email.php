@@ -12,19 +12,20 @@
  * require_once '../includes/email.php';
  */
 
-// Check if PHPMailer is available via Composer autoload
+// Locate PHPMailer library
+$mailer_available = false;
 if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     require_once __DIR__ . '/../vendor/autoload.php';
+    $mailer_available = class_exists('PHPMailer\\PHPMailer\\PHPMailer');
 } else {
-    // Fallback to manual PHPMailer inclusion
-    require_once __DIR__ . '/phpmailer/src/PHPMailer.php';
-    require_once __DIR__ . '/phpmailer/src/SMTP.php';
-    require_once __DIR__ . '/phpmailer/src/Exception.php';
+    $phpmailer_base = __DIR__ . '/phpmailer/src';
+    if (file_exists($phpmailer_base . '/PHPMailer.php')) {
+        require_once $phpmailer_base . '/PHPMailer.php';
+        require_once $phpmailer_base . '/SMTP.php';
+        require_once $phpmailer_base . '/Exception.php';
+        $mailer_available = true;
+    }
 }
-
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
-use PHPMailer\PHPMailer\Exception;
 
 // Load required dependencies
 require_once __DIR__ . '/config.php';
@@ -43,6 +44,13 @@ require_once __DIR__ . '/db.php';
  * @return bool True on success, false on failure
  */
 function send_email($to, $subject, $body, $alt_body = '', $attachments = [], $reply_to = null) {
+    global $mailer_available;
+
+    if (!$mailer_available) {
+        error_log('Email sending skipped: PHPMailer not available.');
+        return false;
+    }
+
     // Validate recipient email
     if (!validate_email($to)) {
         error_log("Email sending failed: Invalid recipient email: {$to}");
@@ -53,7 +61,7 @@ function send_email($to, $subject, $body, $alt_body = '', $attachments = [], $re
     $subject = sanitize_email_subject($subject);
     
     // Create new PHPMailer instance
-    $mail = new PHPMailer(true);
+    $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
     
     try {
         // Server settings
@@ -68,18 +76,18 @@ function send_email($to, $subject, $body, $alt_body = '', $attachments = [], $re
             // Use explicit encryption setting if defined
             $encryption = SMTP_ENCRYPTION;
             if ($encryption === 'STARTTLS') {
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
             } elseif ($encryption === 'SMTPS' || $encryption === 'SSL') {
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
             } else {
                 $mail->SMTPSecure = '';
             }
         } else {
             // Auto-detect based on port
             if (SMTP_PORT == 465) {
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS; // SMTPS/SSL
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS; // SMTPS/SSL
             } elseif (SMTP_PORT == 587) {
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // STARTTLS
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS; // STARTTLS
             } else {
                 $mail->SMTPSecure = ''; // No encryption for other ports
             }
@@ -90,7 +98,7 @@ function send_email($to, $subject, $body, $alt_body = '', $attachments = [], $re
         
         // Enable debugging in development
         if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
-            $mail->SMTPDebug = SMTP::DEBUG_SERVER;
+            $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
             $mail->Debugoutput = 'error_log';
         }
         
