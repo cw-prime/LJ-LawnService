@@ -41,14 +41,53 @@
      * Mobile menu toggle
      */
     function initMobileMenu() {
-        const menuToggle = document.querySelector('.mobile-menu-toggle');
-        const nav = document.querySelector('nav');
+        const hamburger = document.querySelector('.hamburger-menu');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const mobileOverlay = document.querySelector('.mobile-menu-overlay');
+        const closeBtn = document.querySelector('.mobile-close-btn');
 
-        if (menuToggle && nav) {
-            menuToggle.addEventListener('click', function() {
-                nav.classList.toggle('open');
-                this.setAttribute('aria-expanded', nav.classList.contains('open'));
+        if (!hamburger || !mobileMenu) return;
+
+        // Open menu
+        hamburger.addEventListener('click', function() {
+            const isOpen = mobileMenu.getAttribute('aria-hidden') === 'false';
+            toggleMobileMenu(!isOpen);
+        });
+
+        // Close menu with close button
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function() {
+                toggleMobileMenu(false);
             });
+        }
+
+        // Close menu with overlay click
+        if (mobileOverlay) {
+            mobileOverlay.addEventListener('click', function() {
+                toggleMobileMenu(false);
+            });
+        }
+
+        // Close menu when clicking nav links
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+        mobileNavLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                toggleMobileMenu(false);
+            });
+        });
+
+        function toggleMobileMenu(open) {
+            if (open) {
+                mobileMenu.setAttribute('aria-hidden', 'false');
+                if (mobileOverlay) mobileOverlay.setAttribute('aria-hidden', 'false');
+                hamburger.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.setAttribute('aria-hidden', 'true');
+                if (mobileOverlay) mobileOverlay.setAttribute('aria-hidden', 'true');
+                hamburger.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            }
         }
     }
 
