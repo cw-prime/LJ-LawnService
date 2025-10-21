@@ -112,7 +112,7 @@ $current_page = getCurrentPage();
                         </div>
                         <div class="user-menu-divider"></div>
                         <?php if (is_admin()): ?>
-                            <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="user-menu-link">
+                            <a href="<?php echo BASE_URL; ?>/admin/index.php" class="user-menu-link">
                                 <span class="menu-icon">🔧</span>
                                 Admin Dashboard
                             </a>
@@ -207,7 +207,7 @@ $current_page = getCurrentPage();
                 <div class="mobile-user-info">
                     <p class="mobile-user-welcome">Welcome, <?php echo sanitize_string($_SESSION['first_name'] ?? ''); ?></p>
                     <?php if (is_admin()): ?>
-                        <a href="<?php echo BASE_URL; ?>/admin/dashboard.php" class="btn btn-secondary">Admin Dashboard</a>
+                        <a href="<?php echo BASE_URL; ?>/admin/index.php" class="btn btn-secondary">Admin Dashboard</a>
                     <?php else: ?>
                         <a href="<?php echo BASE_URL; ?>/client/dashboard.php" class="btn btn-secondary">Client Dashboard</a>
                     <?php endif; ?>

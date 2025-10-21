@@ -100,7 +100,7 @@ function require_guest($redirect_url = '/index.php') {
         // Redirect to appropriate dashboard based on role
         $role = get_session_user_role();
         if ($role === 'admin') {
-            $redirect_url = '/admin/dashboard.php';
+            $redirect_url = '/admin/index.php';
         } elseif ($role === 'client') {
             $redirect_url = '/client/dashboard.php';
         }
@@ -450,7 +450,7 @@ function get_redirect_after_login() {
     // Fall back to role-based default
     $role = get_current_user_role();
     if ($role === 'admin') {
-        return '/admin/dashboard.php';
+    return '/admin/index.php';
     } elseif ($role === 'client') {
         return '/client/dashboard.php';
     }
