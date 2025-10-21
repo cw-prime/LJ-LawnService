@@ -116,14 +116,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Detect whether latitude/longitude columns exist on properties
-$coordinates_supported = fetch_one(
-    "SELECT COUNT(*) as total FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'properties'
-       AND COLUMN_NAME IN ('latitude', 'longitude')",
-    [DB_NAME]
-);
-$properties_have_coordinates = (($coordinates_supported['total'] ?? 0) === 2);
+// Detect and auto-migrate latitude/longitude support
+$properties_have_coordinates = false;
+$map_auto_migration_error = '';
+
+if (DB_TYPE === 'mysql') {
+    try {
+        $columns = fetch_one(
+            "SELECT COUNT(*) as total FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'properties'
+               AND COLUMN_NAME IN ('latitude', 'longitude')",
+            [DB_NAME]
+        );
+        $properties_have_coordinates = (($columns['total'] ?? 0) === 2);
+
+        if (!$properties_have_coordinates) {
+            // Attempt to add missing columns automatically
+            execute_update("ALTER TABLE properties ADD COLUMN latitude DECIMAL(9,6) NULL AFTER special_instructions");
+            execute_update("ALTER TABLE properties ADD COLUMN longitude DECIMAL(9,6) NULL AFTER latitude");
+            $properties_have_coordinates = true;
+        }
+
+        if ($properties_have_coordinates) {
+            // Seed demo coordinates if blank (idempotent)
+            execute_update("UPDATE properties SET latitude = 38.6266, longitude = -90.1994 WHERE address = '123 Main Street' AND city = 'St. Louis' AND latitude IS NULL");
+            execute_update("UPDATE properties SET latitude = 38.6494, longitude = -90.3276 WHERE address = '456 Oak Avenue' AND city = 'Clayton' AND latitude IS NULL");
+            execute_update("UPDATE properties SET latitude = 38.6696, longitude = -90.3073 WHERE address = '789 Pine Lane' AND city = 'University City' AND latitude IS NULL");
+        }
+    } catch (Exception $e) {
+        $map_auto_migration_error = $e->getMessage();
+        $properties_have_coordinates = false;
+    }
+}
 
 // Get query parameters
 $view = $_GET['view'] ?? 'calendar';
@@ -636,8 +660,12 @@ function get_first_day_of_month($year, $month) {
                         </script>
                     <?php else: ?>
                         <div class="empty-state">
-                            <p>This map view requires latitude and longitude columns on the <code>properties</code> table.</p>
-                            <p>Run the migration in <code>sql/migrations/20251103_add_property_coordinates.sql</code> to add them, then refresh this page.</p>
+                            <p>Unable to load map data automatically.</p>
+                            <?php if (!empty($map_auto_migration_error)): ?>
+                                <p>Error: <?php echo htmlspecialchars($map_auto_migration_error); ?></p>
+                            <?php endif; ?>
+                            <p>Please ensure the <code>properties</code> table has <code>latitude</code> and <code>longitude</code> columns.</p>
+                            <p>You can run the SQL in <code>sql/migrations/20251103_add_property_coordinates.sql</code> if needed.</p>
                         </div>
                     <?php endif; ?>
                 </div>
