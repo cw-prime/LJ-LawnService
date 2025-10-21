@@ -243,7 +243,7 @@ function get_status_badge_class($active) {
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
     
-    <div class="container">
+    <div class="admin-page">
             <div class="page-header">
                 <h1>Services Management</h1>
                 <div class="header-actions">

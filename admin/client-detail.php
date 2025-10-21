@@ -156,7 +156,7 @@ function get_status_badge_class($status) {
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
     
-    <div class="container">
+    <div class="admin-page">
             <!-- Breadcrumb -->
             <div class="breadcrumb">
                 <a href="/admin/clients.php">Clients</a> > 

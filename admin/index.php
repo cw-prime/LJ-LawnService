@@ -127,14 +127,14 @@ function get_status_badge_class($status) {
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
     
-    <div class="container">
-            <div class="page-header">
-                <h1>Admin Dashboard</h1>
-                <div class="header-actions">
-                    <a href="/admin/appointments.php" class="btn btn-primary">View All Appointments</a>
-                    <a href="/admin/clients.php" class="btn btn-secondary">Manage Clients</a>
-                </div>
+    <div class="admin-page">
+        <header class="admin-page-header">
+            <h1>Admin Dashboard</h1>
+            <div class="admin-page-actions">
+                <a href="/admin/appointments.php" class="btn btn-primary">View All Appointments</a>
+                <a href="/admin/clients.php" class="btn btn-secondary">Manage Clients</a>
             </div>
+        </header>
             
             <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
             
@@ -179,7 +179,7 @@ function get_status_badge_class($status) {
             
             <div class="admin-dashboard-grid">
                 <!-- Today's Schedule -->
-                <div class="schedule-timeline">
+                <div class="schedule-timeline admin-section">
                     <div class="section-header">
                         <h2>Today's Schedule</h2>
                         <a href="/admin/appointments.php" class="btn-link">View All</a>
@@ -235,7 +235,7 @@ function get_status_badge_class($status) {
                 </div>
                 
                 <!-- Pending Actions -->
-                <div class="pending-actions">
+            <div class="pending-actions admin-section">
                     <div class="section-header">
                         <h2>Pending Actions</h2>
                         <span class="badge"><?php echo $total_pending_actions; ?></span>

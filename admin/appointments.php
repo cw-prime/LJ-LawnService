@@ -259,7 +259,7 @@ function get_first_day_of_month($year, $month) {
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
     
-    <div class="container">
+    <div class="admin-page">
             <!-- Hidden CSRF token for AJAX requests -->
             <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>" id="global-csrf-token">
             

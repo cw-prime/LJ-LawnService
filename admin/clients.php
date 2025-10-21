@@ -130,7 +130,7 @@ function get_status_badge_class($status) {
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
     
-    <div class="container">
+    <div class="admin-page">
             <div class="page-header">
                 <h1>Clients</h1>
                 <div class="header-actions">
