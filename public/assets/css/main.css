@@ -1363,30 +1363,38 @@ section {
     background-color: #F9FAFB;
 }
 
-.faq-icon {
-    font-size: 1.5rem;
+.faq-toggle-icon {
+    font-size: 1.125rem;
     color: #2D5016;
     transition: transform 0.3s ease;
+    flex-shrink: 0;
+    margin-left: 1rem;
 }
 
-.faq-item.active .faq-icon {
+.faq-item.active .faq-toggle-icon {
     transform: rotate(180deg);
 }
 
 .faq-answer {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 0 1.5rem 0;
 }
 
 .faq-item.active .faq-answer {
     max-height: 500px;
+    padding: 0 1.5rem 1.5rem;
 }
 
-.faq-answer-content {
-    padding: 0 1.5rem 1.5rem;
+.faq-answer p {
     color: #6B7280;
     line-height: 1.8;
+    margin-bottom: 0;
+}
+
+.faq-text {
+    flex: 1;
 }
 
 /* ===== CONTACT PAGE STYLES ===== */
