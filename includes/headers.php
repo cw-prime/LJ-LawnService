@@ -79,20 +79,18 @@ function set_content_security_policy() {
     $directives = [
         'default-src' => "'self'",                           // Only load resources from same origin
         'script-src' => "'self' 'unsafe-inline'",            // Allow scripts from self, inline (for small scripts)
-        'style-src' => "'self' 'unsafe-inline'",             // Allow styles from self, inline (for critical CSS)
+        'style-src' => "'self' 'unsafe-inline' https://fonts.googleapis.com", // Allow styles from self, inline, Google Fonts
         'img-src' => "'self' data: https:",                  // Allow images from self, data URIs, any HTTPS source
-        'font-src' => "'self'",                              // Allow fonts from self
+        'font-src' => "'self' https://fonts.gstatic.com",    // Allow fonts from self and Google Fonts
         'connect-src' => "'self'",                           // Allow AJAX to self
         'frame-ancestors' => "'none'",                       // Prevent embedding (redundant with X-Frame-Options)
         'base-uri' => "'self'",                              // Restrict base tag to same origin
         'form-action' => "'self'",                           // Restrict form submissions to same origin
     ];
 
-    // Add third-party domains based on environment
+    // Add third-party domains for analytics and chat based on environment
     $third_party_domains = [
         'script-src' => " https://embed.tawk.to https://www.googletagmanager.com https://www.google-analytics.com",
-        'style-src' => " https://fonts.googleapis.com",
-        'font-src' => " https://fonts.gstatic.com",
         'connect-src' => " https://embed.tawk.to https://www.google-analytics.com"
     ];
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <rect fill="#2D5016" width="1200" height="600"/>
+  <text x="50%" y="50%" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="32" font-weight="bold">
+    Lawn Care Hero Image
+  </text>
+  <text x="50%" y="55%" text-anchor="middle" fill="#E8F5E9" font-family="Arial, sans-serif" font-size="18">
+    1200x600 - Replace with actual lawn photo
+  </text>
+</svg>
