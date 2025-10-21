@@ -78,9 +78,9 @@ function set_content_security_policy() {
     // Base CSP directives as associative array
     $directives = [
         'default-src' => "'self'",                           // Only load resources from same origin
-        'script-src' => "'self' 'unsafe-inline'",            // Allow scripts from self, inline (for small scripts)
-        'style-src' => "'self' 'unsafe-inline' https://fonts.googleapis.com", // Allow styles from self, inline, Google Fonts
-        'img-src' => "'self' data: https:",                  // Allow images from self, data URIs, any HTTPS source
+        'script-src' => "'self' 'unsafe-inline' https://unpkg.com", // Allow scripts from self, inline, Leaflet CDN
+        'style-src' => "'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com", // Allow styles from self, inline, Google Fonts, Leaflet
+        'img-src' => "'self' data: https:",                  // Allow images from self, data URIs, any HTTPS (includes map tiles)
         'font-src' => "'self' https://fonts.gstatic.com",    // Allow fonts from self and Google Fonts
         'connect-src' => "'self'",                           // Allow AJAX to self
         'frame-ancestors' => "'none'",                       // Prevent embedding (redundant with X-Frame-Options)

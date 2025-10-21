@@ -37,6 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
     <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
+
+    <!-- Leaflet CSS for interactive map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -239,10 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <h2 class="section-title">Serving All of St. Louis</h2>
 
                 <div class="map-container">
-                    <div class="map-placeholder">
-                        <div class="map-placeholder-icon">🗺️</div>
-                        <p>Interactive map coming soon</p>
-                    </div>
+                    <div id="service-area-map" style="height: 400px; border-radius: 1rem; overflow: hidden;"></div>
                 </div>
 
                 <div class="neighborhood-list">
@@ -318,5 +318,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
 
     <script src="<?php echo get_asset_path('/assets/js/main', 'js'); ?>" defer></script>
+
+    <!-- Leaflet JS for interactive map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize St. Louis service area map
+        document.addEventListener('DOMContentLoaded', function() {
+            // St. Louis coordinates
+            const stLouisCenter = [38.6270, -90.1994];
+
+            // Initialize map
+            const map = L.map('service-area-map').setView(stLouisCenter, 11);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Add center marker for LJ Lawn Service
+            L.marker(stLouisCenter).addTo(map)
+                .bindPopup('<b>Lawrence Jackson Lawn Service</b><br>Serving St. Louis Metro')
+                .openPopup();
+
+            // Service area circle (approximately 15 mile radius)
+            L.circle(stLouisCenter, {
+                color: '#2D5016',
+                fillColor: '#E8F5E9',
+                fillOpacity: 0.3,
+                radius: 24000 // meters (about 15 miles)
+            }).addTo(map);
+
+            // Add markers for key neighborhoods
+            const neighborhoods = [
+                {name: 'Clayton', coords: [38.6423, -90.3235]},
+                {name: 'Webster Groves', coords: [38.5917, -90.3568]},
+                {name: 'Kirkwood', coords: [38.5831, -90.4068]},
+                {name: 'University City', coords: [38.6561, -90.3343]},
+                {name: 'Creve Coeur', coords: [38.6609, -90.4226]},
+                {name: 'Chesterfield', coords: [38.6631, -90.5771]}
+            ];
+
+            neighborhoods.forEach(neighborhood => {
+                L.circleMarker(neighborhood.coords, {
+                    radius: 6,
+                    fillColor: '#2D5016',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map).bindPopup(neighborhood.name);
+            });
+        });
+    </script>
 </body>
 </html>
