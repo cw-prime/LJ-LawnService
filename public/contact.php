@@ -17,8 +17,8 @@ require_once __DIR__ . '/../includes/config.php';
 // Include security utilities
 require_once __DIR__ . '/../includes/security.php';
 
-// Include email utilities
-require_once __DIR__ . '/../includes/email.php';
+// Include email utilities (commented out until PHPMailer is installed)
+// require_once __DIR__ . '/../includes/email.php';
 
 // Include meta tags helper
 require_once __DIR__ . '/../includes/partials/meta-tags.php';
