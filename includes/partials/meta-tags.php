@@ -31,17 +31,17 @@ require_once __DIR__ . '/../config.php';
  * @return string Full path to the asset (minified in production)
  */
 function get_asset_path($asset_path, $extension) {
-    $base_url = defined('BASE_URL') ? BASE_URL : '';
+    $base_url = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+    $normalized_path = '/' . ltrim($asset_path, '/');
 
     // In production, use minified versions
     if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
-        $min_path = $asset_path . '.min.' . $extension;
-        // Check if minified file exists (in a real implementation, you might want to check file existence)
-        return $base_url . '/public' . $min_path;
+        $min_path = $normalized_path . '.min.' . $extension;
+        return $base_url . $min_path;
     }
 
     // In development/staging, use non-minified versions
-    return $base_url . '/public' . $asset_path . '.' . $extension;
+    return $base_url . $normalized_path . '.' . $extension;
 }
 
 function render_meta_tags($page_title, $meta_description, $og_title = null, $og_description = null, $og_image = null, $canonical_url = null) {

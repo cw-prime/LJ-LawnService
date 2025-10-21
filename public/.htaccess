@@ -4,6 +4,11 @@
 # Enable URL rewriting
 RewriteEngine On
 
+# If the application is served with the /public directory as the web root,
+# strip the redundant /public prefix from incoming requests so assets resolve.
+RewriteRule ^public/?$ index.php [L]
+RewriteRule ^public/(.+)$ $1 [L,QSA]
+
 # Force HTTPS (uncomment after SSL certificate is installed)
 # Support for reverse proxies/CDNs (e.g., Cloudflare)
 # DISABLED FOR DEVELOPMENT - Enable in production with SSL

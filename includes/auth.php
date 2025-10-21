@@ -92,7 +92,7 @@ function require_login($redirect_url = '/auth/login.php') {
  * @param string $redirect_url URL to redirect to if already logged in
  * @return void Dies with redirect if already logged in
  */
-function require_guest($redirect_url = '/public/index.php') {
+function require_guest($redirect_url = '/index.php') {
     // Ensure session is started before accessing session functions
     init_session();
 
@@ -151,7 +151,7 @@ function is_client() {
  * @param string $redirect_url URL to redirect to if role doesn't match
  * @return void Dies with redirect if role doesn't match
  */
-function require_role($role, $redirect_url = '/public/index.php') {
+function require_role($role, $redirect_url = '/index.php') {
     // First check if logged in
     if (!is_logged_in()) {
         require_login();
@@ -411,7 +411,7 @@ function login_user($user_data) {
  * @param string $redirect_url URL to redirect to after logout
  * @return void Dies with redirect
  */
-function logout_user($redirect_url = '/public/index.php') {
+function logout_user($redirect_url = '/index.php') {
     // Log logout event if user was logged in
     if (is_logged_in()) {
         log_auth_event('logout', [
@@ -456,7 +456,7 @@ function get_redirect_after_login() {
     }
 
     // Default fallback
-    return '/public/index.php';
+    return '/index.php';
 }
 
 /**

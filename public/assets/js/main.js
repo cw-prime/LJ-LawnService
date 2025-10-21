@@ -15,6 +15,7 @@
         initMobileMenu();
         initFormValidation();
         initFAQAccordion();
+        initProcessAccordion();
     });
 
     /**
@@ -184,6 +185,37 @@
                 // Open clicked item if it wasn't active
                 if (!isActive) {
                     faqItem.classList.add('active');
+                }
+            });
+        });
+    }
+
+    /**
+     * Process Accordion (for service process steps)
+     */
+    function initProcessAccordion() {
+        const processHeaders = document.querySelectorAll('.process-header');
+        console.log('Process Accordion: Found ' + processHeaders.length + ' process steps');
+
+        processHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const processStep = this.parentElement;
+                const isActive = processStep.classList.contains('active');
+
+                // Find the parent process accordion
+                const processAccordion = processStep.closest('.process-accordion');
+
+                // Close all process steps in the same accordion
+                if (processAccordion) {
+                    processAccordion.querySelectorAll('.process-step').forEach(step => {
+                        step.classList.remove('active');
+                    });
+                }
+
+                // Open clicked step if it wasn't active
+                if (!isActive) {
+                    processStep.classList.add('active');
+                    console.log('Process step opened:', this.querySelector('.process-title').textContent.trim());
                 }
             });
         });

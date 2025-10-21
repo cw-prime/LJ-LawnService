@@ -23,7 +23,7 @@ $meta_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St.
 $og_title = 'About Lawrence Jackson Lawn Service | St. Louis Lawn Care Experts';
 $og_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St. Louis lawn care experts since 2013. Discover our mission, values, and commitment to quality lawn care.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/public/about';
+$canonical_url = BASE_URL . '/about.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -41,7 +41,7 @@ $canonical_url = BASE_URL . '/public/about';
                 <div class="page-hero-content">
                     <!-- Breadcrumb -->
                     <nav class="breadcrumb" aria-label="Breadcrumb">
-                        <a href="<?php echo BASE_URL; ?>/public/" class="breadcrumb-link">Home</a>
+                        <a href="<?php echo BASE_URL; ?>/" class="breadcrumb-link">Home</a>
                         <span class="breadcrumb-separator">›</span>
                         <span class="breadcrumb-current">About</span>
                     </nav>
@@ -103,7 +103,11 @@ $canonical_url = BASE_URL . '/public/about';
                 <div class="values-grid">
                     <!-- Quality Value -->
                     <div class="value-card">
-                        <div class="value-icon">⭐</div>
+                        <div class="value-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                        </div>
                         <h3>Quality</h3>
                         <p class="value-description">
                             We never compromise on quality. Every service is performed with attention to detail and a commitment to excellence.
@@ -112,7 +116,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Integrity Value -->
                     <div class="value-card">
-                        <div class="value-icon">🤝</div>
+                        <div class="value-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
                         <h3>Integrity</h3>
                         <p class="value-description">
                             We believe in honest pricing, reliable service, and transparent communication with our customers.
@@ -121,7 +130,14 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Community Value -->
                     <div class="value-card">
-                        <div class="value-icon">🏘️</div>
+                        <div class="value-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
                         <h3>Community</h3>
                         <p class="value-description">
                             As a local St. Louis business, we're committed to giving back to the community that has supported us.
@@ -130,7 +146,13 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Sustainability Value -->
                     <div class="value-card">
-                        <div class="value-icon">🌱</div>
+                        <div class="value-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                        </div>
                         <h3>Sustainability</h3>
                         <p class="value-description">
                             We use eco-friendly products and sustainable practices that protect the environment while creating beautiful lawns.
@@ -273,7 +295,15 @@ $canonical_url = BASE_URL . '/public/about';
                 <div class="credentials-grid">
                     <!-- License -->
                     <div class="credential-badge">
-                        <div class="credential-icon">📋</div>
+                        <div class="credential-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                        </div>
                         <h3 class="credential-name">Missouri Lawn Care License</h3>
                         <p class="credential-description">
                             Fully licensed to provide lawn care services throughout Missouri
@@ -282,7 +312,11 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Insurance -->
                     <div class="credential-badge">
-                        <div class="credential-icon">🛡️</div>
+                        <div class="credential-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
                         <h3 class="credential-name">$1M Liability Insurance</h3>
                         <p class="credential-description">
                             Fully insured for your peace of mind and protection
@@ -291,7 +325,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Certification -->
                     <div class="credential-badge">
-                        <div class="credential-icon">🌿</div>
+                        <div class="credential-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="7"/>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
+                        </div>
                         <h3 class="credential-name">Eco-Friendly Certification</h3>
                         <p class="credential-description">
                             Certified in sustainable and environmentally friendly lawn care practices
@@ -300,7 +339,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Chamber -->
                     <div class="credential-badge">
-                        <div class="credential-icon">🏢</div>
+                        <div class="credential-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                            </svg>
+                        </div>
                         <h3 class="credential-name">Chamber of Commerce Member</h3>
                         <p class="credential-description">
                             Proud member of the St. Louis Regional Chamber of Commerce
@@ -318,7 +362,12 @@ $canonical_url = BASE_URL . '/public/about';
                 <div class="reasons-grid">
                     <!-- Local Expertise -->
                     <div class="reason-item">
-                        <div class="reason-icon">📍</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Local Expertise</h3>
                             <p class="reason-description">
@@ -329,7 +378,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Licensed & Insured -->
                     <div class="reason-item">
-                        <div class="reason-icon">✓</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Licensed & Insured</h3>
                             <p class="reason-description">
@@ -340,7 +394,14 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Eco-Friendly -->
                     <div class="reason-item">
-                        <div class="reason-icon">🌱</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 20h10"/>
+                                <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+                                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+                                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Eco-Friendly</h3>
                             <p class="reason-description">
@@ -351,7 +412,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Satisfaction Guarantee -->
                     <div class="reason-item">
-                        <div class="reason-icon">💯</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Satisfaction Guarantee</h3>
                             <p class="reason-description">
@@ -362,7 +428,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Competitive Pricing -->
                     <div class="reason-item">
-                        <div class="reason-icon">💰</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"/>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Competitive Pricing</h3>
                             <p class="reason-description">
@@ -373,7 +444,12 @@ $canonical_url = BASE_URL . '/public/about';
 
                     <!-- Reliable Service -->
                     <div class="reason-item">
-                        <div class="reason-icon">⏰</div>
+                        <div class="reason-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
                         <div class="reason-content">
                             <h3>Reliable Service</h3>
                             <p class="reason-description">
@@ -406,7 +482,7 @@ $canonical_url = BASE_URL . '/public/about';
                         "I've been using Lawrence Jackson Lawn Service for 3 years now, and they've consistently exceeded my expectations. My lawn has never looked better, and their team is always professional and courteous. I wouldn't trust anyone else with my lawn care needs!"
                     </p>
 
-                    <a href="<?php echo BASE_URL; ?>/public/contact" class="testimonial-read-more">
+                    <a href="<?php echo BASE_URL; ?>/contact.php" class="testimonial-read-more">
                         Read More Reviews →
                     </a>
                 </div>
@@ -420,7 +496,7 @@ $canonical_url = BASE_URL . '/public/about';
                 <p class="about-cta-subtitle">Experience the Lawrence Jackson difference</p>
 
                 <div class="about-cta-buttons">
-                    <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary btn-large">
+                    <a href="<?php echo BASE_URL; ?>/contact.php" class="btn btn-primary btn-large">
                         Get Free Quote
                     </a>
                     <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>" class="btn btn-secondary btn-large">

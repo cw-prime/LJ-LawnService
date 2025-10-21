@@ -78,7 +78,7 @@ SET @appt1_id := (SELECT id FROM appointments WHERE user_id = @john_id AND servi
 SET @appt2_id := (SELECT id FROM appointments WHERE user_id = @jane_id AND service_id = @fertilization_id AND status = 'pending');
 
 -- Insert some audit log entries for testing (only if they don't already exist)
-INSERT IGNORE INTO audit_log (user_id, action, entity_type, entity_id, ip_address, user_agent, details) VALUES
+INSERT IGNORE INTO audit_log (user_id, event_type, entity_type, entity_id, ip_address, user_agent, details) VALUES
 (@lawrence_id, 'login', 'user', @lawrence_id, '192.168.1.100', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', '{"success": true}'),
 (@john_id, 'register', 'user', @john_id, '192.168.1.101', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', '{"source": "website"}'),
 (@john_id, 'create_appointment', 'appointment', @appt1_id, '192.168.1.101', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', '{"service_id": 1, "date": "2025-10-20"}'),

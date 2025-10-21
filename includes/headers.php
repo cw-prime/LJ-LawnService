@@ -91,11 +91,30 @@ function set_content_security_policy() {
     // Add third-party domains for analytics and chat based on environment
     $third_party_domains = [
         'script-src' => " https://embed.tawk.to https://www.googletagmanager.com https://www.google-analytics.com",
-        'connect-src' => " https://embed.tawk.to https://www.google-analytics.com"
+        'connect-src' => " https://embed.tawk.to https://www.google-analytics.com https://unpkg.com"
     ];
 
     foreach ($third_party_domains as $directive => $domains) {
         $directives[$directive] .= $domains;
+    }
+
+    // Development environment allowances for local assets/tools
+    if ($environment === 'development') {
+        $local_sources = [
+            'script-src' => " 'unsafe-eval' http://localhost http://localhost:* http://127.0.0.1:*",
+            'style-src' => " http://localhost http://localhost:* http://127.0.0.1:*",
+            'img-src' => " http://localhost http://localhost:* http://127.0.0.1:*",
+            'font-src' => " http://localhost http://localhost:* http://127.0.0.1:*",
+            'connect-src' => " http://localhost http://localhost:* http://127.0.0.1:*"
+        ];
+
+        foreach ($local_sources as $directive => $sources) {
+            if (isset($directives[$directive])) {
+                $directives[$directive] .= $sources;
+            } else {
+                $directives[$directive] = trim($sources);
+            }
+        }
     }
 
     // Build CSP header value by joining directive-value pairs
@@ -146,7 +165,6 @@ function set_permissions_policy() {
         'magnetometer=()',
         'gyroscope=()',
         'accelerometer=()',
-        'ambient-light-sensor=()',
         'autoplay=(self)',
         'encrypted-media=(self)',
         'fullscreen=(self)',

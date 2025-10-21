@@ -62,8 +62,8 @@ $flash_messages = get_flash_messages();
     include __DIR__ . '/../includes/partials/meta-tags.php';
     render_meta_tags('Email Verification', 'Verify your email address');
     ?>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/auth.css">
+    <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
+    <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/auth', 'css'); ?>">
 </head>
 <body>
     <!-- Header -->

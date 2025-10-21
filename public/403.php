@@ -22,7 +22,7 @@ $meta_description = 'Access to this page is forbidden. Return to Lawrence Jackso
 $og_title = 'Access Forbidden | Lawrence Jackson Lawn Service';
 $og_description = 'Access to this page is forbidden. Return to Lawrence Jackson Lawn Service homepage for professional lawn care services in St. Louis.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/403';
+$canonical_url = BASE_URL . '/403.php';
 
 // Set 403 status code
 header('HTTP/1.0 403 Forbidden');
@@ -51,7 +51,7 @@ header('HTTP/1.0 403 Forbidden');
                         <a href="<?php echo BASE_URL; ?>/" class="btn btn-primary">
                             Return to Homepage
                         </a>
-                        <a href="<?php echo BASE_URL; ?>/contact" class="btn btn-secondary">
+                        <a href="<?php echo BASE_URL; ?>/contact.php" class="btn btn-secondary">
                             Contact Us
                         </a>
                     </div>
@@ -59,9 +59,9 @@ header('HTTP/1.0 403 Forbidden');
                     <div class="error-suggestions">
                         <h3>Looking for something specific?</h3>
                         <ul class="error-links">
-                            <li><a href="<?php echo BASE_URL; ?>/services">Our Services</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/about">About Us</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/contact">Get a Free Quote</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/services.php">Our Services</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/about.php">About Us</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/contact.php">Get a Free Quote</a></li>
                         </ul>
                     </div>
                 </div>

@@ -29,7 +29,7 @@ $meta_description = 'Get in touch with Lawrence Jackson Lawn Service for profess
 $og_title = 'Contact Us | Lawrence Jackson Lawn Service';
 $og_description = 'Get in touch with Lawrence Jackson Lawn Service for professional lawn care in St. Louis. Call us at 314-258-3229 or fill out our contact form for a free quote.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/public/contact';
+$canonical_url = BASE_URL . '/contact.php';
 
 // Initialize form variables
 $form_name = '';
@@ -240,6 +240,9 @@ $csrf_token = get_csrf_token();
 <head>
     <?php render_meta_tags($page_title, $meta_description, $og_title, $og_description, $og_image, $canonical_url); ?>
     <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
+
+    <!-- Leaflet CSS for interactive map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -251,7 +254,7 @@ $csrf_token = get_csrf_token();
                 <div class="contact-hero-content">
                     <!-- Breadcrumb -->
                     <nav class="breadcrumb" aria-label="Breadcrumb">
-                        <a href="<?php echo BASE_URL; ?>/public/" class="breadcrumb-link">Home</a>
+                        <a href="<?php echo BASE_URL; ?>/" class="breadcrumb-link">Home</a>
                         <span class="breadcrumb-separator">›</span>
                         <span class="breadcrumb-current">Contact</span>
                     </nav>
@@ -489,10 +492,7 @@ $csrf_token = get_csrf_token();
                 <h2 class="section-title">Service Area</h2>
 
                 <div class="map-container">
-                    <div class="map-placeholder">
-                        <div class="map-placeholder-icon">🗺️</div>
-                        <p>Interactive map coming soon</p>
-                    </div>
+                    <div id="service-area-map" style="height: 450px; border-radius: 1rem; overflow: hidden;"></div>
                 </div>
 
                 <div class="neighborhood-grid">
@@ -633,50 +633,35 @@ $csrf_token = get_csrf_token();
             </div>
         </section>
 
-        <!-- Social Media Section -->
-        <section class="social-section">
-            <div class="container">
-                <h2 class="section-title">Connect With Us</h2>
-                <p class="text-center mb-lg">Follow us for lawn care tips and special offers</p>
-
-                <div class="social-links">
-                    <a href="#" class="social-link" aria-label="Facebook" target="_blank" rel="noopener">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                        </svg>
-                    </a>
-                    <a href="#" class="social-link" aria-label="Instagram" target="_blank" rel="noopener">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.281-.073-1.689-.073-4.948 0-3.259.014-3.667.072-4.947.2-4.358 2.618-6.78 6.98-6.98 1.281-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.354 2.618 6.782 6.979 6.979 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1112.324 0 6.162 6.162 0 01-12.324 0zM12 16a4 4 0 110-8 4 4 0 010 8zm4.965-10.405a1.44 1.44 0 112.881.001 1.44 1.44 0 01-2.881-.001z"/>
-                        </svg>
-                    </a>
-                    <a href="#" class="social-link" aria-label="Google Business" target="_blank" rel="noopener">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Alternative Contact Section -->
-        <section class="alternative-contact">
-            <div class="container">
-                <h3 class="text-contact">Prefer to Text?</h3>
-                <p class="text-center">
-                    Text us at <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a>
-                </p>
-                <p class="text-center">
-                    We respond to texts during business hours
-                </p>
-            </div>
-        </section>
-
         <!-- Bottom CTA Section -->
         <section class="contact-bottom-cta">
             <div class="container">
                 <h2>Ready to Transform Your Lawn?</h2>
-                <p class="contact-bottom-cta-subtitle">Call <?php echo BUSINESS_PHONE; ?> or fill out the form above</p>
+                <p class="contact-bottom-cta-subtitle">Multiple ways to reach us</p>
+
+                <div class="contact-cta-options">
+                    <div class="cta-option">
+                        <span class="cta-option-icon">📞</span>
+                        <div>
+                            <strong>Call or Text</strong><br>
+                            <a href="tel:+1<?php echo str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE); ?>"><?php echo BUSINESS_PHONE; ?></a>
+                        </div>
+                    </div>
+                    <div class="cta-option">
+                        <span class="cta-option-icon">✉️</span>
+                        <div>
+                            <strong>Email</strong><br>
+                            <a href="mailto:info@ljlawn.com">info@ljlawn.com</a>
+                        </div>
+                    </div>
+                    <div class="cta-option">
+                        <span class="cta-option-icon">📝</span>
+                        <div>
+                            <strong>Contact Form</strong><br>
+                            <a href="#form">Fill out form above</a>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="trust-badges">
                     <div class="trust-badge">
@@ -699,5 +684,60 @@ $csrf_token = get_csrf_token();
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
 
     <script src="<?php echo get_asset_path('/assets/js/main', 'js'); ?>" defer></script>
+
+    <!-- Leaflet JS for interactive map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize St. Louis service area map
+        document.addEventListener('DOMContentLoaded', function() {
+            // St. Louis coordinates
+            const stLouisCenter = [38.6270, -90.1994];
+
+            // Initialize map
+            const map = L.map('service-area-map').setView(stLouisCenter, 11);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Add center marker for LJ Lawn Service
+            L.marker(stLouisCenter).addTo(map)
+                .bindPopup('<b>Lawrence Jackson Lawn Service</b><br>Serving St. Louis Metro')
+                .openPopup();
+
+            // Service area circle (approximately 15 mile radius)
+            L.circle(stLouisCenter, {
+                color: '#2D5016',
+                fillColor: '#E8F5E9',
+                fillOpacity: 0.3,
+                radius: 24000 // meters (about 15 miles)
+            }).addTo(map);
+
+            // Add markers for key neighborhoods
+            const neighborhoods = [
+                {name: 'Clayton', coords: [38.6423, -90.3235]},
+                {name: 'Webster Groves', coords: [38.5917, -90.3568]},
+                {name: 'Kirkwood', coords: [38.5831, -90.4068]},
+                {name: 'University City', coords: [38.6561, -90.3343]},
+                {name: 'Creve Coeur', coords: [38.6609, -90.4226]},
+                {name: 'Chesterfield', coords: [38.6631, -90.5771]},
+                {name: 'Ballwin', coords: [38.5950, -90.5468]},
+                {name: 'Florissant', coords: [38.7892, -90.3227]}
+            ];
+
+            neighborhoods.forEach(neighborhood => {
+                L.circleMarker(neighborhood.coords, {
+                    radius: 6,
+                    fillColor: '#2D5016',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map).bindPopup(neighborhood.name);
+            });
+        });
+    </script>
 </body>
 </html>

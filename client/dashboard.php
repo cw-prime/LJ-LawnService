@@ -75,257 +75,204 @@ $primary_property = fetch_one(
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('Dashboard', 'Manage your lawn care appointments and account'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../includes/partials/header.php'; ?>
+    <?php include __DIR__ . '/../includes/partials/client-header.php'; ?>
     <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
 
+    <div class="client-dashboard__wrap">
+<?php
+$active_plans = 0; // Placeholder for future enhancement
+$recent_service = $service_history[0] ?? null;
+$next_service_date = $next_appointment ? date('F j, Y', strtotime($next_appointment['appointment_date'])) : null;
+$next_service_time = $next_appointment ? date('g:i A', strtotime($next_appointment['appointment_time'])) : null;
+$next_service_address = $next_appointment ? sprintf(
+    '%s, %s %s',
+    sanitize_string($next_appointment['address']),
+    sanitize_string($next_appointment['city']),
+    sanitize_string($next_appointment['state'])
+) : null;
+?>
     <main class="client-dashboard">
         <div class="container">
-            <!-- Welcome Section -->
-            <section class="dashboard-welcome">
+            <!-- Intro -->
+            <header class="dashboard-intro">
                 <div>
-                    <h1 class="welcome-greeting">Welcome back, <?php echo sanitize_string($user['first_name']); ?>!</h1>
-                    <p class="welcome-date"><?php echo date('l, F j, Y'); ?></p>
+                    <h1>Welcome, <?php echo sanitize_string($user['first_name']); ?>!</h1>
+                    <p class="intro-subtitle">Your Dashboard</p>
                 </div>
+                <p class="intro-date"><?php echo date('l, F j, Y'); ?></p>
+            </header>
+
+            <!-- Summary Stats -->
+            <section class="dashboard-summary">
+                <article class="summary-card">
+                    <span class="summary-label">Total Services</span>
+                    <span class="summary-value"><?php echo $total_services; ?></span>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Next Service Date</span>
+                    <span class="summary-value">
+                        <?php echo $next_service_date ? $next_service_date : 'No Service Scheduled'; ?>
+                    </span>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Active Plans</span>
+                    <span class="summary-value"><?php echo $active_plans ?: '0'; ?></span>
+                </article>
             </section>
 
-            <!-- Quick Stats Grid -->
-            <section class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">Next Appointment</div>
-                    <div class="stat-value">
-                        <?php if ($next_appointment): ?>
-                            <?php echo date('M j', strtotime($next_appointment['appointment_date'])); ?>
-                        <?php else: ?>
-                            None
-                        <?php endif; ?>
-                    </div>
-                    <div class="stat-description">
-                        <?php if ($next_appointment): ?>
-                            <?php echo date('g:i A', strtotime($next_appointment['appointment_time'])); ?>
-                        <?php else: ?>
-                            No upcoming appointments
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Total Services</div>
-                    <div class="stat-value"><?php echo $total_services; ?></div>
-                    <div class="stat-description">Completed services</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Account Since</div>
-                    <div class="stat-value"><?php echo date('M Y', strtotime($user['created_at'])); ?></div>
-                    <div class="stat-description">Client since</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Loyalty Points</div>
-                    <div class="stat-value">Coming Soon</div>
-                    <div class="stat-description">Rewards program</div>
-                </div>
-            </section>
-
-            <!-- Upcoming Appointments Section -->
-            <section class="upcoming-appointments">
+            <!-- Upcoming Appointment Highlight -->
+            <section class="dashboard-appointment">
                 <div class="section-header">
-                    <h2 class="section-title">Upcoming Appointments</h2>
-                    <a href="<?php echo BASE_URL; ?>/client/book-appointment.php" class="btn btn-primary">Book New Service</a>
+                    <h2>Upcoming Appointment</h2>
+                    <a class="link-quiet" href="<?php echo BASE_URL; ?>/client/appointments.php">View Schedule</a>
                 </div>
 
-                <?php if (!empty($upcoming_appointments)): ?>
-                    <!-- Featured Appointment (Next One) -->
-                    <div class="appointment-card featured">
-                        <div class="appointment-header">
-                            <div class="service-icon">🌱</div>
-                            <div class="appointment-details">
-                                <h3><?php echo sanitize_string($upcoming_appointments[0]['service_name']); ?></h3>
-                                <div class="date-time">
-                                    <?php
-                                    echo date('l, F j \a\t g:i A',
-                                        strtotime($upcoming_appointments[0]['appointment_date'] . ' ' . $upcoming_appointments[0]['appointment_time'])
-                                    );
-                                    ?>
+                <?php if ($next_appointment): ?>
+                    <article class="appointment-highlight">
+                        <div class="appointment-media">
+                            <img src="<?php echo BASE_URL; ?>/assets/images/before-after-lawn-1.jpg" alt="Lawn preview" loading="lazy">
+                        </div>
+                        <div class="appointment-content">
+                            <h3><?php echo sanitize_string($next_appointment['service_name']); ?></h3>
+                            <dl class="appointment-meta">
+                                <div>
+                                    <dt>Date</dt>
+                                    <dd><?php echo $next_service_date; ?></dd>
                                 </div>
-                                <div class="address">
-                                    <?php echo sanitize_string($upcoming_appointments[0]['address']); ?>,
-                                    <?php echo sanitize_string($upcoming_appointments[0]['city']); ?>,
-                                    <?php echo sanitize_string($upcoming_appointments[0]['state']); ?>
+                                <div>
+                                    <dt>Time</dt>
+                                    <dd><?php echo $next_service_time; ?></dd>
                                 </div>
+                                <div>
+                                    <dt>Location</dt>
+                                    <dd><?php echo $next_service_address; ?></dd>
+                                </div>
+                            </dl>
+                            <div class="appointment-links">
+                                <a href="#" class="link-quiet">Add to Calendar</a>
                             </div>
-                            <div class="appointment-status">
-                                <span class="badge status-<?php echo str_replace('_', '-', $upcoming_appointments[0]['status']); ?>">
-                                    <?php echo ucfirst(str_replace('_', ' ', $upcoming_appointments[0]['status'])); ?>
-                                </span>
+                            <div class="appointment-actions">
+                                <a class="btn btn-primary" href="<?php echo BASE_URL; ?>/client/appointments.php">Reschedule</a>
+                                <a class="btn btn-secondary" href="<?php echo BASE_URL; ?>/client/appointments.php">Cancel</a>
                             </div>
                         </div>
-                        <div class="appointment-actions">
-                            <button class="btn btn-secondary" disabled>Reschedule</button>
-                            <button class="btn btn-danger" disabled>Cancel</button>
-                            <button class="btn btn-outline" disabled>Add to Calendar</button>
-                        </div>
-                    </div>
-
-                    <!-- Additional Appointments -->
-                    <?php if (count($upcoming_appointments) > 1): ?>
-                        <?php for ($i = 1; $i < count($upcoming_appointments); $i++): ?>
-                            <div class="appointment-card">
-                                <div class="appointment-header">
-                                    <div class="service-icon">🌱</div>
-                                    <div class="appointment-details">
-                                        <h3><?php echo sanitize_string($upcoming_appointments[$i]['service_name']); ?></h3>
-                                        <div class="date-time">
-                                            <?php
-                                            echo date('l, F j \a\t g:i A',
-                                                strtotime($upcoming_appointments[$i]['appointment_date'] . ' ' . $upcoming_appointments[$i]['appointment_time'])
-                                            );
-                                            ?>
-                                        </div>
-                                        <div class="address">
-                                            <?php echo sanitize_string($upcoming_appointments[$i]['address']); ?>,
-                                            <?php echo sanitize_string($upcoming_appointments[$i]['city']); ?>,
-                                            <?php echo sanitize_string($upcoming_appointments[$i]['state']); ?>
-                                        </div>
-                                    </div>
-                                    <div class="appointment-status">
-                                        <span class="badge status-<?php echo str_replace('_', '-', $upcoming_appointments[$i]['status']); ?>">
-                                            <?php echo ucfirst(str_replace('_', ' ', $upcoming_appointments[$i]['status'])); ?>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="appointment-actions">
-                                    <button class="btn btn-secondary" disabled>Reschedule</button>
-                                    <button class="btn btn-danger" disabled>Cancel</button>
-                                </div>
-                            </div>
-                        <?php endfor; ?>
-                    <?php endif; ?>
+                    </article>
                 <?php else: ?>
-                    <div class="empty-state">
-                        <div class="empty-icon">📅</div>
-                        <h3>No upcoming appointments</h3>
-                        <p>Schedule your next lawn care service to keep your property looking its best.</p>
-                        <a href="<?php echo BASE_URL; ?>/client/book-appointment.php" class="btn btn-primary">Book New Service</a>
+                    <div class="empty-highlight">
+                        <div class="empty-copy">
+                            <h3>No upcoming appointments</h3>
+                            <p>Book your next mowing, fertilization, or seasonal cleanup in just a few clicks.</p>
+                        </div>
+                        <a class="btn btn-primary" href="<?php echo BASE_URL; ?>/client/book-appointment.php">Request Service</a>
                     </div>
                 <?php endif; ?>
             </section>
 
-            <!-- Quick Actions Section -->
-            <section class="quick-actions">
-                <h2 class="section-title">Quick Actions</h2>
+            <!-- Quick Actions -->
+            <section class="dashboard-actions">
+                <h2>Quick Actions</h2>
                 <div class="actions-grid">
-                    <a href="<?php echo BASE_URL; ?>/client/book-appointment.php" class="action-card">
-                        <div class="action-icon">📅</div>
-                        <h3>Book New Service</h3>
-                        <p>Schedule your next lawn care appointment</p>
-                        <span class="btn btn-primary">Book Now</span>
+                    <a class="action-tile" href="<?php echo BASE_URL; ?>/client/book-appointment.php">
+                        <span class="action-icon">➕</span>
+                        <h3>Request New Service</h3>
+                        <p>Schedule your next visit in minutes.</p>
                     </a>
-
-                    <a href="<?php echo BASE_URL; ?>/client/appointments.php" class="action-card">
-                        <div class="action-icon">📋</div>
-                        <h3>View Service History</h3>
-                        <p>See your past and upcoming appointments</p>
-                        <span class="btn btn-outline">View History</span>
+                    <a class="action-tile" href="#">
+                        <span class="action-icon">🧾</span>
+                        <h3>View My Bill</h3>
+                        <p>Review invoices and past payments.</p>
+                        <span class="badge badge--soon">Coming Soon</span>
                     </a>
-
-                    <a href="<?php echo BASE_URL; ?>/client/profile.php" class="action-card">
-                        <div class="action-icon">💳</div>
-                        <h3>Update Payment Method</h3>
-                        <p>Manage your payment options</p>
-                        <span class="btn btn-outline disabled">Coming Soon</span>
+                    <a class="action-tile" href="<?php echo BASE_URL; ?>/client/profile.php">
+                        <span class="action-icon">☎️</span>
+                        <h3>Contact Support</h3>
+                        <p>Reach our team for help or questions.</p>
                     </a>
+                    <a class="action-tile" href="#">
+                        <span class="action-icon">⭐</span>
+                        <h3>Leave a Review</h3>
+                        <p>Tell us how we did on your last visit.</p>
+                        <span class="badge badge--soon">Coming Soon</span>
+                    </a>
+                </div>
+            </section>
 
-                    <a href="#" class="action-card">
-                        <div class="action-icon">👥</div>
+            <!-- Info Grid -->
+            <section class="dashboard-info">
+                <div class="info-grid">
+                    <article class="info-card">
+                        <h3>Recent Service History</h3>
+                        <?php if ($recent_service): ?>
+                            <p><?php echo sanitize_string($recent_service['service_name']); ?> – <?php echo date('F j, Y', strtotime($recent_service['completed_at'])); ?></p>
+                            <a class="link-quiet" href="<?php echo BASE_URL; ?>/client/appointments.php">View Details</a>
+                        <?php else: ?>
+                            <p>Your first completed appointment will show here.</p>
+                        <?php endif; ?>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>My Property</h3>
+                        <?php if ($primary_property): ?>
+                            <p><?php echo sanitize_string($primary_property['address']); ?></p>
+                            <a class="link-quiet" href="<?php echo BASE_URL; ?>/client/properties.php">Manage</a>
+                        <?php else: ?>
+                            <p>Add your property details to start booking.</p>
+                            <a class="link-quiet" href="<?php echo BASE_URL; ?>/client/properties.php">Add Property</a>
+                        <?php endif; ?>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Active Plans</h3>
+                        <?php if ($active_plans): ?>
+                            <p>You currently have <?php echo $active_plans; ?> active maintenance plan(s).</p>
+                            <a class="link-quiet" href="#">View Plans</a>
+                        <?php else: ?>
+                            <p>No plans yet. Ask us about seasonal care packages.</p>
+                        <?php endif; ?>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Notifications</h3>
+                        <?php if ($next_appointment): ?>
+                            <p>Your next service is confirmed for <?php echo $next_service_date; ?>.</p>
+                        <?php else: ?>
+                            <p>Stay tuned—we’ll notify you about upcoming visits.</p>
+                        <?php endif; ?>
+                        <a class="link-quiet" href="#">View All</a>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Payment Methods</h3>
+                        <p>Save a card for faster checkout.</p>
+                        <span class="badge badge--soon">Coming Soon</span>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Your Rewards</h3>
+                        <p>Earn points every time we care for your lawn.</p>
+                        <span class="badge badge--soon">Coming Soon</span>
+                    </article>
+
+                    <article class="info-card">
                         <h3>Refer a Friend</h3>
-                        <p>Share our services and earn rewards</p>
-                        <span class="btn btn-outline disabled">Coming Soon</span>
-                    </a>
+                        <p>Share the care and get $25 off your next service.</p>
+                        <a class="link-quiet" href="#">Get Referral Link</a>
+                    </article>
+
+                    <article class="info-card">
+                        <h3>Need Help?</h3>
+                        <p>Visit our FAQ or connect with support.</p>
+                        <a class="link-quiet" href="#">Go to Help Center</a>
+                    </article>
                 </div>
-            </section>
-
-            <!-- Recent Service History Section -->
-            <section class="service-history">
-                <div class="section-header">
-                    <h2 class="section-title">Recent Service History</h2>
-                    <a href="<?php echo BASE_URL; ?>/client/appointments.php" class="btn btn-outline">View All History</a>
-                </div>
-
-                <?php if (!empty($service_history)): ?>
-                    <div class="history-table">
-                        <div class="history-header">
-                            <div>Date</div>
-                            <div>Service</div>
-                            <div>Property</div>
-                            <div>Status</div>
-                            <div>Actions</div>
-                        </div>
-                        <?php foreach ($service_history as $appointment): ?>
-                            <div class="history-row">
-                                <div><?php echo date('M j, Y', strtotime($appointment['completed_at'])); ?></div>
-                                <div><?php echo sanitize_string($appointment['service_name']); ?></div>
-                                <div><?php echo sanitize_string($appointment['address']); ?></div>
-                                <div>
-                                    <span class="badge status-completed">Completed</span>
-                                </div>
-                                <div>
-                                    <a href="#" class="btn btn-sm btn-outline">View Details</a>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="empty-state">
-                        <div class="empty-icon">📋</div>
-                        <h3>Your service history will appear here</h3>
-                        <p>After your first appointment is completed, you'll see your service history here.</p>
-                    </div>
-                <?php endif; ?>
-            </section>
-
-            <!-- Property Information Section -->
-            <section class="property-section">
-                <h2 class="section-title">My Property</h2>
-                <?php if ($primary_property): ?>
-                    <div class="property-card">
-                        <div class="property-details">
-                            <h3>My Property</h3>
-                            <p><strong>Address:</strong> <?php echo sanitize_string($primary_property['address']); ?></p>
-                            <p><strong>City:</strong> <?php echo sanitize_string($primary_property['city']); ?>, <?php echo sanitize_string($primary_property['state']); ?> <?php echo sanitize_string($primary_property['zip_code']); ?></p>
-                            <?php if ($primary_property['property_size']): ?>
-                                <p><strong>Property Size:</strong>
-                                    <?php
-                                    $size_labels = [
-                                        'small' => 'Small (under 5,000 sq ft)',
-                                        'medium' => 'Medium (5,000-10,000 sq ft)',
-                                        'large' => 'Large (over 10,000 sq ft)'
-                                    ];
-                                    echo $size_labels[$primary_property['property_size']] ?? 'Not specified';
-                                    ?>
-                                </p>
-                            <?php endif; ?>
-                            <?php if ($primary_property['special_instructions']): ?>
-                                <p><strong>Special Instructions:</strong> <?php echo sanitize_string($primary_property['special_instructions']); ?></p>
-                            <?php endif; ?>
-                        </div>
-                        <div class="property-actions">
-                            <a href="<?php echo BASE_URL; ?>/client/properties.php" class="btn btn-outline">Edit Property Info</a>
-                        </div>
-                    </div>
-                <?php else: ?>
-                    <div class="empty-state">
-                        <div class="empty-icon">🏠</div>
-                        <h3>Add your property information</h3>
-                        <p>Add your property details to get started with booking lawn care services.</p>
-                        <a href="<?php echo BASE_URL; ?>/client/properties.php" class="btn btn-primary">Add Property</a>
-                    </div>
-                <?php endif; ?>
             </section>
         </div>
     </main>
+
+    </div>
 
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
     <script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>

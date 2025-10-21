@@ -23,7 +23,7 @@ require_once __DIR__ . '/../includes/auth.php';
 init_session();
 
 // Logout user and redirect to homepage
-logout_user('/public/index.php');
+logout_user('/index.php');
 
 // This code should never be reached due to the redirect above
 exit;

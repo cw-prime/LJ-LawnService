@@ -22,7 +22,7 @@ $meta_description = 'We encountered a server error. Please try again later or co
 $og_title = 'Server Error | Lawrence Jackson Lawn Service';
 $og_description = 'We encountered a server error. Please try again later or contact Lawrence Jackson Lawn Service for professional lawn care services in St. Louis.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
-$canonical_url = BASE_URL . '/500';
+$canonical_url = BASE_URL . '/500.php';
 
 // Set 500 status code
 header('HTTP/1.0 500 Internal Server Error');
@@ -59,9 +59,9 @@ header('HTTP/1.0 500 Internal Server Error');
                     <div class="error-suggestions">
                         <h3>In the meantime, you can:</h3>
                         <ul class="error-links">
-                            <li><a href="<?php echo BASE_URL; ?>/services">Browse Our Services</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/about">Learn About Us</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/contact">Request a Free Quote</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/services.php">Browse Our Services</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/about.php">Learn About Us</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/contact.php">Request a Free Quote</a></li>
                         </ul>
                     </div>
                 </div>

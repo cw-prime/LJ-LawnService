@@ -54,12 +54,9 @@ $current_page = getCurrentPage();
 ?>
 
 <header class="site-header" role="banner">
-    <!-- Skip to main content link -->
-    <a href="#main-content" class="skip-to-main">Skip to main content</a>
-
     <nav class="site-nav" aria-label="Main navigation">
         <!-- Logo -->
-        <a href="<?php echo BASE_URL; ?>/public/" class="site-logo">
+        <a href="<?php echo BASE_URL; ?>/" class="site-logo">
             <div class="site-logo-icon">🌱</div>
             <span><?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?></span>
         </a>
@@ -67,22 +64,22 @@ $current_page = getCurrentPage();
         <!-- Desktop Navigation -->
         <ul class="nav-menu">
             <li class="nav-item">
-                <a href="<?php echo BASE_URL; ?>/public/" class="nav-link <?php echo isNavActive('home'); ?>">
+                <a href="<?php echo BASE_URL; ?>/" class="nav-link <?php echo isNavActive('home'); ?>">
                     Home
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?php echo BASE_URL; ?>/public/about" class="nav-link <?php echo isNavActive('about'); ?>">
+                <a href="<?php echo BASE_URL; ?>/about.php" class="nav-link <?php echo isNavActive('about'); ?>">
                     About
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?php echo BASE_URL; ?>/public/services" class="nav-link <?php echo isNavActive('services'); ?>">
+                <a href="<?php echo BASE_URL; ?>/services.php" class="nav-link <?php echo isNavActive('services'); ?>">
                     Services
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?php echo BASE_URL; ?>/public/contact" class="nav-link <?php echo isNavActive('contact'); ?>">
+                <a href="<?php echo BASE_URL; ?>/contact.php" class="nav-link <?php echo isNavActive('contact'); ?>">
                     Contact
                 </a>
             </li>
@@ -90,7 +87,7 @@ $current_page = getCurrentPage();
 
         <!-- CTA Buttons -->
         <div class="nav-cta">
-            <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary">
+            <a href="<?php echo BASE_URL; ?>/contact.php" class="btn btn-primary">
                 Get Free Quote
             </a>
             <?php if (is_logged_in()): ?>
@@ -176,23 +173,23 @@ $current_page = getCurrentPage();
 
         <!-- Mobile Menu Header -->
         <div class="mobile-menu-header">
-            <a href="<?php echo BASE_URL; ?>/public/" class="mobile-menu-logo">
+            <a href="<?php echo BASE_URL; ?>/" class="mobile-menu-logo">
                 <?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>
             </a>
         </div>
 
         <!-- Mobile Navigation Links -->
         <div class="mobile-nav-links">
-            <a href="<?php echo BASE_URL; ?>/public/" class="mobile-nav-link <?php echo isNavActive('home'); ?>">
+            <a href="<?php echo BASE_URL; ?>/" class="mobile-nav-link <?php echo isNavActive('home'); ?>">
                 Home
             </a>
-            <a href="<?php echo BASE_URL; ?>/public/about" class="mobile-nav-link <?php echo isNavActive('about'); ?>">
+            <a href="<?php echo BASE_URL; ?>/about.php" class="mobile-nav-link <?php echo isNavActive('about'); ?>">
                 About
             </a>
-            <a href="<?php echo BASE_URL; ?>/public/services" class="mobile-nav-link <?php echo isNavActive('services'); ?>">
+            <a href="<?php echo BASE_URL; ?>/services.php" class="mobile-nav-link <?php echo isNavActive('services'); ?>">
                 Services
             </a>
-            <a href="<?php echo BASE_URL; ?>/public/contact" class="mobile-nav-link <?php echo isNavActive('contact'); ?>">
+            <a href="<?php echo BASE_URL; ?>/contact.php" class="mobile-nav-link <?php echo isNavActive('contact'); ?>">
                 Contact
             </a>
         </div>
@@ -202,7 +199,7 @@ $current_page = getCurrentPage();
             <a href="tel:+1<?php echo defined('BUSINESS_PHONE') ? str_replace(['-', ' ', '(', ')'], '', BUSINESS_PHONE) : '3142583229'; ?>" class="mobile-menu-phone">
                 📞 <?php echo defined('BUSINESS_PHONE') ? BUSINESS_PHONE : '314-258-3229'; ?>
             </a>
-            <a href="<?php echo BASE_URL; ?>/public/contact" class="btn btn-primary">
+            <a href="<?php echo BASE_URL; ?>/contact.php" class="btn btn-primary">
                 Get Free Quote
             </a>
             <?php if (is_logged_in()): ?>
@@ -424,4 +421,3 @@ $current_page = getCurrentPage();
     }
 }
 </style>
-

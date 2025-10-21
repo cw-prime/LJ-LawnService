@@ -78,6 +78,7 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('My Appointments', 'View your appointment history and upcoming services'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
     <style>
         .header-actions {
             display: flex;
