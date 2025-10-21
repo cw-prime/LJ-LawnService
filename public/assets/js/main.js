@@ -158,9 +158,11 @@
      */
     function initFAQAccordion() {
         const faqQuestions = document.querySelectorAll('.faq-question');
+        console.log('FAQ Accordion: Found ' + faqQuestions.length + ' FAQ questions');
 
         faqQuestions.forEach(question => {
             question.addEventListener('click', function() {
+                console.log('FAQ clicked:', this.querySelector('.faq-text').textContent);
                 const faqItem = this.parentElement;
                 const isActive = faqItem.classList.contains('active');
 
