@@ -783,7 +783,7 @@ section {
     margin: 0 auto;
     padding: 0 2rem 3rem;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 3rem;
 }
 
@@ -960,11 +960,6 @@ section {
 
 /* Tablet Footer Layout */
 @media (min-width: 768px) {
-    .footer-content {
-        grid-template-columns: repeat(3, 1fr);
-        text-align: left;
-    }
-
     .footer-about,
     .footer-links,
     .footer-contact {
@@ -982,12 +977,5 @@ section {
     .footer-bottom .container {
         flex-direction: row;
         justify-content: space-between;
-    }
-}
-
-/* Desktop Footer Layout */
-@media (min-width: 1024px) {
-    .footer-content {
-        grid-template-columns: 2fr 1fr 1.5fr;
     }
 }
