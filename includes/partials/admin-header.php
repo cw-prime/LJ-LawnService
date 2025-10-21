@@ -17,15 +17,17 @@ if (!defined('LJ_LAWN_SERVICE')) {
     <!-- Include Sidebar -->
     <?php include __DIR__ . '/admin-sidebar.php'; ?>
     
-    <!-- Top Bar -->
-    <div class="admin-top-bar">
-        <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-        </button>
+    <!-- Main Content Wrapper -->
+    <main class="admin-main">
+        <!-- Top Bar -->
+        <div class="admin-top-bar">
+            <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
 
-        <div class="admin-user-menu">
+            <div class="admin-user-menu">
                     <button class="user-menu-btn" onclick="toggleUserMenu()" aria-label="User menu">
                         <span class="user-avatar">
                             <?php 
@@ -67,8 +69,6 @@ if (!defined('LJ_LAWN_SERVICE')) {
                     </div>
                 </div>
         </div>
-    </div>
         
         <!-- Page Content -->
-        <main class="admin-main">
-            <div class="admin-content">
+        <div class="admin-content">
