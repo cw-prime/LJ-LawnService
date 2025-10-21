@@ -150,8 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="testimonial-card">
                         <div class="testimonial-header">
                             <picture>
-                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-1.webp" type="image/webp">
-                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-1.jpg" alt="Sarah M., satisfied customer from Webster Groves" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                                <img src="<?php echo BASE_URL; ?>/public/assets/images/testimonial-person-1.jpg" alt="Sarah M., satisfied customer from Webster Groves" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
                             </picture>
                             <div class="testimonial-info">
                                 <div class="testimonial-name">Sarah M.</div>
@@ -168,8 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="testimonial-card">
                         <div class="testimonial-header">
                             <picture>
-                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-2.webp" type="image/webp">
-                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-2.jpg" alt="John D., satisfied customer from Clayton" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                                <img src="<?php echo BASE_URL; ?>/public/assets/images/testimonial-person-2.jpg" alt="John D., satisfied customer from Clayton" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
                             </picture>
                             <div class="testimonial-info">
                                 <div class="testimonial-name">John D.</div>
@@ -186,8 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="testimonial-card">
                         <div class="testimonial-header">
                             <picture>
-                                <source srcset="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-3.webp" type="image/webp">
-                                <img src="<?php echo BASE_URL; ?>/assets/images/testimonial-customer-3.jpg" alt="Emily R., satisfied customer from Kirkwood" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
+                                <img src="<?php echo BASE_URL; ?>/public/assets/images/testimonial-person-3.jpg" alt="Emily R., satisfied customer from Kirkwood" class="testimonial-avatar" width="120" height="120" loading="lazy" decoding="async">
                             </picture>
                             <div class="testimonial-info">
                                 <div class="testimonial-name">Emily R.</div>
@@ -212,8 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <!-- Before/After 1 -->
                     <div class="before-after-item">
                             <picture>
-                                <source srcset="<?php echo BASE_URL; ?>/assets/images/before-after-mowing-1.webp" type="image/webp">
-                                <img src="<?php echo BASE_URL; ?>/assets/images/before-after-mowing-1.jpg" alt="Lawn transformation before and after professional mowing service in University City" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
+                                <img src="<?php echo BASE_URL; ?>/public/assets/images/before-after-lawn-1.jpg" alt="Lawn transformation before and after professional mowing service in University City" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
                             </picture>
                         <div class="before-after-labels">
                             <span class="before-after-label">Before</span>
@@ -225,8 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <!-- Before/After 2 -->
                     <div class="before-after-item">
                             <picture>
-                                <source srcset="<?php echo BASE_URL; ?>/assets/images/before-after-aeration-1.webp" type="image/webp">
-                                <img src="<?php echo BASE_URL; ?>/assets/images/before-after-aeration-1.jpg" alt="Lawn transformation before and after core aeration service in Webster Groves" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
+                                <img src="<?php echo BASE_URL; ?>/public/assets/images/before-after-lawn-1.jpg" alt="Lawn transformation before and after core aeration service in Webster Groves" class="before-after-image" width="800" height="400" loading="lazy" decoding="async">
                             </picture>
                         <div class="before-after-labels">
                             <span class="before-after-label">Before</span>
