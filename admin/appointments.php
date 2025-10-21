@@ -593,12 +593,12 @@ function get_first_day_of_month($year, $month) {
                                 <p>No geocoded appointments available. Add latitude and longitude to client properties to display map markers.</p>
                             </div>
                         <?php endif; ?>
-                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+4w76p7G72Gcw7x22d0ykV8ZtLZ7t9v+J2LuwnP2Q=" crossorigin="" />
-                        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-SmHtQkD5YFlOGYAn2Nk8C+f7GcGmXQ8RBN8Z9liwRi0=" crossorigin=""></script>
+                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
                         <script>
                             document.addEventListener('DOMContentLoaded', function() {
                                 var mapContainer = document.getElementById('appointments-map');
-                                if (!mapContainer) {
+                                if (!mapContainer || typeof L === 'undefined') {
                                     return;
                                 }
 
