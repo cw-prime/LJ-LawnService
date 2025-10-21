@@ -116,6 +116,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Detect whether latitude/longitude columns exist on properties
+$coordinates_supported = fetch_one(
+    "SELECT COUNT(*) as total FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'properties'
+       AND COLUMN_NAME IN ('latitude', 'longitude')",
+    [DB_NAME]
+);
+$properties_have_coordinates = (($coordinates_supported['total'] ?? 0) === 2);
+
 // Get query parameters
 $view = $_GET['view'] ?? 'calendar';
 $status_filter = $_GET['status'] ?? 'all';
@@ -150,13 +159,18 @@ if (!empty($month_param) && preg_match('/^\d{4}-\d{2}$/', $month_param)) {
 }
 
 // Build dynamic query
-$sql = "SELECT a.*, u.first_name, u.last_name, u.email, u.phone,
+$select_columns = "a.*, u.first_name, u.last_name, u.email, u.phone,
                                s.name as service_name, s.base_price,
-                               p.address, p.city, p.state, p.latitude, p.longitude
-        FROM appointments a
-        JOIN users u ON a.user_id = u.id
-        JOIN services s ON a.service_id = s.id
-        JOIN properties p ON a.property_id = p.id
+                               p.address, p.city, p.state";
+if ($properties_have_coordinates) {
+    $select_columns .= ", p.latitude, p.longitude";
+}
+
+$sql = "SELECT $select_columns
+                               FROM appointments a
+                               JOIN users u ON a.user_id = u.id
+                               JOIN services s ON a.service_id = s.id
+                               JOIN properties p ON a.property_id = p.id
         WHERE 1=1";
 $params = [];
 
@@ -543,83 +557,90 @@ function get_first_day_of_month($year, $month) {
             <!-- Map View (Placeholder) -->
 <?php if ($view === 'map'): ?>
                 <div class="map-view admin-section">
-                    <div id="appointments-map" class="appointments-map"></div>
-                    <?php
-                        $mapAppointments = array_values(array_filter($appointments, function($appointment) {
-                            return !empty($appointment['latitude']) && !empty($appointment['longitude']);
-                        }));
-                    ?>
-                    <?php if (empty($mapAppointments)): ?>
-                        <div class="empty-state" style="margin-top: var(--space-lg);">
-                            <p>No geocoded appointments available. Add latitude and longitude to client properties to display map markers.</p>
+                    <?php if ($properties_have_coordinates): ?>
+                        <div id="appointments-map" class="appointments-map"></div>
+                        <?php
+                            $mapAppointments = array_values(array_filter($appointments, function($appointment) {
+                                return isset($appointment['latitude'], $appointment['longitude']) && $appointment['latitude'] !== null && $appointment['longitude'] !== null;
+                            }));
+                        ?>
+                        <?php if (empty($mapAppointments)): ?>
+                            <div class="empty-state" style="margin-top: var(--space-lg);">
+                                <p>No geocoded appointments available. Add latitude and longitude to client properties to display map markers.</p>
+                            </div>
+                        <?php endif; ?>
+                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+4w76p7G72Gcw7x22d0ykV8ZtLZ7t9v+J2LuwnP2Q=" crossorigin="" />
+                        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-SmHtQkD5YFlOGYAn2Nk8C+f7GcGmXQ8RBN8Z9liwRi0=" crossorigin=""></script>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var mapContainer = document.getElementById('appointments-map');
+                                if (!mapContainer) {
+                                    return;
+                                }
+
+                                var mapData = <?php echo json_encode(array_map(function($appointment) {
+                                    return [
+                                        'id' => (int) $appointment['id'],
+                                        'lat' => (float) $appointment['latitude'],
+                                        'lng' => (float) $appointment['longitude'],
+                                        'client' => htmlspecialchars($appointment['first_name'] . ' ' . $appointment['last_name'], ENT_QUOTES),
+                                        'address' => htmlspecialchars($appointment['address'] . ', ' . $appointment['city'] . ', ' . $appointment['state'], ENT_QUOTES),
+                                        'service' => htmlspecialchars($appointment['service_name'], ENT_QUOTES),
+                                        'date' => date('M j, Y', strtotime($appointment['appointment_date'])),
+                                        'time' => date('g:i A', strtotime($appointment['appointment_time'])),
+                                        'status' => $appointment['status']
+                                    ];
+                                }, $mapAppointments)); ?>;
+
+                                var map = L.map('appointments-map');
+
+                                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                    attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                                }).addTo(map);
+
+                                if (!mapData.length) {
+                                    map.setView([38.6270, -90.1994], 11);
+                                    return;
+                                }
+
+                                var bounds = [];
+
+                                mapData.forEach(function(item) {
+                                    var marker = L.circleMarker([item.lat, item.lng], {
+                                        radius: 9,
+                                        color: '#34A853',
+                                        weight: 2,
+                                        fillColor: '#34A853',
+                                        fillOpacity: 0.8
+                                    }).addTo(map);
+
+                                    marker.bindPopup(
+                                        '<div class="map-popup">' +
+                                            '<h3>' + item.client + '</h3>' +
+                                            '<p><strong>Service:</strong> ' + item.service + '</p>' +
+                                            '<p><strong>When:</strong> ' + item.date + ' &bull; ' + item.time + '</p>' +
+                                            '<p><strong>Address:</strong><br>' + item.address + '</p>' +
+                                            '<p><strong>Status:</strong> ' + item.status.replace('_', ' ').toUpperCase() + '</p>' +
+                                        '</div>'
+                                    );
+
+                                    bounds.push([item.lat, item.lng]);
+                                });
+
+                                if (bounds.length === 1) {
+                                    map.setView(bounds[0], 13);
+                                } else {
+                                    map.fitBounds(bounds, { padding: [32, 32] });
+                                }
+                            });
+                        </script>
+                    <?php else: ?>
+                        <div class="empty-state">
+                            <p>This map view requires latitude and longitude columns on the <code>properties</code> table.</p>
+                            <p>Run the migration in <code>sql/migrations/20251103_add_property_coordinates.sql</code> to add them, then refresh this page.</p>
                         </div>
                     <?php endif; ?>
                 </div>
-                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+4w76p7G72Gcw7x22d0ykV8ZtLZ7t9v+J2LuwnP2Q=" crossorigin="" />
-                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-SmHtQkD5YFlOGYAn2Nk8C+f7GcGmXQ8RBN8Z9liwRi0=" crossorigin=""></script>
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-                        var mapContainer = document.getElementById('appointments-map');
-                        if (!mapContainer) {
-                            return;
-                        }
-
-                        var mapData = <?php echo json_encode(array_map(function($appointment) {
-                            return [
-                                'id' => (int) $appointment['id'],
-                                'lat' => (float) $appointment['latitude'],
-                                'lng' => (float) $appointment['longitude'],
-                                'client' => htmlspecialchars($appointment['first_name'] . ' ' . $appointment['last_name'], ENT_QUOTES),
-                                'address' => htmlspecialchars($appointment['address'] . ', ' . $appointment['city'] . ', ' . $appointment['state'], ENT_QUOTES),
-                                'service' => htmlspecialchars($appointment['service_name'], ENT_QUOTES),
-                                'date' => date('M j, Y', strtotime($appointment['appointment_date'])),
-                                'time' => date('g:i A', strtotime($appointment['appointment_time'])),
-                                'status' => $appointment['status']
-                            ];
-                        }, $mapAppointments)); ?>;
-
-                        var map = L.map('appointments-map');
-
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                            attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-                        }).addTo(map);
-
-                        if (!mapData.length) {
-                            map.setView([38.6270, -90.1994], 11);
-                            return;
-                        }
-
-                        var bounds = [];
-
-                        mapData.forEach(function(item) {
-                            var marker = L.circleMarker([item.lat, item.lng], {
-                                radius: 9,
-                                color: '#34A853',
-                                weight: 2,
-                                fillColor: '#34A853',
-                                fillOpacity: 0.8
-                            }).addTo(map);
-
-                            marker.bindPopup(
-                                '<div class="map-popup">' +
-                                    '<h3>' + item.client + '</h3>' +
-                                    '<p><strong>Service:</strong> ' + item.service + '</p>' +
-                                    '<p><strong>When:</strong> ' + item.date + ' &bull; ' + item.time + '</p>' +
-                                    '<p><strong>Address:</strong><br>' + item.address + '</p>' +
-                                    '<p><strong>Status:</strong> ' + item.status.replace('_', ' ').toUpperCase() + '</p>' +
-                                '</div>'
-                            );
-
-                            bounds.push([item.lat, item.lng]);
-                        });
-
-                        if (bounds.length === 1) {
-                            map.setView(bounds[0], 13);
-                        } else {
-                            map.fitBounds(bounds, { padding: [32, 32] });
-                        }
-                    });
-                </script>
             <?php endif; ?>
         </div>
     </div>
