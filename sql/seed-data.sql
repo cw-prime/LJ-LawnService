@@ -42,10 +42,10 @@ SET @aeration_id := (SELECT id FROM services WHERE name = 'Core Aeration');
 SET @weed_control_id := (SELECT id FROM services WHERE name = 'Weed Control');
 
 -- Insert test properties for clients (only if they don't already exist)
-INSERT IGNORE INTO properties (user_id, address, city, state, zip_code, property_size, lawn_condition, special_instructions) VALUES
-(@john_id, '123 Main Street', 'St. Louis', 'MO', '63101', 'medium', 'good', 'Gate code is 1234'),
-(@jane_id, '456 Oak Avenue', 'Clayton', 'MO', '63105', 'large', 'fair', 'Dog in backyard, please call before arriving'),
-(@robert_id, '789 Pine Lane', 'University City', 'MO', '63130', 'small', 'excellent', 'Please park in driveway');
+INSERT IGNORE INTO properties (user_id, address, city, state, zip_code, property_size, lawn_condition, special_instructions, latitude, longitude) VALUES
+(@john_id, '123 Main Street', 'St. Louis', 'MO', '63101', 'medium', 'good', 'Gate code is 1234', 38.6266, -90.1994),
+(@jane_id, '456 Oak Avenue', 'Clayton', 'MO', '63105', 'large', 'fair', 'Dog in backyard, please call before arriving', 38.6494, -90.3276),
+(@robert_id, '789 Pine Lane', 'University City', 'MO', '63130', 'small', 'excellent', 'Please park in driveway', 38.6696, -90.3073);
 
 -- Get property IDs for foreign key references
 SET @john_property_id := (SELECT id FROM properties WHERE user_id = @john_id AND address = '123 Main Street');
