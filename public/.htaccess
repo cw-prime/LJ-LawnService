@@ -6,9 +6,10 @@ RewriteEngine On
 
 # Force HTTPS (uncomment after SSL certificate is installed)
 # Support for reverse proxies/CDNs (e.g., Cloudflare)
-RewriteCond %{HTTP:X-Forwarded-Proto} !https [OR]
-RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# DISABLED FOR DEVELOPMENT - Enable in production with SSL
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https [OR]
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Security Headers
 <IfModule mod_headers.c>
@@ -33,7 +34,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # HSTS (uncomment after HTTPS is confirmed working for 24-48 hours)
     # Start with max-age=86400 for a day, then increase to max-age=31536000
-    Header always set Strict-Transport-Security "max-age=86400"
+    # DISABLED FOR DEVELOPMENT
+    # Header always set Strict-Transport-Security "max-age=86400"
 </IfModule>
 
 # MIME Types
