@@ -775,15 +775,16 @@ section {
     color: #D1D5DB;
     padding: 3rem 0 0;
     margin-top: 4rem;
+    border-top: 4px solid #2D5016;
 }
 
 .footer-content {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 1rem 3rem;
+    padding: 0 2rem 3rem;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 3rem;
 }
 
 /* Footer About Section */
@@ -913,11 +914,15 @@ section {
 /* Footer Bottom Bar */
 .footer-bottom {
     background-color: #111827;
-    padding: 1.5rem 0;
+    padding: 2rem 0;
     border-top: 1px solid #374151;
+    margin-top: 2rem;
 }
 
 .footer-bottom .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
