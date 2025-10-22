@@ -744,8 +744,9 @@
     flex-direction: row;
     align-items: center;
     gap: var(--space-sm);
-    padding-top: 24px;
+    padding-top: 16px;
     min-width: auto;
+    align-self: flex-end;
 }
 
 .filters-form .btn {
@@ -913,10 +914,13 @@
 
 .client-card {
     background: white;
-    padding: var(--space-lg);
+    padding: 24px;
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-subtle);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
 }
 
 .client-card:hover {
@@ -951,34 +955,45 @@
 }
 
 .client-details {
-    margin-bottom: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
 }
 
 .client-contact p,
 .client-stats {
-    margin: var(--space-xs) 0;
-    font-size: var(--text-small);
+    display: grid;
+    gap: var(--space-sm);
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 .stat-item {
     display: flex;
-    justify-content: space-between;
-    margin: var(--space-xs) 0;
+    flex-direction: column;
+    gap: 4px;
+    background: #F6FBF5;
+    padding: 12px 14px;
+    border-radius: 14px;
 }
 
 .stat-label {
     color: var(--color-medium-gray);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
 }
 
 .stat-value {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-dark-gray);
+    font-size: 18px;
 }
 
 .client-actions {
     display: flex;
     gap: var(--space-sm);
     flex-wrap: wrap;
+    justify-content: flex-start;
 }
 
 /* Results Count */

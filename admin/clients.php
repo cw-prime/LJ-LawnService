@@ -207,7 +207,7 @@ function get_status_badge_class($status) {
                         </select>
                     </div>
                     
-                    <div class="filter-group">
+                    <div class="filter-group filter-actions">
                         <button type="submit" class="btn btn-primary">Apply Filters</button>
                         <a href="?" class="btn btn-secondary">Clear</a>
                     </div>
