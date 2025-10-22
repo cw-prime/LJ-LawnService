@@ -957,14 +957,33 @@
 .client-details {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: 12px;
 }
 
-.client-contact p,
+.client-contact {
+    display: grid;
+    gap: 6px;
+}
+
+.client-contact p {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    color: #4B5563;
+}
+
+.client-contact strong {
+    font-weight: 600;
+    color: #111827;
+    min-width: 60px;
+}
+
 .client-stats {
     display: grid;
     gap: var(--space-sm);
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .stat-item {
