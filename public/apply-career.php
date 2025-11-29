@@ -4,6 +4,8 @@ require_once __DIR__ . '/../includes/headers.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/email.php';
+require_once __DIR__ . '/../includes/settings.php';
 
 // Ensure table exists
 execute_update("CREATE TABLE IF NOT EXISTS job_applications (
@@ -41,6 +43,23 @@ execute_insert(
     "INSERT INTO job_applications (full_name, email, phone, role, availability, experience, resume_url) VALUES (?, ?, ?, ?, ?, ?, ?)",
     [$full_name, $email, $phone, $role, $availability, $experience, $resume_url]
 );
+
+// Send admin email notification if configured
+$admin_email = get_setting('business_email', BUSINESS_EMAIL ?? ''); 
+if (validate_email($admin_email)) {
+    $subject = 'New Job Applicant: ' . $full_name;
+    $lines = [
+        'Name: ' . $full_name,
+        'Email: ' . $email,
+        'Phone: ' . $phone,
+        'Role: ' . $role,
+        'Availability: ' . ($availability ?: 'Not provided'),
+        'Experience/Notes: ' . ($experience ?: 'Not provided'),
+        'Resume URL: ' . ($resume_url ?: 'Not provided'),
+    ];
+    $body = implode("<br>", array_map('htmlspecialchars', $lines));
+    send_email($admin_email, $subject, $body, strip_tags(str_replace('<br>', "\n", $body)));
+}
 
 header('Location: /?applied=1');
 exit;
