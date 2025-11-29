@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2ecc71">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LJ Field">
+
+    <title>LJ Lawn Service - Field App</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/mobile/manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/mobile/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/mobile/images/icon-192.png">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/mobile/css/styles.css">
+
+    <!-- Leaflet for maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen active">
+            <div class="loading-content">
+                <div class="logo">
+                    <div class="logo-icon">🌱</div>
+                    <h1>LJ Lawn Service</h1>
+                </div>
+                <div class="spinner"></div>
+                <p>Loading...</p>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen">
+            <div class="login-container">
+                <div class="logo">
+                    <div class="logo-icon">🌱</div>
+                    <h1>LJ Lawn Service</h1>
+                    <p>Field App</p>
+                </div>
+
+                <form id="login-form" class="form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="remember-me" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                    </div>
+
+                    <div id="login-error" class="error-message"></div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Sign In</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="screen">
+            <div class="header">
+                <h1>Today's Jobs</h1>
+                <button class="btn-icon" id="refresh-btn">
+                    <span class="icon">🔄</span>
+                </button>
+            </div>
+
+            <div class="content">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-label">Jobs</div>
+                        <div class="stat-value" id="jobs-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Revenue</div>
+                        <div class="stat-value" id="total-revenue">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" id="completed-revenue">$0</div>
+                    </div>
+                </div>
+
+                <div id="jobs-list" class="jobs-list">
+                    <!-- Jobs will be inserted here -->
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item active" data-screen="dashboard">
+                    <span class="icon">📋</span>
+                    <span>Jobs</span>
+                </button>
+                <button class="nav-item" data-screen="invoices">
+                    <span class="icon">💵</span>
+                    <span>Invoices</span>
+                </button>
+                <button class="nav-item" data-screen="summary">
+                    <span class="icon">📊</span>
+                    <span>Summary</span>
+                </button>
+                <button class="nav-item" data-screen="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Job Details Screen -->
+        <div id="job-details-screen" class="screen">
+            <div class="header">
+                <button class="btn-back" id="job-back-btn">
+                    <span class="icon">←</span>
+                </button>
+                <h1>Job Details</h1>
+                <button class="btn-icon" id="job-refresh-btn">
+                    <span class="icon">🔄</span>
+                </button>
+            </div>
+
+            <div class="content" id="job-details-content">
+                <!-- Job details will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Job Navigation Screen -->
+        <div id="job-nav-screen" class="screen">
+            <div class="header">
+                <button class="btn-back" id="nav-back-btn">
+                    <span class="icon">←</span>
+                </button>
+                <h1>Navigate to Job</h1>
+            </div>
+
+            <div class="content no-padding">
+                <div id="map" class="map-container"></div>
+
+                <div class="nav-info">
+                    <div class="distance-info">
+                        <div class="distance-value" id="distance-value">--</div>
+                        <div class="distance-label">meters away</div>
+                    </div>
+
+                    <div class="job-info-card" id="nav-job-info">
+                        <!-- Job info will be inserted here -->
+                    </div>
+
+                    <div class="nav-actions">
+                        <button class="btn btn-secondary" id="call-client-btn">
+                            <span class="icon">📞</span>
+                            <span>Call Client</span>
+                        </button>
+                        <button class="btn btn-secondary" id="sms-client-btn">
+                            <span class="icon">💬</span>
+                            <span>Text Client</span>
+                        </button>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" id="notify-arrival-btn">
+                        Arriving Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Arrival Notification Preference Screen -->
+        <div id="arrival-notify-screen" class="screen">
+            <div class="header">
+                <button class="btn-back" id="arrival-back-btn">
+                    <span class="icon">←</span>
+                </button>
+                <h1>Send Notification</h1>
+            </div>
+
+            <div class="content">
+                <div class="client-info" id="arrival-client-info">
+                    <!-- Client info will be inserted here -->
+                </div>
+
+                <h3>How should we notify the client?</h3>
+
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="notify-method" value="sms" checked>
+                        <span class="radio-label">
+                            <span class="icon">💬</span>
+                            <span>Text Now</span>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="notify-method" value="email">
+                        <span class="radio-label">
+                            <span class="icon">📧</span>
+                            <span>Email Now</span>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="notify-method" value="both">
+                        <span class="radio-label">
+                            <span class="icon">📲</span>
+                            <span>Send Both</span>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="notify-method" value="skip">
+                        <span class="radio-label">
+                            <span class="icon">⏭️</span>
+                            <span>Skip Notification</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="message-preview" id="message-preview">
+                    <!-- Message preview will be inserted here -->
+                </div>
+
+                <button class="btn btn-primary btn-block" id="confirm-notify-btn">
+                    Confirm & Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- Auto Check-In Screen -->
+        <div id="checkin-screen" class="screen">
+            <div class="header">
+                <h1>Check-In</h1>
+            </div>
+
+            <div class="content centered">
+                <div class="checkin-status" id="checkin-status">
+                    <div class="icon-large">📍</div>
+                    <h2>Waiting for proximity...</h2>
+                    <p>Get within 200 meters of the job site to auto check-in</p>
+
+                    <div class="distance-indicator">
+                        <div class="distance-value" id="checkin-distance">--</div>
+                        <div class="distance-label">meters away</div>
+                    </div>
+
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job In Progress Screen -->
+        <div id="job-progress-screen" class="screen">
+            <div class="header">
+                <h1>Job In Progress</h1>
+                <div class="timer" id="job-timer">00:00</div>
+            </div>
+
+            <div class="content">
+                <div class="job-progress-info" id="progress-job-info">
+                    <!-- Job info will be inserted here -->
+                </div>
+
+                <h3>Photos (<span id="photo-count">0</span>)</h3>
+
+                <div class="photo-grid" id="photo-grid">
+                    <!-- Photos will be inserted here -->
+                </div>
+
+                <button class="btn btn-secondary btn-block" id="take-photo-btn">
+                    <span class="icon">📷</span>
+                    <span>Take Photo</span>
+                </button>
+
+                <input type="file" id="photo-input" accept="image/*" capture="environment" style="display: none;">
+
+                <div class="form-group">
+                    <label for="job-notes">Notes</label>
+                    <textarea id="job-notes" rows="4" placeholder="Add notes about this job..."></textarea>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="complete-job-btn">
+                    Job Complete
+                </button>
+            </div>
+        </div>
+
+        <!-- Job Complete Screen -->
+        <div id="job-complete-screen" class="screen">
+            <div class="header">
+                <h1>Job Complete</h1>
+            </div>
+
+            <div class="content">
+                <div class="success-icon">✓</div>
+                <h2>Great work!</h2>
+
+                <div class="completion-summary" id="completion-summary">
+                    <!-- Summary will be inserted here -->
+                </div>
+
+                <div class="form-group">
+                    <label for="invoice-amount">Invoice Amount</label>
+                    <input type="number" id="invoice-amount" step="0.01" min="0" placeholder="85.00">
+                </div>
+
+                <button class="btn btn-primary btn-block" id="send-invoice-btn">
+                    Send Invoice
+                </button>
+
+                <button class="btn btn-secondary btn-block" id="back-to-dashboard-btn">
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Send Invoice Screen -->
+        <div id="send-invoice-screen" class="screen">
+            <div class="header">
+                <button class="btn-back" id="invoice-back-btn">
+                    <span class="icon">←</span>
+                </button>
+                <h1>Send Invoice</h1>
+            </div>
+
+            <div class="content">
+                <div class="invoice-info" id="invoice-info">
+                    <!-- Invoice info will be inserted here -->
+                </div>
+
+                <h3>Delivery Method</h3>
+
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="invoice-method" value="sms" checked>
+                        <span class="radio-label">
+                            <span class="icon">💬</span>
+                            <span>Text Message</span>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="invoice-method" value="email">
+                        <span class="radio-label">
+                            <span class="icon">📧</span>
+                            <span>Email</span>
+                        </span>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="invoice-method" value="both">
+                        <span class="radio-label">
+                            <span class="icon">📲</span>
+                            <span>Both</span>
+                        </span>
+                    </label>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="confirm-send-invoice-btn">
+                    Send Now
+                </button>
+            </div>
+        </div>
+
+        <!-- Unpaid Invoices Screen -->
+        <div id="invoices-screen" class="screen">
+            <div class="header">
+                <h1>Unpaid Invoices</h1>
+                <button class="btn-icon" id="invoices-refresh-btn">
+                    <span class="icon">🔄</span>
+                </button>
+            </div>
+
+            <div class="content">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-label">Unpaid</div>
+                        <div class="stat-value" id="unpaid-count">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Due</div>
+                        <div class="stat-value" id="total-unpaid">$0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Overdue</div>
+                        <div class="stat-value" id="overdue-amount">$0</div>
+                    </div>
+                </div>
+
+                <div id="invoices-list" class="invoices-list">
+                    <!-- Invoices will be inserted here -->
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item" data-screen="dashboard">
+                    <span class="icon">📋</span>
+                    <span>Jobs</span>
+                </button>
+                <button class="nav-item active" data-screen="invoices">
+                    <span class="icon">💵</span>
+                    <span>Invoices</span>
+                </button>
+                <button class="nav-item" data-screen="summary">
+                    <span class="icon">📊</span>
+                    <span>Summary</span>
+                </button>
+                <button class="nav-item" data-screen="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Daily Summary Screen -->
+        <div id="summary-screen" class="screen">
+            <div class="header">
+                <h1>Daily Summary</h1>
+                <input type="date" id="summary-date" class="date-picker">
+            </div>
+
+            <div class="content">
+                <div id="summary-content">
+                    <!-- Summary will be inserted here -->
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item" data-screen="dashboard">
+                    <span class="icon">📋</span>
+                    <span>Jobs</span>
+                </button>
+                <button class="nav-item" data-screen="invoices">
+                    <span class="icon">💵</span>
+                    <span>Invoices</span>
+                </button>
+                <button class="nav-item active" data-screen="summary">
+                    <span class="icon">📊</span>
+                    <span>Summary</span>
+                </button>
+                <button class="nav-item" data-screen="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <div class="header">
+                <h1>Settings</h1>
+            </div>
+
+            <div class="content">
+                <div class="profile-section" id="profile-section">
+                    <!-- Profile info will be inserted here -->
+                </div>
+
+                <div class="settings-list">
+                    <button class="setting-item" id="logout-btn">
+                        <span class="icon">🚪</span>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+
+                <div class="app-info">
+                    <p>LJ Lawn Service Field App</p>
+                    <p class="version">Version 1.0.0</p>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item" data-screen="dashboard">
+                    <span class="icon">📋</span>
+                    <span>Jobs</span>
+                </button>
+                <button class="nav-item" data-screen="invoices">
+                    <span class="icon">💵</span>
+                    <span>Invoices</span>
+                </button>
+                <button class="nav-item" data-screen="summary">
+                    <span class="icon">📊</span>
+                    <span>Summary</span>
+                </button>
+                <button class="nav-item active" data-screen="settings">
+                    <span class="icon">⚙️</span>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Offline Screen -->
+        <div id="offline-screen" class="screen">
+            <div class="content centered">
+                <div class="offline-message">
+                    <div class="icon-large">📡</div>
+                    <h2>No Internet Connection</h2>
+                    <p>Some features may be limited while offline</p>
+                    <button class="btn btn-primary" id="retry-connection-btn">
+                        Retry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Photo Capture Modal -->
+    <div id="photo-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Photo Details</h3>
+                <button class="btn-close" id="photo-modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <img id="photo-preview" src="" alt="Photo preview">
+
+                <div class="form-group">
+                    <label for="photo-caption">Caption</label>
+                    <input type="text" id="photo-caption" placeholder="Describe this photo...">
+                </div>
+
+                <div class="form-group">
+                    <label for="photo-type">Photo Type</label>
+                    <select id="photo-type">
+                        <option value="before">Before</option>
+                        <option value="after">After</option>
+                        <option value="progress">Progress</option>
+                        <option value="documentation">Documentation</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="photo-retake-btn">Retake</button>
+                <button class="btn btn-primary" id="photo-save-btn">Save Photo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/mobile/js/utils.js"></script>
+    <script src="/mobile/js/api.js"></script>
+    <script src="/mobile/js/auth.js"></script>
+    <script src="/mobile/js/app.js"></script>
+
+    <!-- Register Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/mobile/service-worker.js')
+                    .then(reg => console.log('Service Worker registered', reg))
+                    .catch(err => console.log('Service Worker registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>

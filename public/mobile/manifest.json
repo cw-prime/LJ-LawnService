@@ -1,0 +1,58 @@
+{
+  "name": "LJ Lawn Service - Field App",
+  "short_name": "LJ Field",
+  "description": "Mobile field app for Lawrence Jackson Lawn Service",
+  "start_url": "/mobile/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2ecc71",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/mobile/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/mobile/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/mobile/images/screenshot-1.png",
+      "sizes": "540x720",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "business"],
+  "shortcuts": [
+    {
+      "name": "Today's Jobs",
+      "short_name": "Jobs",
+      "description": "View today's scheduled jobs",
+      "url": "/mobile/#/jobs",
+      "icons": [
+        {
+          "src": "/mobile/images/icon-jobs.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Unpaid Invoices",
+      "short_name": "Invoices",
+      "description": "View unpaid invoices",
+      "url": "/mobile/#/invoices",
+      "icons": [
+        {
+          "src": "/mobile/images/icon-invoice.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}
