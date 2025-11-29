@@ -31,6 +31,11 @@
     const prevButtons = document.querySelectorAll('.btn-prev');
     const submitButton = document.querySelector('.btn-submit');
     const bookingForm = document.getElementById('bookingForm');
+    const stepNextButtons = {
+        1: document.querySelector('#step1 .btn-next'),
+        2: document.querySelector('#step2 .btn-next'),
+        3: document.querySelector('#step3 .btn-next')
+    };
 
     // Initialize the booking wizard
     function init() {
@@ -101,6 +106,8 @@
         if (termsCheckbox) {
             termsCheckbox.addEventListener('change', updateSubmitButton);
         }
+
+        refreshStepNextState();
     }
 
     // Show specific step
@@ -177,6 +184,7 @@
 
         // Update button states
         updateSubmitButton();
+        refreshStepNextState();
     }
 
     // Focus first input in current step
@@ -317,7 +325,8 @@
     }
 
     // Navigate to next step
-    function nextStep() {
+    function nextStep(event) {
+        if (event) event.preventDefault();
         if (validateStep(currentStep)) {
             if (currentStep < totalSteps) {
                 showStep(currentStep + 1);
@@ -326,7 +335,8 @@
     }
 
     // Navigate to previous step
-    function prevStep() {
+    function prevStep(event) {
+        if (event) event.preventDefault();
         if (currentStep > 1) {
             showStep(currentStep - 1);
         }
@@ -360,14 +370,11 @@
             price: servicePrice
         };
 
-        // Enable continue button
-        const nextButton = document.querySelector('#step1 .btn-next');
-        if (nextButton) {
-            nextButton.disabled = false;
-        }
+        refreshStepNextState();
 
         // Update summary
         updateSummary();
+        refreshStepNextState();
     }
 
     // Handle property selection
@@ -413,6 +420,7 @@
 
         // Update summary
         updateSummary();
+        refreshStepNextState();
     }
 
     // Handle time selection
@@ -456,11 +464,14 @@
         if (dateValue) {
             bookingData.appointment.date = dateValue;
             updateSummary();
+            refreshStepNextState();
 
             // Check availability if time is already selected
             if (bookingData.appointment.time) {
                 checkAvailability();
             }
+        } else {
+            refreshStepNextState();
         }
     }
 
@@ -571,6 +582,43 @@
         if (currentStep === 4 && submitButton) {
             const termsCheckbox = document.getElementById('terms');
             submitButton.disabled = !termsCheckbox || !termsCheckbox.checked;
+        }
+    }
+
+    // Enable/disable Next buttons based on minimal required inputs per step
+    function refreshStepNextState() {
+        // Step 1: needs a service selection
+        if (stepNextButtons[1]) {
+            stepNextButtons[1].disabled = !bookingData.service;
+        }
+
+        // Step 2: needs an existing property or valid new property basics
+        if (stepNextButtons[2]) {
+            const hasExisting = !!bookingData.property;
+            let newPropertyValid = false;
+
+            if (bookingData.isNewProperty) {
+                const address = document.getElementById('address');
+                const city = document.getElementById('city');
+                const state = document.getElementById('state');
+                const zipCode = document.getElementById('zip_code');
+
+                newPropertyValid =
+                    address && address.value.trim().length > 0 &&
+                    city && city.value.trim().length > 0 &&
+                    state && state.value.trim().length > 0 &&
+                    zipCode && zipCode.value.trim().length > 0;
+            }
+
+            stepNextButtons[2].disabled = !(hasExisting || newPropertyValid);
+        }
+
+        // Step 3: needs date and time selection
+        if (stepNextButtons[3]) {
+            const dateInput = document.getElementById('appointment_date');
+            const selectedTime = document.querySelector('.time-option.selected');
+            const hasDate = dateInput && dateInput.value;
+            stepNextButtons[3].disabled = !(hasDate && selectedTime);
         }
     }
 

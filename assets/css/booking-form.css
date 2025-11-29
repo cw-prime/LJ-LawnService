@@ -12,8 +12,11 @@
 /* Booking Container */
 .booking-container {
     max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-lg);
+    margin: var(--space-xl) auto;
+    padding: var(--space-xl);
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-subtle);
 }
 
 .booking-header {
@@ -177,8 +180,20 @@
 }
 
 .service-icon {
-    font-size: 48px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--border-radius-md);
+    background: var(--color-light-gray);
+    color: var(--color-primary-green);
+    display: grid;
+    place-items: center;
     margin-bottom: var(--space-md);
+}
+
+.service-icon svg {
+    width: 32px;
+    height: 32px;
+    display: block;
 }
 
 .service-option h3 {

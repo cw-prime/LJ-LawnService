@@ -35,6 +35,7 @@ $user_id = get_current_user_id();
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('Account Settings', 'Manage your account settings and preferences'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -148,8 +149,9 @@ $user_id = get_current_user_id();
                                     ?>
                                 </p>
                                 <p><strong>Account Status:</strong>
-                                    <span class="badge status-<?php echo $user['status']; ?>">
-                                        <?php echo ucfirst($user['status']); ?>
+                                    <?php $account_status = $user['status'] ?? 'active'; ?>
+                                    <span class="badge status-<?php echo htmlspecialchars($account_status); ?>">
+                                        <?php echo ucfirst($account_status); ?>
                                     </span>
                                 </p>
                             </div>

@@ -14,12 +14,12 @@
 define('LJ_LAWN_SERVICE', true);
 
 // Include required files
-require_once '../includes/headers.php';
-require_once '../includes/config.php';
-require_once '../includes/session.php';
-require_once '../includes/security.php';
-require_once '../includes/auth.php';
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/headers.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
 
 // Initialize session
 init_session();
@@ -160,14 +160,245 @@ $current_time = new DateTime($appointment['appointment_time']);
 $formatted_current_date = $current_date->format('l, F j, Y');
 $formatted_current_time = $current_time->format('g:i A');
 
-// Include header
+// Page chrome
 $page_title = 'Reschedule Appointment';
 $page_description = 'Change your lawn care appointment date and time';
-include '../includes/partials/meta-tags.php';
-include '../includes/partials/header.php';
-include '../includes/partials/client-nav.php';
-include '../includes/partials/flash-messages.php';
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
+    <?php render_meta_tags($page_title, $page_description); ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/booking-form.css">
+    <style>
+    .reschedule-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: var(--space-lg);
+    }
+
+    .reschedule-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        overflow: hidden;
+    }
+
+    .current-appointment {
+        padding: var(--space-xl);
+        background: var(--color-light-gray);
+        border-bottom: 1px solid var(--color-light-gray);
+    }
+
+    .current-appointment h2 {
+        font-size: var(--text-h3-mobile);
+        color: var(--color-dark-gray);
+        margin-bottom: var(--space-lg);
+    }
+
+    .appointment-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .summary-item .label {
+        font-weight: var(--font-medium);
+        color: var(--color-medium-gray);
+        font-size: var(--text-small);
+    }
+
+    .summary-item .value {
+        color: var(--color-dark-gray);
+        font-weight: var(--font-medium);
+    }
+
+    .reschedule-form {
+        padding: var(--space-xl);
+    }
+
+    .reschedule-form h2 {
+        font-size: var(--text-h3-mobile);
+        color: var(--color-dark-gray);
+        margin-bottom: var(--space-lg);
+        text-align: center;
+    }
+
+    .schedule-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2xl);
+        margin-bottom: var(--space-xl);
+    }
+
+    .calendar-section,
+    .time-section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .calendar-section h3,
+    .time-section h3 {
+        color: var(--color-dark-gray);
+        margin-bottom: var(--space-md);
+        font-size: var(--text-h4-mobile);
+    }
+
+    .calendar-widget {
+        border: 1px solid var(--color-light-gray);
+        border-radius: var(--border-radius-md);
+        padding: var(--space-lg);
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .calendar-widget input[type="date"] {
+        width: 100%;
+        padding: var(--space-md);
+        border: 2px solid var(--color-light-gray);
+        border-radius: var(--border-radius-sm);
+        font-size: var(--text-base);
+    }
+
+    .time-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .time-option {
+        border: 2px solid var(--color-light-gray);
+        padding: var(--space-lg);
+        border-radius: var(--border-radius-md);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .time-option:hover,
+    .time-option.selected {
+        border-color: var(--color-primary-green);
+        background: rgba(46, 125, 50, 0.05);
+    }
+
+    .time-option h4 {
+        margin-bottom: var(--space-xs);
+        color: var(--color-dark-gray);
+    }
+
+    .time-option .availability {
+        font-size: var(--text-small);
+        color: var(--color-success);
+        font-weight: var(--font-semibold);
+    }
+
+    .reschedule-note {
+        text-align: center;
+        margin-bottom: var(--space-xl);
+        padding: var(--space-md);
+        background: rgba(46, 125, 50, 0.1);
+        border-radius: var(--border-radius-md);
+    }
+
+    .reschedule-note p {
+        color: var(--color-dark-gray);
+        margin: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: var(--space-md);
+        justify-content: center;
+    }
+
+    .btn {
+        padding: var(--space-md) var(--space-xl);
+        border-radius: var(--border-radius-md);
+        text-decoration: none;
+        font-weight: var(--font-semibold);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        min-width: 200px;
+    }
+
+    .btn-primary {
+        background: var(--color-primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--color-dark-green);
+    }
+
+    .btn-secondary {
+        background: var(--color-medium-gray);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: var(--color-dark-gray);
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .alert-error {
+        background: rgba(244, 67, 54, 0.1);
+        border: 1px solid var(--color-error);
+        color: var(--color-error);
+        padding: var(--space-md);
+        border-radius: var(--border-radius-md);
+        margin-bottom: var(--space-lg);
+    }
+
+    .form-error {
+        color: var(--color-error);
+        font-size: var(--text-small);
+        margin-top: var(--space-xs);
+        margin-bottom: var(--space-md);
+    }
+
+    @media (max-width: 768px) {
+        .reschedule-container {
+            padding: var(--space-md);
+        }
+
+        .appointment-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .schedule-section {
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+    </style>
+</head>
+<body>
+<?php include __DIR__ . '/../includes/partials/header.php'; ?>
+<?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
 
 <div class="container">
     <div class="page-header">
@@ -283,240 +514,13 @@ include '../includes/partials/flash-messages.php';
                             Reschedule Appointment
                         </button>
                     </div>
-                </form>
-            </div>
+            </form>
         </div>
     </div>
 </div>
 
-<?php include '../includes/partials/footer.php'; ?>
-
-<link rel="stylesheet" href="../assets/css/booking-form.css">
-
-<style>
-.reschedule-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: var(--space-lg);
-}
-
-.reschedule-card {
-    background: white;
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-medium);
-    overflow: hidden;
-}
-
-.current-appointment {
-    padding: var(--space-xl);
-    background: var(--color-light-gray);
-    border-bottom: 1px solid var(--color-light-gray);
-}
-
-.current-appointment h2 {
-    font-size: var(--text-h3-mobile);
-    color: var(--color-dark-gray);
-    margin-bottom: var(--space-lg);
-}
-
-.appointment-summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--space-md);
-}
-
-.summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-}
-
-.summary-item .label {
-    font-weight: var(--font-medium);
-    color: var(--color-medium-gray);
-    font-size: var(--text-small);
-}
-
-.summary-item .value {
-    color: var(--color-dark-gray);
-    font-weight: var(--font-medium);
-}
-
-.reschedule-form {
-    padding: var(--space-xl);
-}
-
-.reschedule-form h2 {
-    font-size: var(--text-h3-mobile);
-    color: var(--color-dark-gray);
-    margin-bottom: var(--space-lg);
-    text-align: center;
-}
-
-.schedule-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2xl);
-    margin-bottom: var(--space-xl);
-}
-
-.calendar-section,
-.time-section {
-    display: flex;
-    flex-direction: column;
-}
-
-.calendar-section h3,
-.time-section h3 {
-    color: var(--color-dark-gray);
-    margin-bottom: var(--space-md);
-    font-size: var(--text-h4-mobile);
-}
-
-.calendar-widget {
-    border: 1px solid var(--color-light-gray);
-    border-radius: var(--border-radius-md);
-    padding: var(--space-lg);
-    min-height: 300px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.calendar-widget input[type="date"] {
-    width: 100%;
-    padding: var(--space-md);
-    border: 2px solid var(--color-light-gray);
-    border-radius: var(--border-radius-sm);
-    font-size: var(--text-base);
-}
-
-.time-options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-}
-
-.time-option {
-    border: 2px solid var(--color-light-gray);
-    padding: var(--space-lg);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-align: center;
-}
-
-.time-option:hover,
-.time-option.selected {
-    border-color: var(--color-primary-green);
-    background: rgba(46, 125, 50, 0.05);
-}
-
-.time-option h4 {
-    margin-bottom: var(--space-xs);
-    color: var(--color-dark-gray);
-}
-
-.time-option .availability {
-    font-size: var(--text-small);
-    color: var(--color-success);
-    font-weight: var(--font-semibold);
-}
-
-.reschedule-note {
-    text-align: center;
-    margin-bottom: var(--space-xl);
-    padding: var(--space-md);
-    background: rgba(46, 125, 50, 0.1);
-    border-radius: var(--border-radius-md);
-}
-
-.reschedule-note p {
-    color: var(--color-dark-gray);
-    margin: 0;
-}
-
-.form-actions {
-    display: flex;
-    gap: var(--space-md);
-    justify-content: center;
-}
-
-.btn {
-    padding: var(--space-md) var(--space-xl);
-    border-radius: var(--border-radius-md);
-    text-decoration: none;
-    font-weight: var(--font-semibold);
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: none;
-    min-width: 200px;
-}
-
-.btn-primary {
-    background: var(--color-primary-green);
-    color: white;
-}
-
-.btn-primary:hover:not(:disabled) {
-    background: var(--color-dark-green);
-}
-
-.btn-secondary {
-    background: var(--color-medium-gray);
-    color: white;
-}
-
-.btn-secondary:hover {
-    background: var(--color-dark-gray);
-}
-
-.btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.alert-error {
-    background: rgba(244, 67, 54, 0.1);
-    border: 1px solid var(--color-error);
-    color: var(--color-error);
-    padding: var(--space-md);
-    border-radius: var(--border-radius-md);
-    margin-bottom: var(--space-lg);
-}
-
-.form-error {
-    color: var(--color-error);
-    font-size: var(--text-small);
-    margin-top: var(--space-xs);
-    margin-bottom: var(--space-md);
-}
-
-@media (max-width: 768px) {
-    .reschedule-container {
-        padding: var(--space-md);
-    }
-
-    .appointment-summary {
-        grid-template-columns: 1fr;
-    }
-
-    .schedule-section {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .btn {
-        width: 100%;
-    }
-}
-</style>
-
+<?php include __DIR__ . '/../includes/partials/footer.php'; ?>
+<script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const dateInput = document.getElementById('new_date');
@@ -526,22 +530,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle time selection
     timeOptions.forEach(option => {
         option.addEventListener('click', function() {
-            // Remove selected class from all options
             timeOptions.forEach(opt => opt.classList.remove('selected'));
-
-            // Add selected class to clicked option
             this.classList.add('selected');
 
-            // Check the hidden radio input
             const radioInput = this.querySelector('input[type="radio"]');
             if (radioInput) {
                 radioInput.checked = true;
             }
 
-            // Check if form is complete
             checkFormCompletion();
-
-            // Check availability
             checkAvailability();
         });
     });
@@ -550,8 +547,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (dateInput) {
         dateInput.addEventListener('change', function() {
             checkFormCompletion();
-
-            // Check availability if time is already selected
             const selectedTime = document.querySelector('.time-option.selected');
             if (selectedTime) {
                 checkAvailability();
@@ -559,29 +554,22 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Check if form is complete
     function checkFormCompletion() {
         const dateSelected = dateInput && dateInput.value;
         const timeSelected = document.querySelector('.time-option.selected');
-
         if (rescheduleButton) {
             rescheduleButton.disabled = !(dateSelected && timeSelected);
         }
     }
 
-    // Check availability (simplified version)
     function checkAvailability() {
         const dateValue = dateInput ? dateInput.value : '';
         const selectedTime = document.querySelector('.time-option.selected');
 
         if (dateValue && selectedTime) {
-            const timeValue = selectedTime.dataset.time;
             const availabilityElement = selectedTime.querySelector('.availability');
-
             if (availabilityElement) {
                 availabilityElement.textContent = 'Checking...';
-
-                // Simulate API call
                 setTimeout(() => {
                     availabilityElement.textContent = 'Available';
                     availabilityElement.style.color = 'var(--color-success)';

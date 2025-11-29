@@ -214,6 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($action === 'add' || $action === '
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('My Properties', 'Manage your property information'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>

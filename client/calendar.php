@@ -95,6 +95,7 @@ $current_month_year = date('F Y', $first_day);
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('Appointment Calendar', 'View your appointments in calendar format'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
     <style>
         .calendar-container {
             max-width: 1200px;
@@ -292,7 +293,6 @@ $current_month_year = date('F Y', $first_day);
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
-    <?php include __DIR__ . '/../includes/partials/client-nav.php'; ?>
     <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
 
     <main class="calendar-container">

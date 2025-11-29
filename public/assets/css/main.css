@@ -4,11 +4,106 @@
  * Based on design/DESIGN_SYSTEM.md
  */
 
+/* ===== DESIGN TOKENS ===== */
+:root {
+    /* Primary Palette */
+    --color-primary-green: #2D5016;
+    --color-sage-green: #8BA888;
+
+    /* Neutral Palette */
+    --color-white: #FFFFFF;
+    --color-light-gray: #F9FAFB;
+    --color-medium-gray: #6B7280;
+    --color-dark-gray: #1F2937;
+    --color-black: #000000;
+
+    /* Semantic Colors */
+    --color-success: #10B981;
+    --color-warning: #F59E0B;
+    --color-error: #EF4444;
+    --color-info: #3B82F6;
+
+    /* Interaction States */
+    --color-primary-hover: #1B3A0F;
+    --color-primary-active: #0F1F08;
+
+    /* Typography */
+    --font-primary: 'Inter', sans-serif;
+    --font-secondary: 'Inter', sans-serif;
+    --font-light: 300;
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    --text-h1-mobile: 48px;
+    --text-h1-desktop: 72px;
+    --text-h2-mobile: 36px;
+    --text-h2-desktop: 48px;
+    --text-h3-mobile: 28px;
+    --text-h3-desktop: 32px;
+    --text-h3: 28px;
+    --text-h4: 24px;
+    --text-xl: 20px;
+    --text-lg: 18px;
+    --text-base: 16px;
+    --text-body: 16px;
+    --text-small: 14px;
+    --text-caption: 12px;
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.6;
+
+    /* Spacing Scale */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+    --space-4xl: 96px;
+
+    /* Sizing & Radii */
+    --button-height: 44px;
+    --input-height: 56px;
+    --border-radius-sm: 8px;
+    --border-radius-md: 12px;
+    --border-radius-lg: 16px;
+    --border-radius-2xl: 24px;
+    --border-radius-full: 9999px;
+
+    /* Depth & Motion */
+    --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-high: 0 10px 25px rgba(0, 0, 0, 0.2);
+    --transition-fast: 150ms ease-in-out;
+    --transition-normal: 300ms ease-in-out;
+    --transition-slow: 500ms ease-in-out;
+
+    /* Layout & Z-index */
+    --container-mobile: 100%;
+    --container-tablet: 768px;
+    --container-desktop: 1024px;
+    --container-large: 1440px;
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal-backdrop: 1040;
+    --z-modal: 1050;
+    --z-popover: 1060;
+    --z-tooltip: 1070;
+
+    /* Overlays */
+    --overlay-light: rgba(255, 255, 255, 0.9);
+    --overlay-dark: rgba(0, 0, 0, 0.5);
+    --overlay-primary: rgba(45, 80, 22, 0.9);
+}
+
 /* ===== CSS RESET ===== */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
-    padding: 0;
+    padding: 2px;
 }
 
 html {
@@ -82,7 +177,7 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     max-width: 1400px;
     margin: 0 auto;
 }
@@ -355,19 +450,27 @@ img {
 /* ===== HERO SECTION ===== */
 .hero {
     position: relative;
-    min-height: 100vh;
+    min-height: 80vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-image: linear-gradient(rgba(29, 53, 15, 0.75), rgba(27, 58, 15, 0.85)), url('../images/hero-lawn.jpg');
+    background-image: url('../images/hero-lawn.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     color: #FFFFFF;
     padding: 2rem 1rem;
     text-align: center;
+    margin-top: 64px;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(45, 80, 22, 0.7) 0%, rgba(45, 80, 22, 0.45) 55%, rgba(45, 80, 22, 0.15) 100%);
+    z-index: 0;
 }
 
 .hero-content {
@@ -498,9 +601,20 @@ section {
 }
 
 .service-icon {
-    font-size: 3rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #E8F5E9;
+    color: #2D5016;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 1rem;
-    text-align: center;
+}
+
+.service-icon svg {
+    width: 32px;
+    height: 32px;
 }
 
 .service-card h3 {
@@ -612,20 +726,42 @@ section {
     border-radius: 1rem;
     overflow: hidden;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    height: 400px;
 }
 
 .before-after-image {
     width: 100%;
-    height: auto;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+    border-radius: inherit;
 }
 
 .before-after-labels {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem 1rem;
-    background-color: rgba(0, 0, 0, 0.05);
+    align-items: flex-start;
+    gap: 0.5rem;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.before-after-label {
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
     font-size: 0.875rem;
     font-weight: 600;
+    line-height: 1.1;
 }
 
 .neighborhood-caption {
@@ -2461,6 +2597,123 @@ section {
 .process-step.active .process-header {
     background-color: #F9FAFB;
     border-bottom: 1px solid #E5E7EB;
+}
+
+.careers-section {
+    padding: 80px 0;
+    background: #f8fafc;
+}
+
+.careers-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 32px;
+    align-items: start;
+}
+
+.careers-copy h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+    color: #2c3d25;
+}
+
+.careers-copy p {
+    color: #4b5563;
+    margin-bottom: 12px;
+}
+
+.careers-perks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.careers-perks li {
+    position: relative;
+    padding-left: 20px;
+    color: #374151;
+}
+
+.careers-perks li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #2d5016;
+    font-weight: 700;
+}
+
+.careers-form-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    padding: 24px;
+    border: 1px solid #e5e7eb;
+}
+
+.careers-form-card h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    color: #2c3d25;
+}
+
+.careers-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.careers-form label {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.careers-form input,
+.careers-form select,
+.careers-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1f2937;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.careers-form input:focus,
+.careers-form select:focus,
+.careers-form textarea:focus {
+    outline: none;
+    border-color: #2d5016;
+    box-shadow: 0 0 0 3px rgba(45,80,22,0.18);
+}
+
+.careers-form button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #2d5016;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.careers-form button:hover {
+    background: #254113;
+}
+
+.careers-form button:active {
+    transform: translateY(1px);
+}
+
+.careers-success {
+    margin-top: 12px;
+    color: #2d5016;
+    font-weight: 600;
 }
 
 /* Responsive Adjustments */

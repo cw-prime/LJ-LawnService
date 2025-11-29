@@ -52,8 +52,35 @@ if (!empty($messages)):
                 ×
             </button>
         </div>
-    <?php endforeach; ?>
+<?php endforeach; ?>
 </div>
+
+<script>
+// Auto-dismiss flash messages after a few seconds
+document.addEventListener('DOMContentLoaded', () => {
+    const messages = document.querySelectorAll('.flash-message');
+
+    messages.forEach((msg) => {
+        // Close on click
+        const closeBtn = msg.querySelector('.flash-close');
+        const dismiss = () => msg.classList.add('dismissing');
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', dismiss);
+        }
+
+        // Auto fade after 4 seconds
+        setTimeout(dismiss, 4000);
+
+        // Remove from DOM after animation
+        msg.addEventListener('animationend', () => {
+            if (msg.classList.contains('dismissing')) {
+                msg.remove();
+            }
+        });
+    });
+});
+</script>
 
 <style>
 /* Flash Messages Styles */

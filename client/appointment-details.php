@@ -14,12 +14,12 @@
 define('LJ_LAWN_SERVICE', true);
 
 // Include required files
-require_once '../includes/headers.php';
-require_once '../includes/config.php';
-require_once '../includes/session.php';
-require_once '../includes/security.php';
-require_once '../includes/auth.php';
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/headers.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
 
 // Initialize session
 init_session();
@@ -84,14 +84,217 @@ switch ($appointment['status']) {
         break;
 }
 
-// Include header
+// Page chrome
 $page_title = 'Appointment Details';
 $page_description = 'View your lawn care appointment details';
-include '../includes/partials/meta-tags.php';
-include '../includes/partials/header.php';
-include '../includes/partials/client-nav.php';
-include '../includes/partials/flash-messages.php';
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
+    <?php render_meta_tags($page_title, $page_description); ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
+    <style>
+    .appointment-details-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: var(--space-xl);
+    }
+
+    .appointment-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        overflow: hidden;
+    }
+
+    .appointment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-lg);
+        background: var(--color-light-gray);
+        border-bottom: 1px solid var(--color-light-gray);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: var(--border-radius-full);
+        font-weight: var(--font-semibold);
+        font-size: var(--text-small);
+    }
+
+    .status-pending { background: var(--color-warning); color: var(--color-dark-gray); }
+    .status-confirmed { background: var(--color-info); color: white; }
+    .status-in-progress { background: #8b5cf6; color: white; }
+    .status-completed { background: var(--color-success); color: white; }
+    .status-cancelled { background: var(--color-error); color: white; }
+
+    .appointment-id {
+        color: var(--color-medium-gray);
+        font-size: var(--text-small);
+    }
+
+    .appointment-content {
+        padding: var(--space-xl);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+    }
+
+    .appointment-section h2 {
+        margin-bottom: var(--space-md);
+        color: var(--color-dark-gray);
+    }
+
+    .service-details {
+        display: flex;
+        gap: var(--space-md);
+        align-items: center;
+    }
+
+    .service-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--border-radius-md);
+        background: var(--color-light-gray);
+        display: grid;
+        place-items: center;
+        color: var(--color-primary-green);
+        flex-shrink: 0;
+    }
+
+    .service-icon svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .service-info h3 {
+        margin: 0 0 var(--space-xs);
+        color: var(--color-dark-gray);
+    }
+
+    .service-info p {
+        margin: 0;
+        color: var(--color-medium-gray);
+    }
+
+    .schedule-details,
+    .property-details,
+    .cost-details,
+    .booking-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .schedule-item,
+    .property-address,
+    .property-size,
+    .cost-item,
+    .booking-item {
+        display: flex;
+        gap: var(--space-sm);
+        align-items: center;
+    }
+
+    .label {
+        font-weight: var(--font-semibold);
+        color: var(--color-medium-gray);
+        min-width: 90px;
+    }
+
+    .value {
+        color: var(--color-dark-gray);
+        font-weight: var(--font-medium);
+    }
+
+    .cost-note {
+        grid-column: 1 / -1;
+        color: var(--color-medium-gray);
+        font-size: var(--text-small);
+    }
+
+    .appointment-actions {
+        display: flex;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+    }
+
+    .notes-section {
+        background: var(--color-light-gray);
+        padding: var(--space-md);
+        border-radius: var(--border-radius-md);
+    }
+
+    .notes-section h3 {
+        margin: 0 0 var(--space-xs);
+    }
+
+    .btn {
+        padding: var(--space-sm) var(--space-lg);
+        border-radius: var(--border-radius-md);
+        border: none;
+        cursor: pointer;
+        font-weight: var(--font-semibold);
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+    }
+
+    .btn-primary { background: var(--color-primary-green); color: white; }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-medium-gray); color: white; }
+    .btn-secondary:hover { background: var(--color-dark-gray); }
+    .btn-danger { background: var(--color-error); color: white; }
+    .btn-danger:hover { background: #c62828; }
+    .btn-outline { background: transparent; color: var(--color-primary-green); border: 2px solid var(--color-primary-green); }
+    .btn-outline:hover { background: var(--color-primary-green); color: white; }
+
+    @media (max-width: 768px) {
+        .appointment-details-container {
+            padding: var(--space-md);
+        }
+
+        .appointment-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .service-details {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .schedule-item,
+        .property-address,
+        .property-size,
+        .cost-item,
+        .booking-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .appointment-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+    </style>
+</head>
+<body>
+<?php include __DIR__ . '/../includes/partials/header.php'; ?>
+<?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
 
 <div class="container">
     <div class="page-header">
@@ -122,18 +325,23 @@ include '../includes/partials/flash-messages.php';
                     <div class="service-details">
                         <div class="service-icon">
                             <?php
-                            // Display appropriate icon based on service name
-                            $icon = '🌱'; // Default icon
-                            if (strpos(strtolower($appointment['service_name']), 'mow') !== false) {
-                                $icon = '🌱';
-                            } elseif (strpos(strtolower($appointment['service_name']), 'fertil') !== false) {
-                                $icon = '🌿';
-                            } elseif (strpos(strtolower($appointment['service_name']), 'aerat') !== false) {
-                                $icon = '🔧';
-                            } elseif (strpos(strtolower($appointment['service_name']), 'weed') !== false) {
-                                $icon = '🛡️';
-                            } elseif (strpos(strtolower($appointment['service_name']), 'package') !== false) {
-                                $icon = '📦';
+                            $service_name = strtolower($appointment['service_name']);
+                            if (strpos($service_name, 'mow') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M5 15a3 3 0 0 1 3-3h4.59l-1.3-3.25a1 1 0 0 1 .93-1.37h1.78l1.2 3h1.8a1 1 0 0 1 0 2h-.97l1.15 3H20v2h-1a3 3 0 0 1-6 0H9a3 3 0 0 1-6 0 3 3 0 0 1 2-2.83V15zm2.17 1a3 3 0 0 1 5.66 0H7.17zM6 18a1 1 0 1 0-1-1 1 1 0 0 0 1 1zm10 0a1 1 0 1 0-1-1 1 1 0 0 0 1 1z\"/></svg>';
+                            } elseif (strpos($service_name, 'fertil') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M18 3H6a1 1 0 0 0-1 1v16l7-3 7 3V4a1 1 0 0 0-1-1zm-8.5 8.5a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm3 2a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm1-5a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm-2.5-1a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75z\"/></svg>';
+                            } elseif (strpos($service_name, 'aerat') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M4 8c0-2.21 2.02-4 4.5-4H18a1 1 0 0 1 0 2H8.5C7.12 6 6 6.9 6 8s1.12 2 2.5 2H17a3 3 0 0 1 0 6h-1.5a1 1 0 0 1 0-2H17c.83 0 1.5-.45 1.5-1s-.67-1-1.5-1H8.5C6.02 12 4 10.21 4 8zm2 8a1 1 0 0 1 1-1h3.5a1 1 0 0 1 0 2H7a1 1 0 0 1-1-1z\"/></svg>';
+                            } elseif (strpos($service_name, 'weed') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11 21v-4.17l-1.88 1.88-1.41-1.41L11 13v-2.17l-1.88 1.88-1.41-1.41L11 8V4h2v4l3.29-3.29 1.41 1.41L13 10.83V13l3.29-3.29 1.41 1.41L13 15.83V21z\"/></svg>';
+                            } elseif (strpos($service_name, 'package') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M3 7.2 12 12l9-4.8-9-4.8-9 4.8zm0 2.3v7.3l9 4.8v-7.3l-9-4.8zm18 0-9 4.8v7.3l9-4.8v-7.3z\"/></svg>';
+                            } elseif (strpos($service_name, 'landsc') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M15.5 4a2.5 2.5 0 0 0-2.06 1.1L11 9.5 7.06 5.1a2.5 2.5 0 0 0-3.88 3.1l4.42 5.9L4 17.5 6.5 20l3.6-3.6 5.9 4.42a2.5 2.5 0 0 0 3.1-3.88L15.5 13l4.4-2.44a2.5 2.5 0 0 0-2.4-4.38L13 8.5 14.9 5.9A2.5 2.5 0 0 0 15.5 4z\"/></svg>';
+                            } elseif (strpos($service_name, 'soil') !== false) {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2a5 5 0 0 0-5 5v2H5a1 1 0 0 0-1 1v2.59l-1.7 1.7a1 1 0 0 0 0 1.42l2 2a1 1 0 0 0 1.42 0L8 15.41V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9a7 7 0 0 0-7-7zm0 2a5 5 0 0 1 5 5v1H9V7a3 3 0 0 1 3-3z\"/></svg>';
+                            } else {
+                                $icon = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2a5 5 0 0 1 5 5c0 3.75-5 9-5 9s-5-5.25-5-9a5 5 0 0 1 5-5zm0 6.5a1.5 1.5 0 1 0-1.5-1.5A1.5 1.5 0 0 0 12 8.5zM7 19h10v2H7z\"/></svg>';
                             }
                             echo $icon;
                             ?>
@@ -262,8 +470,6 @@ include '../includes/partials/flash-messages.php';
         </div>
     </div>
 </div>
-
-<?php include '../includes/partials/footer.php'; ?>
 
 <style>
 .appointment-details-container {
@@ -519,5 +725,7 @@ include '../includes/partials/flash-messages.php';
     }
 }
 </style>
+<?php include __DIR__ . '/../includes/partials/footer.php'; ?>
+<script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
 </body>
 </html>

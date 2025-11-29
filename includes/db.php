@@ -162,6 +162,15 @@ class SQLiteDatabase {
             )
         ");
 
+        // Settings table
+        $this->pdo->exec("
+            CREATE TABLE settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NULL,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ");
+
         // Create indexes
         $this->pdo->exec("CREATE INDEX idx_users_role ON users(role)");
         $this->pdo->exec("CREATE INDEX idx_users_status ON users(status)");
@@ -195,6 +204,17 @@ class SQLiteDatabase {
             ('john.doe@example.com', '\$2y\$10\$QapKOZDxqHSRxqQUdN//cO/KYHuXS0KwlNOKdxoxWCOo/QhS9qrWC', 'John', 'Doe', '314-555-0101', 'client', 'active', 1),
             ('jane.smith@example.com', '\$2y\$10\$QapKOZDxqHSRxqQUdN//cO/KYHuXS0KwlNOKdxoxWCOo/QhS9qrWC', 'Jane', 'Smith', '314-555-0102', 'client', 'active', 1),
             ('robert.johnson@example.com', '\$2y\$10\$QapKOZDxqHSRxqQUdN//cO/KYHuXS0KwlNOKdxoxWCOo/QhS9qrWC', 'Robert', 'Johnson', '314-555-0103', 'client', 'active', 1)
+        ");
+
+        // Insert default settings
+        $this->pdo->exec("
+            INSERT INTO settings (`key`, `value`) VALUES
+            ('business_name', 'Lawrence Jackson Lawn Service'),
+            ('business_phone', '314-258-3229'),
+            ('business_email', 'lawrence@example.com'),
+            ('business_address', '123 Main St, St. Louis, MO 63101'),
+            ('notifications_email_enabled', '1'),
+            ('notifications_sms_enabled', '0')
         ");
     }
 

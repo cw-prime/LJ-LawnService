@@ -79,6 +79,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
         }
+    } elseif ($_POST['action'] === 'add_property') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $address = trim($_POST['property_address'] ?? '');
+        $city = trim($_POST['property_city'] ?? '');
+        $state = trim($_POST['property_state'] ?? '');
+        $zip = trim($_POST['property_zip'] ?? '');
+        $size = trim($_POST['property_size'] ?? '');
+        $instructions = trim($_POST['property_instructions'] ?? '');
+
+        $errors = [];
+        if ($address === '') $errors[] = 'Address is required.';
+        if ($city === '') $errors[] = 'City is required.';
+        if ($state === '') $errors[] = 'State is required.';
+        if ($zip === '') $errors[] = 'ZIP Code is required.';
+
+        // Normalize size: if not numeric, store as NULL to avoid truncation issues
+        if ($size === '' || !is_numeric($size)) {
+            $size = null;
+        } else {
+            $size = substr($size, 0, 20); // keep it small
+        }
+
+        if (!empty($errors)) {
+            set_flash_message(implode(' ', $errors), 'error');
+        } else {
+            execute_insert(
+                "INSERT INTO properties (user_id, address, city, state, zip_code, property_size, special_instructions, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+                [$client_id, $address, $city, $state, $zip, $size, $instructions]
+            );
+
+            log_auth_event('property_added', [
+                'client_id' => $client_id,
+                'admin_id' => get_current_user_id()
+            ]);
+
+            set_flash_message('Property added successfully.', 'success');
+            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $client_id);
+            exit;
+        }
     }
 }
 
@@ -150,6 +191,7 @@ function get_status_badge_class($status) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client Profile - <?php echo htmlspecialchars($client['first_name'] . ' ' . $client['last_name']); ?> - LJ Lawn Service</title>
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/admin-panel.css">
 </head>
@@ -209,10 +251,10 @@ function get_status_badge_class($status) {
             
             <!-- Tabs Navigation -->
             <div class="tabs-navigation">
-                <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
-                <button class="tab-btn" onclick="showTab('appointments')">Appointments</button>
-                <button class="tab-btn" onclick="showTab('properties')">Properties</button>
-                <button class="tab-btn" onclick="showTab('notes')">Notes</button>
+                <button class="tab-btn active" data-tab="overview">Overview</button>
+                <button class="tab-btn" data-tab="appointments">Appointments</button>
+                <button class="tab-btn" data-tab="properties">Properties</button>
+                <button class="tab-btn" data-tab="notes">Notes</button>
             </div>
             
             <!-- Tab Content -->
@@ -383,10 +425,6 @@ function get_status_badge_class($status) {
                                 <div class="property-card">
                                     <div class="property-header">
                                         <h4><?php echo htmlspecialchars($property['address']); ?></h4>
-                                        <div class="property-actions">
-                                            <button class="btn btn-sm btn-secondary">Edit</button>
-                                            <button class="btn btn-sm btn-danger">Delete</button>
-                                        </div>
                                     </div>
                                     <div class="property-details">
                                         <p><strong>City:</strong> <?php echo htmlspecialchars($property['city'] . ', ' . $property['state']); ?></p>
@@ -470,7 +508,54 @@ function get_status_badge_class($status) {
             </form>
         </div>
     </div>
-    
+
+    <!-- Add Property Modal (Bootstrap) -->
+    <div class="modal fade admin-modal" id="addPropertyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Property</h5>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="closeAddPropertyModal()"></button>
+                </div>
+                <form method="POST" action="">
+                    <input type="hidden" name="action" value="add_property">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="property_address">Address *</label>
+                            <input type="text" class="form-control" name="property_address" id="property_address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="property_city">City *</label>
+                            <input type="text" class="form-control" name="property_city" id="property_city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="property_state">State *</label>
+                            <input type="text" class="form-control" name="property_state" id="property_state" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="property_zip">ZIP Code *</label>
+                            <input type="text" class="form-control" name="property_zip" id="property_zip" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="property_size">Property Size</label>
+                            <input type="text" class="form-control" name="property_size" id="property_size" placeholder="e.g., small / medium / large">
+                        </div>
+                        <div class="form-group">
+                            <label for="property_instructions">Special Instructions</label>
+                            <textarea class="form-control" name="property_instructions" id="property_instructions" rows="3" placeholder="Gate codes, pets, etc."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddPropertyModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Property</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/admin.js"></script>
 </body>
 </html>

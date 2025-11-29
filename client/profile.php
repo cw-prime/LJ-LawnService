@@ -183,6 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
     <?php render_meta_tags('My Profile', 'Manage your account information'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
@@ -263,8 +264,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div class="info-row">
                                 <span class="info-label">Account Status:</span>
                                 <span class="info-value">
-                                    <span class="badge status-<?php echo $user['status']; ?>">
-                                        <?php echo ucfirst($user['status']); ?>
+                                    <?php
+                                    $account_status = $user['status'] ?? 'active';
+                                    ?>
+                                    <span class="badge status-<?php echo htmlspecialchars($account_status); ?>">
+                                        <?php echo ucfirst($account_status); ?>
                                     </span>
                                 </span>
                             </div>

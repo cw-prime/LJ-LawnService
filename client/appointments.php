@@ -63,6 +63,29 @@ $sql .= " ORDER BY a.appointment_date DESC, a.appointment_time DESC";
 // Fetch appointments
 $appointments = fetch_all($sql, $params);
 
+function render_service_icon(string $service_name): string {
+    $name = strtolower($service_name);
+
+    $icons = [
+        'mow' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 15a3 3 0 0 1 3-3h4.59l-1.3-3.25a1 1 0 0 1 .93-1.37h1.78l1.2 3h1.8a1 1 0 0 1 0 2h-.97l1.15 3H20v2h-1a3 3 0 0 1-6 0H9a3 3 0 0 1-6 0 3 3 0 0 1 2-2.83V15zm2.17 1a3 3 0 0 1 5.66 0H7.17zM6 18a1 1 0 1 0-1-1 1 1 0 0 0 1 1zm10 0a1 1 0 1 0-1-1 1 1 0 0 0 1 1z"/></svg>',
+        'fertil' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 3H6a1 1 0 0 0-1 1v16l7-3 7 3V4a1 1 0 0 0-1-1zm-8.5 8.5a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm3 2a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm1-5a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75zm-2.5-1a.75.75 0 1 1 .75-.75.75.75 0 0 1-.75.75z"/></svg>',
+        'aerat' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 8c0-2.21 2.02-4 4.5-4H18a1 1 0 0 1 0 2H8.5C7.12 6 6 6.9 6 8s1.12 2 2.5 2H17a3 3 0 0 1 0 6h-1.5a1 1 0 0 1 0-2H17c.83 0 1.5-.45 1.5-1s-.67-1-1.5-1H8.5C6.02 12 4 10.21 4 8zm2 8a1 1 0 0 1 1-1h3.5a1 1 0 0 1 0 2H7a1 1 0 0 1-1-1z"/></svg>',
+        'weed' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 21v-4.17l-1.88 1.88-1.41-1.41L11 13v-2.17l-1.88 1.88-1.41-1.41L11 8V4h2v4l3.29-3.29 1.41 1.41L13 10.83V13l3.29-3.29 1.41 1.41L13 15.83V21z"/></svg>',
+        'package' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7.2 12 12l9-4.8-9-4.8-9 4.8zm0 2.3v7.3l9 4.8v-7.3l-9-4.8zm18 0-9 4.8v7.3l9-4.8v-7.3z"/></svg>',
+        'landsc' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 4a2.5 2.5 0 0 0-2.06 1.1L11 9.5 7.06 5.1a2.5 2.5 0 0 0-3.88 3.1l4.42 5.9L4 17.5 6.5 20l3.6-3.6 5.9 4.42a2.5 2.5 0 0 0 3.1-3.88L15.5 13l4.4-2.44a2.5 2.5 0 0 0-2.4-4.38L13 8.5 14.9 5.9A2.5 2.5 0 0 0 15.5 4z"/></svg>',
+        'soil' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v2H5a1 1 0 0 0-1 1v2.59l-1.7 1.7a1 1 0 0 0 0 1.42l2 2a1 1 0 0 0 1.42 0L8 15.41V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9a7 7 0 0 0-7-7zm0 2a5 5 0 0 1 5 5v1H9V7a3 3 0 0 1 3-3z"/></svg>',
+        'default' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 1 5 5c0 3.75-5 9-5 9s-5-5.25-5-9a5 5 0 0 1 5-5zm0 6.5a1.5 1.5 0 1 0-1.5-1.5A1.5 1.5 0 0 0 12 8.5zM7 19h10v2H7z"/></svg>',
+    ];
+
+    foreach (['mow', 'fertil', 'aerat', 'weed', 'package', 'landsc', 'soil'] as $key) {
+        if (strpos($name, $key) !== false) {
+            return $icons[$key];
+        }
+    }
+
+    return $icons['default'];
+}
+
 // Get counts for filter tabs
 $count_total = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE user_id = ?", [$user_id])['total'];
 $count_upcoming = fetch_one(
@@ -80,20 +103,40 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
     <style>
+        .appointments-page .container {
+            max-width: 1100px;
+        }
         .header-actions {
             display: flex;
             gap: var(--space-md);
             align-items: center;
         }
-        
+        .appointment-cards {
+            gap: var(--space-lg);
+        }
+        .appointment-card {
+            border: 1px solid var(--color-light-gray);
+            box-shadow: var(--shadow-subtle);
+        }
+        .appointment-header {
+            align-items: center;
+        }
+        .appointment-details h3 {
+            margin-bottom: var(--space-xs);
+        }
+        .appointment-actions {
+            justify-content: flex-end;
+        }
         @media (max-width: 768px) {
             .header-actions {
                 flex-direction: column;
                 width: 100%;
             }
-            
             .header-actions .btn {
                 width: 100%;
+            }
+            .appointment-actions {
+                justify-content: flex-start;
             }
         }
     </style>
@@ -144,21 +187,7 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
                             <div class="appointment-card" data-appointment-id="<?php echo $appointment['id']; ?>">
                                 <div class="appointment-header">
                                     <div class="service-icon">
-                                        <?php
-                                        // Service icons based on service name
-                                        $service_name = strtolower($appointment['service_name']);
-                                        if (strpos($service_name, 'mow') !== false) {
-                                            echo '🌱';
-                                        } elseif (strpos($service_name, 'fertil') !== false) {
-                                            echo '🌿';
-                                        } elseif (strpos($service_name, 'aerat') !== false) {
-                                            echo '🔧';
-                                        } elseif (strpos($service_name, 'weed') !== false) {
-                                            echo '🚫';
-                                        } else {
-                                            echo '🌱';
-                                        }
-                                        ?>
+                                        <?php echo render_service_icon($appointment['service_name']); ?>
                                     </div>
                                     <div class="appointment-details">
                                         <h3><?php echo sanitize_string($appointment['service_name']); ?></h3>
@@ -195,14 +224,24 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
                                 <?php endif; ?>
 
                                 <div class="appointment-actions">
-                                    <?php if ($appointment['status'] === 'pending' || $appointment['status'] === 'confirmed'): ?>
-                                        <button class="btn btn-secondary" disabled>Reschedule</button>
-                                        <button class="btn btn-danger" disabled>Cancel</button>
+                                    <?php if (in_array($appointment['status'], ['pending', 'confirmed', 'in_progress'], true)): ?>
+                                        <a class="btn btn-secondary" href="<?php echo BASE_URL; ?>/client/reschedule-appointment.php?id=<?php echo (int)$appointment['id']; ?>">
+                                            Reschedule
+                                        </a>
+                                        <a class="btn btn-danger" href="<?php echo BASE_URL; ?>/client/cancel-appointment.php?id=<?php echo (int)$appointment['id']; ?>">
+                                            Cancel
+                                        </a>
                                     <?php elseif ($appointment['status'] === 'completed'): ?>
-                                        <button class="btn btn-outline" disabled>View Details</button>
-                                        <button class="btn btn-primary" disabled>Book Again</button>
+                                        <a class="btn btn-outline" href="<?php echo BASE_URL; ?>/client/appointment-details.php?id=<?php echo (int)$appointment['id']; ?>">
+                                            View Details
+                                        </a>
+                                        <a class="btn btn-primary" href="<?php echo BASE_URL; ?>/client/book-appointment.php?service_id=<?php echo (int)$appointment['service_id']; ?>">
+                                            Book Again
+                                        </a>
                                     <?php elseif ($appointment['status'] === 'cancelled'): ?>
-                                        <button class="btn btn-primary" disabled>Book Again</button>
+                                        <a class="btn btn-primary" href="<?php echo BASE_URL; ?>/client/book-appointment.php?service_id=<?php echo (int)$appointment['service_id']; ?>">
+                                            Book Again
+                                        </a>
                                     <?php endif; ?>
                                 </div>
                             </div>

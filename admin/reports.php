@@ -233,7 +233,11 @@ function get_percentage_change($current, $previous) {
                 <h2>Revenue Overview</h2>
                 <div class="admin-stats-grid">
                     <div class="admin-stat-card">
-                        <div class="stat-icon">💰</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M6 7.5c0-1.38 1.79-2.5 4-2.5h4c2.21 0 4 1.12 4 2.5S16.21 10 14 10H10c-2.21 0-4 1.12-4 2.5S7.79 15 10 15h4c2.21 0 4-1.12 4-2.5M12 5v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo format_currency($total_revenue['revenue']); ?></div>
                             <div class="stat-label">Total Revenue</div>
@@ -242,7 +246,14 @@ function get_percentage_change($current, $previous) {
                     </div>
                     
                     <div class="admin-stat-card">
-                        <div class="stat-icon">📊</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 19V5m0 14h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <rect x="6" y="11" width="3" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                                <rect x="11" y="8" width="3" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                                <rect x="16" y="6" width="3" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo format_currency($total_revenue['appointment_count'] > 0 ? $total_revenue['revenue'] / $total_revenue['appointment_count'] : 0); ?></div>
                             <div class="stat-label">Average per Appointment</div>
@@ -251,7 +262,13 @@ function get_percentage_change($current, $previous) {
                     </div>
                     
                     <div class="admin-stat-card">
-                        <div class="stat-icon">📈</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 19V5m0 14h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <path d="m7 13 3.5-3 3 2 3.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M16 8h2v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo $total_revenue['appointment_count']; ?></div>
                             <div class="stat-label">Total Appointments</div>
@@ -260,7 +277,12 @@ function get_percentage_change($current, $previous) {
                     </div>
                     
                     <div class="admin-stat-card">
-                        <div class="stat-icon">✅</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo $completion_rate; ?>%</div>
                             <div class="stat-label">Completion Rate</div>

@@ -152,7 +152,27 @@ $next_service_address = $next_appointment ? sprintf(
                                 </div>
                             </dl>
                             <div class="appointment-links">
-                                <a href="#" class="link-quiet">Add to Calendar</a>
+                                <?php
+                                $start_dt = strtotime($next_appointment['appointment_date'] . ' ' . $next_appointment['appointment_time']);
+                                $end_dt = strtotime('+1 hour', $start_dt);
+                                $ics = "BEGIN:VCALENDAR\r\n";
+                                $ics .= "VERSION:2.0\r\n";
+                                $ics .= "PRODID:-//LJ Lawn Service//EN\r\n";
+                                $ics .= "BEGIN:VEVENT\r\n";
+                                $ics .= "UID:appointment-" . $next_appointment['id'] . "@ljlawn.local\r\n";
+                                $ics .= "DTSTAMP:" . gmdate('Ymd\\THis\\Z') . "\r\n";
+                                $ics .= "DTSTART:" . date('Ymd\\THis', $start_dt) . "\r\n";
+                                $ics .= "DTEND:" . date('Ymd\\THis', $end_dt) . "\r\n";
+                                $ics .= "SUMMARY:" . sanitize_string($next_appointment['service_name']) . "\r\n";
+                                $ics .= "DESCRIPTION:" . sanitize_string($next_appointment['notes'] ?? 'Lawn service appointment') . "\r\n";
+                                $ics .= "LOCATION:" . sanitize_string($next_service_address) . "\r\n";
+                                $ics .= "END:VEVENT\r\n";
+                                $ics .= "END:VCALENDAR";
+                                $ics_data_url = 'data:text/calendar;charset=utf-8,' . rawurlencode($ics);
+                                ?>
+                                <a href="<?php echo $ics_data_url; ?>" class="link-quiet" download="appointment-<?php echo (int)$next_appointment['id']; ?>.ics">
+                                    Add to Calendar
+                                </a>
                             </div>
                             <div class="appointment-actions">
                                 <a class="btn btn-primary" href="<?php echo BASE_URL; ?>/client/appointments.php">Reschedule</a>

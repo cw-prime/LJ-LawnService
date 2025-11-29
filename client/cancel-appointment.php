@@ -14,12 +14,12 @@
 define('LJ_LAWN_SERVICE', true);
 
 // Include required files
-require_once '../includes/headers.php';
-require_once '../includes/config.php';
-require_once '../includes/session.php';
-require_once '../includes/security.php';
-require_once '../includes/auth.php';
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/headers.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
 
 // Initialize session
 init_session();
@@ -124,112 +124,18 @@ $appointment_time = new DateTime($appointment['appointment_time']);
 $formatted_date = $appointment_date->format('l, F j, Y');
 $formatted_time = $appointment_time->format('g:i A');
 
-// Include header
+// Page chrome
 $page_title = 'Cancel Appointment';
 $page_description = 'Cancel your lawn care appointment';
-include '../includes/partials/meta-tags.php';
-include '../includes/partials/header.php';
-include '../includes/partials/client-nav.php';
-include '../includes/partials/flash-messages.php';
 ?>
-
-<div class="container">
-    <div class="page-header">
-        <div class="breadcrumbs">
-            <a href="dashboard.php">Dashboard</a> >
-            <a href="appointments.php">Appointments</a> >
-            <a href="appointment-details.php?id=<?php echo $appointment_id; ?>">Details</a> >
-            <span>Cancel Appointment</span>
-        </div>
-        <h1>Cancel Appointment</h1>
-    </div>
-
-    <div class="cancel-container">
-        <div class="cancel-card">
-            <div class="cancel-warning">
-                <div class="warning-icon">⚠️</div>
-                <h2>Are you sure you want to cancel this appointment?</h2>
-                <p>This action cannot be undone. If you need to reschedule, please consider using the reschedule option instead.</p>
-            </div>
-
-            <?php if (!empty($errors['general'])): ?>
-                <div class="alert alert-error">
-                    <?php echo htmlspecialchars($errors['general']); ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="appointment-summary">
-                <h3>Appointment Details</h3>
-                <div class="summary-item">
-                    <span class="label">Service:</span>
-                    <span class="value"><?php echo htmlspecialchars($appointment['service_name']); ?></span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Date:</span>
-                    <span class="value"><?php echo $formatted_date; ?></span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Time:</span>
-                    <span class="value"><?php echo $formatted_time; ?></span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Property:</span>
-                    <span class="value">
-                        <?php echo htmlspecialchars($appointment['address']); ?>,
-                        <?php echo htmlspecialchars($appointment['city']); ?>,
-                        <?php echo htmlspecialchars($appointment['state']); ?>
-                        <?php echo htmlspecialchars($appointment['zip_code']); ?>
-                    </span>
-                </div>
-                <?php if (!empty($appointment['estimated_cost'])): ?>
-                    <div class="summary-item">
-                        <span class="label">Estimated Cost:</span>
-                        <span class="value">$<?php echo number_format($appointment['estimated_cost'], 2); ?></span>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <div class="cancellation-policy">
-                <h3>Cancellation Policy</h3>
-                <div class="policy-content">
-                    <p><strong>24-Hour Notice Required:</strong> Please provide at least 24 hours notice when cancelling appointments to avoid any cancellation fees.</p>
-                    <p><strong>Late Cancellations:</strong> Cancellations made less than 24 hours before the scheduled appointment may be subject to a cancellation fee.</p>
-                    <p><strong>Same-Day Cancellations:</strong> We understand that emergencies happen. Please call us at 314-258-3229 if you need to cancel on the same day.</p>
-                </div>
-            </div>
-
-            <form class="cancel-form" method="post" action="cancel-appointment.php?id=<?php echo $appointment_id; ?>">
-                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
-
-                <div class="form-group">
-                    <label for="cancellation_reason">Cancellation Reason (Optional)</label>
-                    <textarea id="cancellation_reason" name="cancellation_reason" rows="4"
-                              placeholder="Please let us know why you're cancelling (this helps us improve our service)"><?php echo htmlspecialchars($_POST['cancellation_reason'] ?? ''); ?></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="confirm_cancellation" name="confirm_cancellation" required>
-                        <span>I understand that this appointment will be cancelled and I may need to reschedule for a future date</span>
-                    </label>
-                </div>
-
-                <div class="form-actions">
-                    <a href="appointment-details.php?id=<?php echo $appointment_id; ?>" class="btn btn-secondary">
-                        No, Keep Appointment
-                    </a>
-                    <button type="submit" class="btn btn-danger" id="cancel-button" disabled>
-                        Yes, Cancel Appointment
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<?php include '../includes/partials/footer.php'; ?>
-
-<style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <?php include __DIR__ . '/../includes/partials/meta-tags.php'; ?>
+    <?php render_meta_tags($page_title, $page_description); ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
+    <style>
 .cancel-container {
     max-width: 800px;
     margin: 0 auto;
@@ -450,6 +356,107 @@ include '../includes/partials/flash-messages.php';
 }
 </style>
 
+</head>
+<body>
+<?php include __DIR__ . '/../includes/partials/header.php'; ?>
+<?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
+
+<div class="container">
+    <div class="page-header">
+        <div class="breadcrumbs">
+            <a href="dashboard.php">Dashboard</a> >
+            <a href="appointments.php">Appointments</a> >
+            <a href="appointment-details.php?id=<?php echo $appointment_id; ?>">Details</a> >
+            <span>Cancel Appointment</span>
+        </div>
+        <h1>Cancel Appointment</h1>
+    </div>
+
+    <div class="cancel-container">
+        <div class="cancel-card">
+            <div class="cancel-warning">
+                <div class="warning-icon">⚠️</div>
+                <h2>Are you sure you want to cancel this appointment?</h2>
+                <p>This action cannot be undone. If you need to reschedule, please consider using the reschedule option instead.</p>
+            </div>
+
+            <?php if (!empty($errors['general'])): ?>
+                <div class="alert alert-error">
+                    <?php echo htmlspecialchars($errors['general']); ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="appointment-summary">
+                <h3>Appointment Details</h3>
+                <div class="summary-item">
+                    <span class="label">Service:</span>
+                    <span class="value"><?php echo htmlspecialchars($appointment['service_name']); ?></span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Date:</span>
+                    <span class="value"><?php echo $formatted_date; ?></span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Time:</span>
+                    <span class="value"><?php echo $formatted_time; ?></span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Property:</span>
+                    <span class="value">
+                        <?php echo htmlspecialchars($appointment['address']); ?>,
+                        <?php echo htmlspecialchars($appointment['city']); ?>,
+                        <?php echo htmlspecialchars($appointment['state']); ?>
+                        <?php echo htmlspecialchars($appointment['zip_code']); ?>
+                    </span>
+                </div>
+                <?php if (!empty($appointment['estimated_cost'])): ?>
+                    <div class="summary-item">
+                        <span class="label">Estimated Cost:</span>
+                        <span class="value">$<?php echo number_format($appointment['estimated_cost'], 2); ?></span>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="cancellation-policy">
+                <h3>Cancellation Policy</h3>
+                <div class="policy-content">
+                    <p><strong>24-Hour Notice Required:</strong> Please provide at least 24 hours notice when cancelling appointments to avoid any cancellation fees.</p>
+                    <p><strong>Late Cancellations:</strong> Cancellations made less than 24 hours before the scheduled appointment may be subject to a cancellation fee.</p>
+                    <p><strong>Same-Day Cancellations:</strong> We understand that emergencies happen. Please call us at 314-258-3229 if you need to cancel on the same day.</p>
+                </div>
+            </div>
+
+            <form class="cancel-form" method="post" action="cancel-appointment.php?id=<?php echo $appointment_id; ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+
+                <div class="form-group">
+                    <label for="cancellation_reason">Cancellation Reason (Optional)</label>
+                    <textarea id="cancellation_reason" name="cancellation_reason" rows="4"
+                              placeholder="Please let us know why you're cancelling (this helps us improve our service)"><?php echo htmlspecialchars($_POST['cancellation_reason'] ?? ''); ?></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="confirm_cancellation" name="confirm_cancellation" required>
+                        <span>I understand that this appointment will be cancelled and I may need to reschedule for a future date</span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <a href="appointment-details.php?id=<?php echo $appointment_id; ?>" class="btn btn-secondary">
+                        No, Keep Appointment
+                    </a>
+                    <button type="submit" class="btn btn-danger" id="cancel-button" disabled>
+                        Yes, Cancel Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../includes/partials/footer.php'; ?>
+<script src="<?php echo BASE_URL; ?>/assets/js/main.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const confirmCheckbox = document.getElementById('confirm_cancellation');

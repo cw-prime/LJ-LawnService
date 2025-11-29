@@ -34,10 +34,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verify_csrf_token($_POST['csrf_token']);
         
         // Input validation
-        $name = validate_required($_POST['name'], 'Service name is required');
-        if ($name && !validate_length($name, 2, 100)) {
-            $name = false;
+        $raw_name = trim($_POST['name'] ?? '');
+        $name = false;
+
+        if (!validate_required($raw_name)) {
+            set_flash_message('Service name is required.', 'error');
+        } elseif (!validate_length($raw_name, 2, 100)) {
             set_flash_message('Service name must be between 2 and 100 characters.', 'error');
+        } else {
+            $name = sanitize_string($raw_name);
         }
         
         $description = sanitize_string($_POST['description'] ?? '');
@@ -77,10 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Input validation
         $service_id = sanitize_int($_POST['service_id']);
-        $name = validate_required($_POST['name'], 'Service name is required');
-        if ($name && !validate_length($name, 2, 100)) {
-            $name = false;
+        $raw_name = trim($_POST['name'] ?? '');
+        $name = false;
+
+        if (!validate_required($raw_name)) {
+            set_flash_message('Service name is required.', 'error');
+        } elseif (!validate_length($raw_name, 2, 100)) {
             set_flash_message('Service name must be between 2 and 100 characters.', 'error');
+        } else {
+            $name = sanitize_string($raw_name);
         }
         
         $description = sanitize_string($_POST['description'] ?? '');
@@ -237,6 +247,7 @@ function get_status_badge_class($active) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Services Management - LJ Lawn Service</title>
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/admin-panel.css">
 </head>
@@ -261,52 +272,66 @@ function get_status_badge_class($active) {
                         <button onclick="openAddServiceModal()" class="btn btn-primary">Add First Service</button>
                     </div>
                 <?php else: ?>
-                    <div class="admin-table">
-                        <div class="table-header">
-                            <div>Order</div>
-                            <div>Service Name</div>
-                            <div>Description</div>
-                            <div>Base Price</div>
-                            <div>Duration</div>
-                            <div>Status</div>
-                            <div>Actions</div>
-                        </div>
-                        
-                        <div id="services-list">
-                            <?php foreach ($services as $service): ?>
-                                <div class="table-row" data-service-id="<?php echo $service['id']; ?>">
-                                    <div class="drag-handle">
+                    <div id="services-list" class="services-grid">
+                        <?php foreach ($services as $service): ?>
+                            <article class="service-card" data-service-id="<?php echo $service['id']; ?>">
+                                <header class="service-card-header">
+                                    <button type="button" class="drag-handle" aria-label="Drag to reorder">
                                         <span class="drag-icon">☰</span>
-                                    </div>
-                                    <div>
-                                        <strong><?php echo htmlspecialchars($service['name']); ?></strong>
-                                    </div>
-                                    <div>
-                                        <?php echo !empty($service['description']) ? htmlspecialchars(substr($service['description'], 0, 100)) : 'No description'; ?>
-                                        <?php if (!empty($service['description']) && strlen($service['description']) > 100): ?>
-                                            ...
-                                        <?php endif; ?>
-                                    </div>
-                                    <div><?php echo format_currency($service['base_price']); ?></div>
-                                    <div>
-                                        <?php if (!empty($service['duration_minutes'])): ?>
-                                            <?php echo $service['duration_minutes']; ?> min
-                                        <?php else: ?>
-                                            -
-                                        <?php endif; ?>
-                                    </div>
-                                    <div>
+                                    </button>
+                                    <div class="service-status">
                                         <span class="status-badge <?php echo get_status_badge_class($service['active']); ?>">
                                             <?php echo $service['active'] ? 'Active' : 'Inactive'; ?>
                                         </span>
+                                        <span class="service-order">Active Service: <?php echo (int) $service['display_order']; ?></span>
                                     </div>
-                                    <div>
+                                    <div class="service-actions">
                                         <button onclick="openEditServiceModal(<?php echo htmlspecialchars(json_encode($service)); ?>)" class="btn btn-sm btn-secondary">Edit</button>
                                         <button onclick="openDeleteServiceModal(<?php echo $service['id']; ?>, '<?php echo htmlspecialchars($service['name']); ?>')" class="btn btn-sm btn-danger">Delete</button>
                                     </div>
+                                </header>
+
+                                <div class="service-card-body">
+                                    <div class="service-info">
+                                        <h3><?php echo htmlspecialchars($service['name']); ?></h3>
+                                        <p>
+                                            <?php
+                                                if (!empty($service['description'])) {
+                                                    $description = strip_tags($service['description']);
+                                                    if (strlen($description) > 140) {
+                                                        $description = substr($description, 0, 140) . '…';
+                                                    }
+                                                    echo htmlspecialchars($description);
+                                                } else {
+                                                    echo 'No description provided.';
+                                                }
+                                            ?>
+                                        </p>
+                                    </div>
+
+                                    <dl class="service-metadata">
+                                        <div>
+                                            <dt>Base Price</dt>
+                                            <dd><?php echo format_currency($service['base_price']); ?></dd>
+                                        </div>
+                                        <div>
+                                            <dt>Duration</dt>
+                                            <dd>
+                                                <?php if (!empty($service['duration_minutes'])): ?>
+                                                    <?php echo $service['duration_minutes']; ?> min
+                                                <?php else: ?>
+                                                    Not set
+                                                <?php endif; ?>
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt>Display Order</dt>
+                                            <dd><?php echo (int) $service['display_order']; ?></dd>
+                                        </div>
+                                    </dl>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
+                            </article>
+                        <?php endforeach; ?>
                     </div>
                     
                     <div class="reorder-info">
@@ -319,126 +344,133 @@ function get_status_badge_class($active) {
     
     <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
     
-    <!-- Add Service Modal -->
-    <div id="addServiceModal" class="admin-modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add New Service</h3>
-                <button onclick="closeAddServiceModal()" class="btn-close">&times;</button>
+    <!-- Add Service Modal (Bootstrap) -->
+    <div class="modal fade admin-modal" id="addServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Service</h5>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="closeAddServiceModal()"></button>
+                </div>
+                <form method="POST" action="">
+                    <input type="hidden" name="action" value="add">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                    <div class="modal-body">
+                        <div class="modal-form-grid">
+                            <div class="form-group span-2">
+                                <label for="name">Service Name *</label>
+                                <input type="text" class="form-control" name="name" id="name" required minlength="2" maxlength="100">
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="description">Description</label>
+                                <textarea class="form-control" name="description" id="description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="base_price">Base Price *</label>
+                                <input type="number" class="form-control" name="base_price" id="base_price" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="duration_minutes">Duration (minutes)</label>
+                                <input type="number" class="form-control" name="duration_minutes" id="duration_minutes" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="display_order">Service Order</label>
+                                <input type="number" class="form-control" name="display_order" id="display_order" min="1" value="<?php echo $max_display_order + 1; ?>">
+                            </div>
+                            <div class="form-group check-group span-2">
+                                <input type="checkbox" name="active" id="add_active" checked>
+                                <label for="add_active">Active (shown on public site)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddServiceModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Service</button>
+                    </div>
+                </form>
             </div>
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="add">
-                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="name">Service Name *</label>
-                        <input type="text" name="name" id="name" required maxlength="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="description">Description</label>
-                        <textarea name="description" id="description" rows="3"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="base_price">Base Price *</label>
-                        <input type="number" name="base_price" id="base_price" step="0.01" min="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="duration_minutes">Duration (minutes)</label>
-                        <input type="number" name="duration_minutes" id="duration_minutes" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="display_order">Display Order</label>
-                        <input type="number" name="display_order" id="display_order" min="1" value="<?php echo $max_display_order + 1; ?>">
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" name="active" checked>
-                            Active (shown on public site)
-                        </label>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">Save Service</button>
-                    <button type="button" onclick="closeAddServiceModal()" class="btn btn-secondary">Cancel</button>
-                </div>
-            </form>
         </div>
     </div>
     
-    <!-- Edit Service Modal -->
-    <div id="editServiceModal" class="admin-modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Edit Service</h3>
-                <button onclick="closeEditServiceModal()" class="btn-close">&times;</button>
+    <!-- Edit Service Modal (Bootstrap) -->
+    <div class="modal fade admin-modal" id="editServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Service</h5>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="closeEditServiceModal()"></button>
+                </div>
+                <form method="POST" action="">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="service_id" id="edit_service_id">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                    <div class="modal-body">
+                        <div class="modal-form-grid">
+                            <div class="form-group span-2">
+                                <label for="edit_name">Service Name *</label>
+                                <input type="text" class="form-control" name="name" id="edit_name" required minlength="2" maxlength="100">
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="edit_description">Description</label>
+                                <textarea class="form-control" name="description" id="edit_description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_base_price">Base Price *</label>
+                                <input type="number" class="form-control" name="base_price" id="edit_base_price" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_duration_minutes">Duration (minutes)</label>
+                                <input type="number" class="form-control" name="duration_minutes" id="edit_duration_minutes" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit_display_order">Service Order</label>
+                                <input type="number" class="form-control" name="display_order" id="edit_display_order" min="1">
+                            </div>
+                            <div class="form-group check-group span-2">
+                                <input type="checkbox" name="active" id="edit_active">
+                                <label for="edit_active">Active (shown on public site)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditServiceModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Service</button>
+                    </div>
+                </form>
             </div>
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="edit">
-                <input type="hidden" name="service_id" id="edit_service_id">
-                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="edit_name">Service Name *</label>
-                        <input type="text" name="name" id="edit_name" required maxlength="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_description">Description</label>
-                        <textarea name="description" id="edit_description" rows="3"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_base_price">Base Price *</label>
-                        <input type="number" name="base_price" id="edit_base_price" step="0.01" min="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_duration_minutes">Duration (minutes)</label>
-                        <input type="number" name="duration_minutes" id="edit_duration_minutes" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_display_order">Display Order</label>
-                        <input type="number" name="display_order" id="edit_display_order" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" name="active" id="edit_active">
-                            Active (shown on public site)
-                        </label>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">Update Service</button>
-                    <button type="button" onclick="closeEditServiceModal()" class="btn btn-secondary">Cancel</button>
-                </div>
-            </form>
         </div>
     </div>
     
-    <!-- Delete Service Modal -->
-    <div id="deleteServiceModal" class="admin-modal" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Delete Service</h3>
-                <button onclick="closeDeleteServiceModal()" class="btn-close">&times;</button>
-            </div>
-            <form method="POST" action="">
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="service_id" id="delete_service_id">
-                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
-                <div class="modal-body">
-                    <p>Are you sure you want to delete this service?</p>
-                    <p><strong><?php echo htmlspecialchars($_GET['service_name'] ?? ''); ?></strong></p>
-                    <div class="warning">
-                        <p><strong>Warning:</strong> This action cannot be undone.</p>
-                        <p>If this service has existing appointments, you cannot delete it. Consider deactivating it instead.</p>
+    <!-- Delete Service Modal (Bootstrap) -->
+    <div class="modal fade admin-modal" id="deleteServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Service</h5>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="closeDeleteServiceModal()"></button>
+                </div>
+                <form method="POST" action="">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="service_id" id="delete_service_id">
+                    <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this service?</p>
+                        <p><strong id="delete_service_name"><?php echo htmlspecialchars($_GET['service_name'] ?? ''); ?></strong></p>
+                        <div class="warning">
+                            <p><strong>Warning:</strong> This action cannot be undone.</p>
+                            <p>If this service has existing appointments, you cannot delete it. Consider deactivating it instead.</p>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
-                    <button type="button" onclick="closeDeleteServiceModal()" class="btn btn-secondary">Cancel</button>
-                </div>
-            </form>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeDeleteServiceModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
     
+    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/admin.js"></script>
 </body>
 </html>

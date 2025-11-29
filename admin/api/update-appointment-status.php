@@ -19,14 +19,14 @@ require_once __DIR__ . '/../../includes/security.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/db.php';
 
-// Set JSON content type
-header('Content-Type: application/json');
-
-// Initialize secure session
+// Initialize secure session (AJAX safe)
 init_session();
 
 // Require admin role
 require_admin();
+
+// Set JSON content type after authentication succeeds
+header('Content-Type: application/json');
 
 // Handle POST requests only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -70,11 +70,11 @@ $old_status = $current_appointment['status'];
 
 // Validate status transition
 $valid_transitions = [
-    'pending' => ['confirmed', 'cancelled'],
-    'confirmed' => ['in_progress', 'cancelled'],
-    'in_progress' => ['completed', 'cancelled'],
-    'completed' => [], // Cannot change from completed
-    'cancelled' => []   // Cannot change from cancelled
+    'pending' => ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'],
+    'confirmed' => ['confirmed', 'in_progress', 'completed', 'cancelled'],
+    'in_progress' => ['in_progress', 'completed', 'cancelled'],
+    'completed' => ['completed'],
+    'cancelled' => ['cancelled']
 ];
 
 if (!in_array($new_status, $valid_transitions[$old_status])) {
@@ -88,10 +88,17 @@ $completed_at = ($new_status === 'completed') ? date('Y-m-d H:i:s') : null;
 
 // Update appointment
 try {
-    execute_update(
-        "UPDATE appointments SET status = ?, actual_cost = ?, admin_notes = ?, completed_at = ?, updated_at = NOW() WHERE id = ?",
-        [$new_status, $actual_cost, $admin_notes, $completed_at, $appointment_id]
-    );
+    if ($new_status === 'completed') {
+        execute_update(
+            "UPDATE appointments SET status = ?, actual_cost = ?, admin_notes = ?, completed_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            [$new_status, $actual_cost, $admin_notes, $completed_at, $appointment_id]
+        );
+    } else {
+        execute_update(
+            "UPDATE appointments SET status = ?, actual_cost = ?, admin_notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            [$new_status, $actual_cost, $admin_notes, $appointment_id]
+        );
+    }
     
     // Log admin action
     log_auth_event('appointment_status_updated', [

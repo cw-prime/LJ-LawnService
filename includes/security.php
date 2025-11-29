@@ -260,7 +260,15 @@ function validate_time($time, $format = 'H:i:s') {
  * @return bool True if value is in allowed list, false otherwise
  */
 function validate_enum($value, $allowed_values) {
-    return in_array($value, $allowed_values, true);
+    if (is_string($value)) {
+        $value = trim($value);
+    }
+
+    if (in_array($value, $allowed_values, true)) {
+        return $value;
+    }
+
+    return false;
 }
 
 /**

@@ -18,6 +18,15 @@ function initAdminPanel() {
     initServiceReordering();
     initUserMenu();
     initFormValidation();
+    initAdminFlashMessages();
+    initAddAppointmentForm();
+    initAvailabilityForm();
+
+    const bulkClientSelect = document.querySelector('#bulk-client');
+    if (bulkClientSelect) {
+        bulkClientSelect.addEventListener('change', updatePropertyOptionsForBulk);
+        updatePropertyOptionsForBulk();
+    }
 }
 
 /**
@@ -128,8 +137,14 @@ function openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
 
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
+    if (window.bootstrap && bootstrap.Modal) {
+        const instance = bootstrap.Modal.getOrCreateInstance(modal);
+        instance.show();
+    } else {
+        modal.classList.add('is-open');
+        modal.style.display = '';
+        document.body.classList.add('modal-open');
+    }
 
     // Focus first input in modal
     const firstInput = modal.querySelector('input, select, textarea');
@@ -145,8 +160,88 @@ function closeModal(modal) {
 
     if (!modal) return;
 
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
+    if (window.bootstrap && bootstrap.Modal) {
+        const instance = bootstrap.Modal.getInstance(modal) || bootstrap.Modal.getOrCreateInstance(modal);
+        instance.hide();
+    } else {
+        modal.classList.remove('is-open');
+        modal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+    }
+}
+
+const appointmentStatusTransitions = {
+    pending: ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'],
+    confirmed: ['confirmed', 'in_progress', 'completed', 'cancelled'],
+    in_progress: ['in_progress', 'completed', 'cancelled'],
+    completed: ['completed'],
+    cancelled: ['cancelled']
+};
+
+const appointmentStore = (() => {
+    const dataset = Array.isArray(window.AdminAppointments) ? window.AdminAppointments : [];
+    const map = {};
+    dataset.forEach(item => {
+        if (item && typeof item.id !== 'undefined') {
+            map[item.id] = item;
+        }
+    });
+
+    return {
+        get(id) {
+            return map[id] || null;
+        },
+        update(id, updates) {
+            if (map[id]) {
+                map[id] = { ...map[id], ...updates };
+            }
+        }
+    };
+})();
+
+function getAllowedStatuses(currentStatus) {
+    const options = appointmentStatusTransitions[currentStatus] || [currentStatus];
+    return Array.from(new Set(options));
+}
+
+function getStatusBadgeClass(status) {
+    const map = {
+        pending: 'status-pending',
+        confirmed: 'status-confirmed',
+        in_progress: 'status-in-progress',
+        completed: 'status-completed',
+        cancelled: 'status-cancelled'
+    };
+    return map[status] || 'status-unknown';
+}
+
+function formatDateDisplay(dateStr) {
+    if (!dateStr) return '—';
+    const date = new Date(dateStr + 'T00:00:00');
+    if (Number.isNaN(date.getTime())) return dateStr;
+    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function formatTimeDisplay(timeStr) {
+    if (!timeStr) return '—';
+    const date = new Date(`1970-01-01T${timeStr}`);
+    if (Number.isNaN(date.getTime())) return timeStr;
+    return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function buildAddress(appointment) {
+    const parts = [appointment.address, appointment.city, appointment.state].filter(Boolean);
+    return parts.join(', ');
 }
 
 /**
@@ -155,50 +250,123 @@ function closeModal(modal) {
  * Opens and populates the appointment detail modal.
  */
 function openAppointmentModal(appointmentId) {
-    // For Phase 8, we'll use a simple implementation
-    // In a future phase, this would fetch appointment data via AJAX
     const modal = document.getElementById('appointmentModal');
     if (!modal) return;
 
+    const appointment = appointmentStore.get(Number(appointmentId));
+    if (!appointment) {
+        showFlashMessage('Unable to load appointment details right now.', 'error');
+        return;
+    }
+
     const modalBody = modal.querySelector('#appointmentModalBody');
+    let saveButton = null;
+
     if (modalBody) {
+        const allowedStatuses = getAllowedStatuses(appointment.status);
+        const statusOptions = allowedStatuses
+            .map(status => `<option value="${status}" ${status === appointment.status ? 'selected' : ''}>${formatStatusText(status)}</option>`)
+            .join('');
+
+        const costValue = appointment.actual_cost !== null && appointment.actual_cost !== undefined
+            ? Number(appointment.actual_cost).toFixed(2)
+            : (appointment.estimated_cost ? Number(appointment.estimated_cost).toFixed(2) : '');
+
+        const showDelete = appointment.status === 'cancelled';
+
         modalBody.innerHTML = `
-            <div class="loading">
-                <p>Loading appointment details...</p>
+            <div class="appointment-modal-content" data-appointment-id="${appointment.id}">
+                <div class="appointment-modal-header">
+                    <div>
+                        <h4>Appointment #${appointment.id}</h4>
+                        <p class="status-helper">Scheduled for ${formatDateDisplay(appointment.appointment_date)} at ${formatTimeDisplay(appointment.appointment_time)}</p>
+                    </div>
+                    <span class="status-badge ${getStatusBadgeClass(appointment.status)}">
+                        ${formatStatusText(appointment.status)}
+                    </span>
+                </div>
+
+                <div class="appointment-meta">
+                    <div>
+                        <span class="meta-label">Client</span>
+                        <span class="meta-value">${escapeHtml(appointment.client_name)}</span>
+                        ${appointment.phone ? `<a href="tel:${escapeHtml(appointment.phone)}" class="contact-link">${escapeHtml(appointment.phone)}</a>` : ''}
+                        ${appointment.email ? `<a href="mailto:${escapeHtml(appointment.email)}" class="contact-link">${escapeHtml(appointment.email)}</a>` : ''}
+                    </div>
+                    <div>
+                        <span class="meta-label">Service</span>
+                        <span class="meta-value">${escapeHtml(appointment.service_name)}</span>
+                    </div>
+                    <div>
+                        <span class="meta-label">Address</span>
+                        <span class="meta-value">${escapeHtml(buildAddress(appointment))}</span>
+                    </div>
+                </div>
+
+                <form class="appointment-update-form" id="appointmentUpdateForm">
+                    <div class="appointment-update-grid">
+                        <div class="form-group">
+                            <label for="appointment-status">Update Status</label>
+                            <select id="appointment-status" name="status">
+                                ${statusOptions}
+                            </select>
+                            <p class="status-helper">Allowed: ${allowedStatuses.map(formatStatusText).join(', ')}</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-cost">Actual Cost</label>
+                            <input type="number" step="0.01" min="0" id="appointment-cost" name="actual_cost" placeholder="Enter actual cost" value="${costValue}">
+                            <p class="status-helper">Leave blank to keep the current amount.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-notes">Admin Notes</label>
+                        <textarea id="admin-notes" name="admin_notes" placeholder="Add internal notes..."></textarea>
+                    </div>
+                </form>
             </div>
         `;
 
-        // In a real implementation, fetch appointment data here
-        // For now, show a placeholder
-        setTimeout(() => {
-            modalBody.innerHTML = `
-                <div class="appointment-details">
-                    <h4>Appointment #${appointmentId}</h4>
-                    <p><strong>Client:</strong> John Doe</p>
-                    <p><strong>Service:</strong> Lawn Mowing</p>
-                    <p><strong>Date:</strong> June 15, 2023</p>
-                    <p><strong>Time:</strong> 10:00 AM</p>
-                    <p><strong>Address:</strong> 123 Main St, St. Louis, MO</p>
-                    <p><strong>Status:</strong> <span class="status-badge status-confirmed">Confirmed</span></p>
+        const notesField = modalBody.querySelector('#admin-notes');
+        if (notesField) {
+            notesField.value = appointment.admin_notes || '';
+        }
 
-                    <div class="form-group">
-                        <label for="appointment-status">Update Status:</label>
-                        <select id="appointment-status">
-                            <option value="pending">Pending</option>
-                            <option value="confirmed" selected>Confirmed</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="admin-notes">Admin Notes:</label>
-                        <textarea id="admin-notes" rows="3" placeholder="Add internal notes..."></textarea>
-                    </div>
-                </div>
+        const footer = document.getElementById('appointmentModalFooter');
+        if (footer) {
+            footer.innerHTML = `
+                ${showDelete ? `<form method="POST" action="" onsubmit="return confirm('Delete this cancelled appointment?');" class="d-inline">
+                    <input type="hidden" name="action" value="delete_appointment">
+                    <input type="hidden" name="appointment_id" value="${appointment.id}">
+                    <input type="hidden" name="csrf_token" value="${document.getElementById('global-csrf-token')?.value || ''}">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>` : ''}
+                <button type="button" class="btn btn-secondary" onclick="closeAppointmentModal()">Close</button>
+                <button type="button" class="btn btn-primary" id="appointmentModalSave">Save Changes</button>
             `;
-        }, 500);
+        }
+
+        saveButton = document.getElementById('appointmentModalSave');
+    }
+
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save Changes';
+        saveButton.classList.remove('loading');
+        saveButton.onclick = () => {
+            const statusField = modal.querySelector('#appointment-status');
+            const costField = modal.querySelector('#appointment-cost');
+            const notesField = modal.querySelector('#admin-notes');
+
+            const newStatus = statusField ? statusField.value : appointment.status;
+            const costValue = costField && costField.value !== '' ? parseFloat(costField.value) : null;
+            const notesValue = notesField ? notesField.value.trim() : '';
+
+            saveButton.disabled = true;
+            saveButton.classList.add('loading');
+            saveButton.textContent = 'Saving...';
+
+            updateAppointmentStatus(appointment.id, newStatus, costValue, notesValue, saveButton);
+        };
     }
 
     openModal('appointmentModal');
@@ -208,12 +376,79 @@ function closeAppointmentModal() {
     closeModal('appointmentModal');
 }
 
+function openAddAppointmentModal() {
+    openModal('addAppointmentModal');
+    updatePropertyOptionsForClient();
+}
+
+function closeAddAppointmentModal() {
+    closeModal('addAppointmentModal');
+}
+
+function openBulkScheduleModal() {
+    updatePropertyOptionsForBulk();
+    openModal('bulkScheduleModal');
+}
+
+function closeBulkScheduleModal() {
+    closeModal('bulkScheduleModal');
+}
+
+function updatePropertyOptionsForBulk() {
+    const modal = document.getElementById('bulkScheduleModal');
+    if (!modal) return;
+    const clientSelect = modal.querySelector('#bulk-client');
+    const propertySelect = modal.querySelector('#bulk-property');
+    const propertyHelper = modal.querySelector('#bulk-property-helper');
+
+    if (!clientSelect || !propertySelect) return;
+
+    const clientId = clientSelect.value;
+    const options = Array.from(propertySelect.querySelectorAll('option[data-client]'));
+    let firstVisible = null;
+    let visibleCount = 0;
+
+    options.forEach(option => {
+        const matches = !clientId || option.dataset.client === clientId;
+        option.hidden = !matches;
+        if (matches) {
+            visibleCount += 1;
+            if (!firstVisible) {
+                firstVisible = option;
+            }
+        }
+    });
+
+    if (clientId && visibleCount === 0) {
+        propertySelect.value = '';
+        if (propertyHelper) {
+            propertyHelper.textContent = 'No saved properties for this client. Add a property from the client profile first.';
+        }
+    } else {
+        if (propertyHelper) {
+            propertyHelper.textContent = 'Choose a property associated with the selected client.';
+        }
+        const currentOption = propertySelect.options[propertySelect.selectedIndex];
+        if (!currentOption || currentOption.hidden) {
+            propertySelect.value = firstVisible ? firstVisible.value : '';
+        }
+    }
+}
+
+function openSmsModal() {
+    openModal('smsModal');
+}
+
+function closeSmsModal() {
+    closeModal('smsModal');
+}
+
 /**
  * Status Update (AJAX)
  *
  * Updates appointment status via AJAX to avoid page reload.
  */
-function updateAppointmentStatus(appointmentId, newStatus, actualCost = null, adminNotes = '') {
+function updateAppointmentStatus(appointmentId, newStatus, actualCost = null, adminNotes = '', triggerButton = null) {
     const csrfToken = document.getElementById('global-csrf-token')?.value ||
                       document.querySelector('input[name="csrf_token"]')?.value;
 
@@ -224,13 +459,13 @@ function updateAppointmentStatus(appointmentId, newStatus, actualCost = null, ad
     }
 
     // Find and disable the update button
-    const updateButton = document.querySelector(`#update-status-btn-${appointmentId}`) ||
+    const updateButton = triggerButton || document.querySelector(`#update-status-btn-${appointmentId}`) ||
                          document.querySelector('.btn-update-status');
 
     if (updateButton) {
         updateButton.disabled = true;
         updateButton.classList.add('loading');
-        updateButton.innerHTML = '<span class="loading-spinner"></span> Updating...';
+        updateButton.innerHTML = triggerButton ? 'Saving...' : '<span class="loading-spinner"></span> Updating...';
     }
 
     const formData = new FormData();
@@ -272,6 +507,13 @@ function updateAppointmentStatus(appointmentId, newStatus, actualCost = null, ad
 
             // Update UI without page refresh if possible
             updateAppointmentUI(appointmentId, newStatus, actualCost, adminNotes);
+            appointmentStore.update(appointmentId, {
+                status: newStatus,
+                status_label: formatStatusText(newStatus),
+                actual_cost: actualCost,
+                admin_notes: adminNotes
+            });
+            setTimeout(() => window.location.reload(), 600);
         } else {
             // Show error message
             showFlashMessage(data.error || 'Failed to update status', 'error');
@@ -292,7 +534,7 @@ function updateAppointmentStatus(appointmentId, newStatus, actualCost = null, ad
         if (updateButton) {
             updateButton.disabled = false;
             updateButton.classList.remove('loading');
-            updateButton.innerHTML = 'Update Status';
+            updateButton.innerHTML = triggerButton ? 'Save Changes' : 'Update Status';
         }
     });
 }
@@ -304,7 +546,7 @@ function updateAppointmentUI(appointmentId, newStatus, actualCost, adminNotes) {
     // Update status badge
     const statusBadge = document.querySelector(`#status-${appointmentId}`);
     if (statusBadge) {
-        statusBadge.className = `status-badge status-${newStatus}`;
+        statusBadge.className = `status-badge ${getStatusBadgeClass(newStatus)}`;
         statusBadge.textContent = formatStatusText(newStatus);
     }
 
@@ -329,6 +571,102 @@ function updateAppointmentUI(appointmentId, newStatus, actualCost, adminNotes) {
     if (modal && modal.style.display === 'flex') {
         closeModal(modal);
     }
+}
+
+function toggleHoursRow(checkbox) {
+    const row = checkbox.closest('tr');
+    if (!row) return;
+    const timeInputs = row.querySelectorAll('input[type="time"]');
+    timeInputs.forEach(input => {
+        input.disabled = checkbox.checked;
+        if (checkbox.checked) {
+            input.classList.add('input-disabled');
+        } else {
+            input.classList.remove('input-disabled');
+        }
+    });
+}
+
+function initAddAppointmentForm() {
+    const modal = document.getElementById('addAppointmentModal');
+    if (!modal) return;
+
+    const clientSelect = modal.querySelector('#appointment-client');
+    const propertySelect = modal.querySelector('#appointment-property');
+
+    function syncProperties() {
+        updatePropertyOptionsForClient();
+    }
+
+    function openIfRequested() {
+        if (window.AdminAppointmentFormConfig && window.AdminAppointmentFormConfig.openOnLoad) {
+            openAddAppointmentModal();
+            if (window.history && window.history.replaceState) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('action');
+                    window.history.replaceState({}, '', url.toString());
+                } catch (error) {
+                    console.warn('Unable to update URL parameters:', error);
+                }
+            }
+        }
+    }
+
+    if (clientSelect) {
+        clientSelect.addEventListener('change', syncProperties);
+    }
+
+    syncProperties();
+    openIfRequested();
+}
+
+function updatePropertyOptionsForClient() {
+    const modal = document.getElementById('addAppointmentModal');
+    if (!modal) return;
+    const clientSelect = modal.querySelector('#appointment-client');
+    const propertySelect = modal.querySelector('#appointment-property');
+    const propertyHelper = modal.querySelector('#appointment-property-helper');
+
+    if (!clientSelect || !propertySelect) return;
+
+    const clientId = clientSelect.value;
+    const options = Array.from(propertySelect.querySelectorAll('option[data-client]'));
+    let firstVisible = null;
+    let visibleCount = 0;
+
+    options.forEach(option => {
+        const matches = !clientId || option.dataset.client === clientId;
+        option.hidden = !matches;
+        if (matches) {
+            visibleCount += 1;
+            if (!firstVisible) {
+                firstVisible = option;
+            }
+        }
+    });
+
+    if (clientId && visibleCount === 0) {
+        propertySelect.value = '';
+        if (propertyHelper) {
+            propertyHelper.textContent = 'No saved properties for this client. Add a property from the client profile first.';
+        }
+    } else {
+        if (propertyHelper) {
+            propertyHelper.textContent = 'Choose a property associated with the selected client.';
+        }
+        const currentOption = propertySelect.options[propertySelect.selectedIndex];
+        if (!currentOption || currentOption.hidden) {
+            propertySelect.value = firstVisible ? firstVisible.value : '';
+        }
+    }
+}
+
+function initAvailabilityForm() {
+    const checkboxes = document.querySelectorAll('.availability-form .checkbox-toggle input');
+    checkboxes.forEach(checkbox => {
+        toggleHoursRow(checkbox);
+    });
 }
 
 /**
@@ -357,7 +695,7 @@ function initServiceReordering() {
     let draggedElement = null;
 
     // Add drag handlers to service rows
-    const serviceRows = servicesList.querySelectorAll('.table-row');
+    const serviceRows = servicesList.querySelectorAll('.service-card');
     serviceRows.forEach(row => {
         const dragHandle = row.querySelector('.drag-handle');
         if (dragHandle) {
@@ -406,7 +744,7 @@ function initServiceReordering() {
 }
 
 function saveServiceOrder() {
-    const serviceRows = document.querySelectorAll('#services-list .table-row');
+    const serviceRows = document.querySelectorAll('#services-list .service-card');
     const serviceOrder = Array.from(serviceRows).map(row => row.dataset.serviceId);
 
     const csrfToken = document.getElementById('global-csrf-token')?.value ||
@@ -495,7 +833,7 @@ function initTabs() {
 
     tabButtons.forEach(button => {
         button.addEventListener('click', () => {
-            const tabId = button.getAttribute('onclick').match(/showTab\('([^']+)'\)/)?.[1];
+            const tabId = button.dataset.tab;
             if (tabId) {
                 showTab(tabId);
             }
@@ -523,7 +861,7 @@ function showTab(tabId) {
     }
 
     // Activate corresponding button
-    const activeButton = document.querySelector(`[onclick="showTab('${tabId}')"]`);
+    const activeButton = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (activeButton) {
         activeButton.classList.add('active');
     }
@@ -694,7 +1032,7 @@ function openDeleteServiceModal(serviceId, serviceName) {
     document.getElementById('delete_service_id').value = serviceId;
 
     // Update modal content with service name
-    const serviceNameElement = modal.querySelector('strong');
+    const serviceNameElement = document.getElementById('delete_service_name') || modal.querySelector('strong');
     if (serviceNameElement) {
         serviceNameElement.textContent = serviceName;
     }
@@ -707,12 +1045,45 @@ function closeDeleteServiceModal() {
 }
 
 // Client Management
+function openAddClientModal() {
+    openModal('addClientModal');
+}
+
+function closeAddClientModal() {
+    closeModal('addClientModal');
+}
+
 function openEditClientModal() {
     openModal('editClientModal');
 }
 
 function closeEditClientModal() {
     closeModal('editClientModal');
+}
+
+function openDeleteClientModal(clientId, clientName) {
+    const modal = document.getElementById('deleteClientModal');
+    if (!modal) return;
+
+    modal.querySelector('#delete_client_id').value = clientId;
+    const nameTarget = modal.querySelector('#delete_client_name');
+    if (nameTarget) {
+        nameTarget.textContent = clientName;
+    }
+
+    openModal('deleteClientModal');
+}
+
+function closeDeleteClientModal() {
+    closeModal('deleteClientModal');
+}
+
+function openAddPropertyModal() {
+    openModal('addPropertyModal');
+}
+
+function closeAddPropertyModal() {
+    closeModal('addPropertyModal');
 }
 
 // Admin User Management
@@ -740,23 +1111,34 @@ function closeUpdateAdminModal() {
     closeModal('updateAdminModal');
 }
 
-// Property Management (placeholder)
-function openAddPropertyModal() {
-    showFlashMessage('Property management coming soon!', 'info');
-}
+/**
+ * Flash message auto-dismiss for admin pages
+ */
+function initAdminFlashMessages() {
+    const messages = document.querySelectorAll('.flash-message:not([data-flash-initialized])');
 
-// Notes Management (placeholder)
-function openAddNoteModal() {
-    showFlashMessage('Notes feature coming soon!', 'info');
-}
+    messages.forEach((message) => {
+        message.setAttribute('data-flash-initialized', 'true');
 
-// Report Export (placeholder)
-function exportReport() {
-    showFlashMessage('PDF export coming soon!', 'info');
-}
+        const dismiss = () => {
+            message.classList.add('dismissing');
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.parentNode.removeChild(message);
+                }
+            }, 300);
+        };
 
-function exportCSV() {
-    showFlashMessage('CSV export coming soon!', 'info');
+        const timerId = setTimeout(dismiss, 5000);
+
+        const closeButton = message.querySelector('.flash-close');
+        if (closeButton) {
+            closeButton.addEventListener('click', () => {
+                clearTimeout(timerId);
+                dismiss();
+            });
+        }
+    });
 }
 
 /**

@@ -18,6 +18,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/settings.php';
 
 // Initialize secure session
 init_session();
@@ -30,7 +31,170 @@ $admin_user = get_current_user_data();
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($_POST['action'] === 'add_admin') {
+    $post_action = $_POST['action'] ?? '';
+
+    if ($post_action === 'update_business_info') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $business_name = validate_required($_POST['business_name'] ?? '', 'Business name is required');
+        $business_phone_raw = $_POST['business_phone'] ?? '';
+        $business_phone = validate_phone($business_phone_raw);
+        $business_email = validate_email($_POST['business_email'] ?? '');
+        $business_address = sanitize_string($_POST['business_address'] ?? '');
+
+        $errors = [];
+
+        if (!$business_name) {
+            $errors[] = 'Business name is required.';
+        }
+
+        if (!$business_phone) {
+            $errors[] = 'Please enter a valid phone number (10 digits).';
+        }
+
+        if (!$business_email) {
+            $errors[] = 'Please enter a valid email address.';
+        }
+
+        if (empty($business_address)) {
+            $errors[] = 'Business address is required.';
+        }
+
+        if (!empty($errors)) {
+            set_flash_message(implode(' ', $errors), 'error');
+        } else {
+            set_setting('business_name', $business_name);
+            set_setting('business_phone', preg_replace('/[^0-9]/', '', $business_phone_raw));
+            set_setting('business_email', strtolower($business_email));
+            set_setting('business_address', $business_address);
+
+            set_flash_message('Business information updated successfully.', 'success');
+        }
+
+        header('Location: ' . $_SERVER['PHP_SELF'] . '#business');
+        exit;
+    }
+
+    if ($post_action === 'update_service_area') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $headline = trim($_POST['service_area_headline'] ?? '');
+        $intro = trim($_POST['service_area_intro'] ?? '');
+        $locations_raw = $_POST['service_area_locations'] ?? [];
+        $radius = trim($_POST['service_area_radius'] ?? '');
+        $note = trim($_POST['service_area_note'] ?? '');
+        $new_location = trim($_POST['service_area_new_location'] ?? '');
+
+        $errors = [];
+
+        if ($headline === '') {
+            $errors[] = 'Service area headline cannot be empty.';
+        }
+
+        if ($intro === '') {
+            $errors[] = 'Service area intro cannot be empty.';
+        }
+
+        if (!is_array($locations_raw)) {
+            $locations_raw = [$locations_raw];
+        }
+
+        $locations = array_filter(array_map('trim', $locations_raw));
+        if ($new_location !== '') {
+            $locations[] = $new_location;
+        }
+        $locations = array_values(array_unique($locations));
+        if (empty($locations)) {
+            $errors[] = 'Please provide at least one service area location.';
+        }
+
+        if ($radius === '') {
+            $errors[] = 'Please provide a service radius description.';
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['service_area_form'] = [
+                'service_area_headline' => $headline,
+                'service_area_intro' => $intro,
+                'service_area_locations' => implode("\n", $locations_raw),
+                'service_area_radius' => $radius,
+                'service_area_note' => $note,
+                'service_area_new_location' => $new_location
+            ];
+            set_flash_message(implode(' ', $errors), 'error');
+        } else {
+            set_setting('service_area_headline', $headline);
+            set_setting('service_area_intro', $intro);
+            set_setting('service_area_locations', json_encode(array_values($locations)));
+            set_setting('service_area_radius', $radius);
+            set_setting('service_area_note', $note);
+
+            set_flash_message('Service area details saved.', 'success');
+        }
+
+        header('Location: ' . $_SERVER['PHP_SELF'] . '#service-area');
+        exit;
+    }
+
+    if ($post_action === 'update_availability') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $hours_input = $_POST['hours'] ?? [];
+        $processed_hours = [];
+        $errors = [];
+
+        foreach ($availability_defaults as $default) {
+            $day = $default['day'];
+            $row = $hours_input[$day] ?? [];
+            $closed = !empty($row['closed']);
+            $open_time = trim($row['open'] ?? '');
+            $close_time = trim($row['close'] ?? '');
+
+            if ($closed) {
+                $processed_hours[] = ['day' => $day, 'open' => '00:00', 'close' => '00:00', 'closed' => true];
+                continue;
+            }
+
+            if (!validate_time($open_time, 'H:i') || !validate_time($close_time, 'H:i')) {
+                $errors[] = "Please enter valid opening and closing times for {$day}.";
+                continue;
+            }
+
+            if (strtotime($open_time) >= strtotime($close_time)) {
+                $errors[] = "{$day}: opening time must be earlier than closing time.";
+                continue;
+            }
+
+            $processed_hours[] = ['day' => $day, 'open' => $open_time, 'close' => $close_time, 'closed' => false];
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['availability_form'] = $hours_input;
+            set_flash_message(implode(' ', $errors), 'error');
+        } else {
+            set_setting('business_hours', json_encode($processed_hours));
+            set_flash_message('Availability hours updated.', 'success');
+        }
+
+        header('Location: ' . $_SERVER['PHP_SELF'] . '#availability');
+        exit;
+    }
+
+    if ($post_action === 'update_notifications') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $email_enabled = !empty($_POST['notifications_email_enabled']) ? '1' : '0';
+        $sms_enabled = !empty($_POST['notifications_sms_enabled']) ? '1' : '0';
+
+        set_setting('notifications_email_enabled', $email_enabled);
+        set_setting('notifications_sms_enabled', $sms_enabled);
+
+        set_flash_message('Notification preferences saved.', 'success');
+        header('Location: ' . $_SERVER['PHP_SELF'] . '#notifications');
+        exit;
+    }
+
+    if ($post_action === 'add_admin') {
         // CSRF validation
         verify_csrf_token($_POST['csrf_token']);
         
@@ -77,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-    if ($_POST['action'] === 'update_admin') {
+    if ($post_action === 'update_admin') {
         // CSRF validation
         verify_csrf_token($_POST['csrf_token']);
         
@@ -132,6 +296,113 @@ $admin_users = fetch_all(
     []
 );
 
+$business_settings = get_settings(
+    ['business_name', 'business_phone', 'business_email', 'business_address'],
+    [
+        'business_name' => BUSINESS_NAME,
+        'business_phone' => BUSINESS_PHONE,
+        'business_email' => ADMIN_EMAIL,
+        'business_address' => BUSINESS_ADDRESS
+    ]
+);
+
+$notification_settings = get_settings(
+    ['notifications_email_enabled', 'notifications_sms_enabled'],
+    [
+        'notifications_email_enabled' => '1',
+        'notifications_sms_enabled' => '0'
+    ]
+);
+
+$service_area_settings = get_settings(
+    ['service_area_headline', 'service_area_intro', 'service_area_locations', 'service_area_radius', 'service_area_note'],
+    [
+        'service_area_headline' => 'Current Service Area',
+        'service_area_intro' => 'Lawrence Jackson Lawn Service proudly serves the St. Louis metropolitan area, including:',
+        'service_area_locations' => json_encode(['St. Louis City', 'St. Louis County', 'St. Charles County', 'Jefferson County']),
+        'service_area_radius' => '30 miles from downtown St. Louis',
+        'service_area_note' => 'Interactive map with radius selector for service area configuration.'
+    ]
+);
+
+$service_area_locations = json_decode($service_area_settings['service_area_locations'], true);
+if (!is_array($service_area_locations)) {
+    $service_area_locations = [];
+}
+$service_area_new_location = '';
+
+if (!empty($_SESSION['service_area_form'])) {
+    $service_form = $_SESSION['service_area_form'];
+    $service_area_settings['service_area_headline'] = $service_form['service_area_headline'] ?? $service_area_settings['service_area_headline'];
+    $service_area_settings['service_area_intro'] = $service_form['service_area_intro'] ?? $service_area_settings['service_area_intro'];
+    $service_area_settings['service_area_radius'] = $service_form['service_area_radius'] ?? $service_area_settings['service_area_radius'];
+    $service_area_settings['service_area_note'] = $service_form['service_area_note'] ?? $service_area_settings['service_area_note'];
+    $session_locations = $service_form['service_area_locations'] ?? '';
+    $service_area_locations = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $session_locations)));
+    $service_area_new_location = $service_form['service_area_new_location'] ?? '';
+    if (!empty($service_area_new_location)) {
+        $service_area_locations[] = trim($service_area_new_location);
+    }
+    $service_area_locations = array_values(array_unique($service_area_locations));
+    unset($_SESSION['service_area_form']);
+}
+
+$service_area_default_locations = ['St. Louis City', 'St. Louis County', 'St. Charles County', 'Jefferson County'];
+$service_area_location_options = array_values(array_unique(array_merge($service_area_default_locations, $service_area_locations)));
+
+$availability_defaults = [
+    ['day' => 'Monday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Tuesday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Wednesday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Thursday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Friday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Saturday', 'open' => '07:00', 'close' => '19:00', 'closed' => false],
+    ['day' => 'Sunday', 'open' => '00:00', 'close' => '00:00', 'closed' => true]
+];
+
+$availability_settings = get_setting('business_hours', json_encode($availability_defaults));
+$business_hours = json_decode($availability_settings, true);
+if (!is_array($business_hours)) {
+    $business_hours = $availability_defaults;
+}
+
+if (!empty($_SESSION['availability_form'])) {
+    $hours_from_session = $_SESSION['availability_form'];
+    $business_hours = [];
+    foreach ($availability_defaults as $default) {
+        $day = $default['day'];
+        $row = $hours_from_session[$day] ?? [];
+        $closed = !empty($row['closed']);
+        $open = trim($row['open'] ?? $default['open']);
+        $close = trim($row['close'] ?? $default['close']);
+        $business_hours[] = [
+            'day' => $day,
+            'open' => $closed ? $default['open'] : $open,
+            'close' => $closed ? $default['close'] : $close,
+            'closed' => $closed
+        ];
+    }
+    unset($_SESSION['availability_form']);
+}
+
+if (!function_exists('format_admin_phone')) {
+    function format_admin_phone($value) {
+        $digits = preg_replace('/[^0-9]/', '', (string) $value);
+
+        if (strlen($digits) === 11 && $digits[0] === '1') {
+            $digits = substr($digits, 1);
+        }
+
+        if (strlen($digits) !== 10) {
+            return $value;
+        }
+
+        return sprintf('(%s) %s-%s', substr($digits, 0, 3), substr($digits, 3, 3), substr($digits, 6));
+    }
+}
+
+$business_settings['business_phone_formatted'] = format_admin_phone($business_settings['business_phone']);
+
 // Helper functions
 function format_date($date) {
     if (empty($date)) return 'Never';
@@ -181,27 +452,32 @@ function get_status_badge_class($status) {
                 <div id="business-tab" class="tab-content active">
                     <div class="settings-section">
                         <h3>Business Information</h3>
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <label>Business Name:</label>
-                                <span><?php echo htmlspecialchars(BUSINESS_NAME); ?></span>
+                        <form method="POST" class="settings-form">
+                            <input type="hidden" name="action" value="update_business_info">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                            <div class="settings-form-grid">
+                                <div class="form-group">
+                                    <label for="business_name">Business Name *</label>
+                                    <input type="text" id="business_name" name="business_name" value="<?php echo htmlspecialchars($business_settings['business_name']); ?>" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="business_phone">Phone *</label>
+                                    <input type="tel" id="business_phone" name="business_phone" value="<?php echo htmlspecialchars($business_settings['business_phone_formatted']); ?>" placeholder="(314) 258-3229" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="business_email">Email *</label>
+                                    <input type="email" id="business_email" name="business_email" value="<?php echo htmlspecialchars($business_settings['business_email']); ?>" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="business_address">Address *</label>
+                                    <textarea id="business_address" name="business_address" rows="2" required><?php echo htmlspecialchars($business_settings['business_address']); ?></textarea>
+                                </div>
                             </div>
-                            <div class="info-item">
-                                <label>Phone:</label>
-                                <span><?php echo htmlspecialchars(BUSINESS_PHONE); ?></span>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary">Save Business Info</button>
+                                <p class="settings-footnote">This information appears on the public website and in client communications.</p>
                             </div>
-                            <div class="info-item">
-                                <label>Email:</label>
-                                <span><?php echo htmlspecialchars(ADMIN_EMAIL); ?></span>
-                            </div>
-                            <div class="info-item">
-                                <label>Address:</label>
-                                <span><?php echo htmlspecialchars(BUSINESS_ADDRESS); ?></span>
-                            </div>
-                        </div>
-                        <div class="settings-note">
-                            <p><strong>Note:</strong> To update business information, edit the <code>includes/config.php</code> file.</p>
-                        </div>
+                        </form>
                     </div>
                 </div>
                 
@@ -209,62 +485,109 @@ function get_status_badge_class($status) {
                 <div id="service-area-tab" class="tab-content">
                     <div class="settings-section">
                         <h3>Service Area</h3>
-                        <div class="service-area-info">
-                            <h4>Current Service Area</h4>
-                            <p>Lawrence Jackson Lawn Service proudly serves the St. Louis metropolitan area, including:</p>
-                            <ul>
-                                <li>St. Louis City</li>
-                                <li>St. Louis County</li>
-                                <li>St. Charles County</li>
-                                <li>Jefferson County</li>
-                            </ul>
-                            <p>Service radius: 30 miles from downtown St. Louis</p>
-                        </div>
-                        <div class="settings-note">
-                            <p><strong>Future Enhancement:</strong> Interactive map with radius selector for service area configuration.</p>
+                        <form method="POST" class="settings-form">
+                            <input type="hidden" name="action" value="update_service_area">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                            <div class="settings-form-grid">
+                                <div class="form-group">
+                                    <label for="service_area_headline">Headline *</label>
+                                    <input type="text" id="service_area_headline" name="service_area_headline" value="<?php echo htmlspecialchars($service_area_settings['service_area_headline']); ?>" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="service_area_intro">Introductory Text *</label>
+                                    <textarea id="service_area_intro" name="service_area_intro" rows="2" required><?php echo htmlspecialchars($service_area_settings['service_area_intro']); ?></textarea>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="service_area_locations">Service Locations *</label>
+                                    <select id="service_area_locations" name="service_area_locations[]" multiple size="6" class="multi-select" required>
+                                        <?php foreach ($service_area_location_options as $option): ?>
+                                            <option value="<?php echo htmlspecialchars($option); ?>" <?php echo in_array($option, $service_area_locations, true) ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($option); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <span class="field-hint">Hold Ctrl (Windows) or Command (Mac) to select multiple areas.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="service_area_new_location">Add New Location</label>
+                                    <input type="text" id="service_area_new_location" name="service_area_new_location" value="<?php echo htmlspecialchars($service_area_new_location); ?>" placeholder="e.g., Madison County">
+                                    <span class="field-hint">Optional — add neighborhoods or counties not listed above.</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="service_area_radius">Service Radius *</label>
+                                    <input type="text" id="service_area_radius" name="service_area_radius" value="<?php echo htmlspecialchars($service_area_settings['service_area_radius']); ?>" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="service_area_note">Customer Note</label>
+                                    <textarea id="service_area_note" name="service_area_note" rows="2" placeholder="Share booking tips, turnaround expectations, or special perks."><?php echo htmlspecialchars($service_area_settings['service_area_note']); ?></textarea>
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary">Save Service Area</button>
+                                <p class="settings-footnote">This content appears across the public site and informs clients which neighborhoods you cover.</p>
+                            </div>
+                        </form>
+                        <div class="service-area-preview">
+                            <h4><?php echo htmlspecialchars($service_area_settings['service_area_headline']); ?></h4>
+                            <p><?php echo nl2br(htmlspecialchars($service_area_settings['service_area_intro'])); ?></p>
+                            <?php if (!empty($service_area_locations)): ?>
+                                <ul>
+                                    <?php foreach ($service_area_locations as $location): ?>
+                                        <li><?php echo htmlspecialchars($location); ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <p class="service-radius"><?php echo htmlspecialchars($service_area_settings['service_area_radius']); ?></p>
+                            <?php if (!empty($service_area_settings['service_area_note'])): ?>
+                                <p class="service-note"><strong>Enhancement:</strong> <?php echo htmlspecialchars($service_area_settings['service_area_note']); ?></p>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Availability Tab -->
                 <div id="availability-tab" class="tab-content">
                     <div class="settings-section">
                         <h3>Business Hours</h3>
-                        <div class="business-hours">
-                            <div class="hours-grid">
-                                <div class="hours-day">
-                                    <span class="day-name">Monday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day">
-                                    <span class="day-name">Tuesday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day">
-                                    <span class="day-name">Wednesday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day">
-                                    <span class="day-name">Thursday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day">
-                                    <span class="day-name">Friday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day">
-                                    <span class="day-name">Saturday</span>
-                                    <span class="hours-time">7:00 AM - 7:00 PM</span>
-                                </div>
-                                <div class="hours-day closed">
-                                    <span class="day-name">Sunday</span>
-                                    <span class="hours-time">Closed</span>
-                                </div>
+                        <form method="POST" class="settings-form availability-form">
+                            <input type="hidden" name="action" value="update_availability">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                            <div class="hours-table-wrapper">
+                                <table class="hours-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Day</th>
+                                            <th>Opens</th>
+                                            <th>Closes</th>
+                                            <th class="center">Closed</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($business_hours as $hours): ?>
+                                            <tr>
+                                                <td><?php echo htmlspecialchars($hours['day']); ?></td>
+                                                <td>
+                                                    <input type="time" name="hours[<?php echo htmlspecialchars($hours['day']); ?>][open]" value="<?php echo htmlspecialchars($hours['open']); ?>" <?php echo !empty($hours['closed']) ? 'disabled' : ''; ?>>
+                                                </td>
+                                                <td>
+                                                    <input type="time" name="hours[<?php echo htmlspecialchars($hours['day']); ?>][close]" value="<?php echo htmlspecialchars($hours['close']); ?>" <?php echo !empty($hours['closed']) ? 'disabled' : ''; ?>>
+                                                </td>
+                                                <td class="center">
+                                                    <label class="checkbox-toggle">
+                                                        <input type="checkbox" name="hours[<?php echo htmlspecialchars($hours['day']); ?>][closed]" value="1" <?php echo !empty($hours['closed']) ? 'checked' : ''; ?> onchange="toggleHoursRow(this)">
+                                                        <span></span>
+                                                    </label>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
-                        <div class="settings-note">
-                            <p><strong>Future Enhancement:</strong> Editable schedule with database storage and holiday/blackout dates.</p>
-                        </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary">Save Availability</button>
+                                <p class="settings-footnote">Adjust the hours your crew is available for on-site work. Closing a day removes it from booking options.</p>
+                            </div>
+                        </form>
                     </div>
                 </div>
                 
@@ -272,22 +595,36 @@ function get_status_badge_class($status) {
                 <div id="notifications-tab" class="tab-content">
                     <div class="settings-section">
                         <h3>Notification Settings</h3>
-                        <div class="notification-settings">
-                            <div class="setting-item">
-                                <h4>Email Notifications</h4>
-                                <p>Automated email notifications for appointments, confirmations, and reminders.</p>
-                                <div class="coming-soon">
-                                    <span class="badge">Coming Soon in Phase 9</span>
-                                </div>
+                        <form method="POST" class="settings-form">
+                            <input type="hidden" name="action" value="update_notifications">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                            <div class="settings-toggle-list">
+                                <label class="toggle-item">
+                                    <div class="toggle-info">
+                                        <span class="toggle-title">Email Notifications</span>
+                                        <span class="toggle-description">Send automated emails for booking confirmations, schedule changes, and reminders.</span>
+                                    </div>
+                                    <span class="toggle-control">
+                                        <input type="checkbox" name="notifications_email_enabled" value="1" <?php echo $notification_settings['notifications_email_enabled'] === '1' ? 'checked' : ''; ?>>
+                                        <span class="toggle-slider"></span>
+                                    </span>
+                                </label>
+                                <label class="toggle-item">
+                                    <div class="toggle-info">
+                                        <span class="toggle-title">SMS Notifications <span class="badge badge-soft">Beta</span></span>
+                                        <span class="toggle-description">Enable text messages for appointment reminders and updates. We’ll let you know when carriers approve your number.</span>
+                                    </div>
+                                    <span class="toggle-control">
+                                        <input type="checkbox" name="notifications_sms_enabled" value="1" <?php echo $notification_settings['notifications_sms_enabled'] === '1' ? 'checked' : ''; ?>>
+                                        <span class="toggle-slider"></span>
+                                    </span>
+                                </label>
                             </div>
-                            <div class="setting-item">
-                                <h4>SMS Notifications</h4>
-                                <p>Text message reminders for upcoming appointments.</p>
-                                <div class="coming-soon">
-                                    <span class="badge">Coming Soon</span>
-                                </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary">Save Notification Preferences</button>
+                                <p class="settings-footnote">Email alerts send immediately. SMS alerts will activate automatically once your messaging profile is verified.</p>
                             </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
                 

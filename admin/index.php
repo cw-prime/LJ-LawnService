@@ -114,6 +114,84 @@ function get_status_badge_class($status) {
         default: return 'status-unknown';
     }
 }
+
+function activity_label($type) {
+    switch ($type) {
+        case 'appointment_booked': return 'Appointment booked';
+        case 'appointment_cancelled': return 'Appointment cancelled';
+        case 'appointment_completed': return 'Appointment completed';
+        case 'registration': return 'New registration';
+        case 'payment_received': return 'Payment received';
+        default: return ucfirst(str_replace('_', ' ', $type));
+    }
+}
+
+function activity_details($activity) {
+    $details_raw = $activity['details'] ?? '';
+    $data = json_decode($details_raw, true);
+    $type = $activity['event_type'] ?? '';
+
+    // If not JSON, return as-is
+    if (!is_array($data)) {
+        return htmlspecialchars($details_raw ?: 'No details provided');
+    }
+
+    $parts = [];
+    switch ($type) {
+        case 'appointment_booked':
+            if (!empty($data['appointment_date'])) {
+                $parts[] = 'Scheduled for ' . date('M j, Y', strtotime($data['appointment_date']));
+            }
+            if (!empty($data['service_id'])) {
+                $parts[] = 'Service #' . (int)$data['service_id'];
+            }
+            if (!empty($data['appointment_id'])) {
+                $parts[] = 'Appointment #' . (int)$data['appointment_id'];
+            }
+            break;
+        case 'appointment_cancelled':
+            if (!empty($data['reason'])) {
+                $parts[] = 'Reason: ' . htmlspecialchars($data['reason']);
+            } else {
+                $parts[] = 'Cancelled.';
+            }
+            if (!empty($data['appointment_id'])) {
+                $parts[] = 'Appointment #' . (int)$data['appointment_id'];
+            }
+            break;
+        case 'appointment_completed':
+            $parts[] = 'Marked as completed';
+            if (!empty($data['appointment_id'])) {
+                $parts[] = 'Appointment #' . (int)$data['appointment_id'];
+            }
+            if (isset($data['actual_cost'])) {
+                $parts[] = 'Actual: $' . number_format((float)$data['actual_cost'], 2);
+            }
+            break;
+        case 'payment_received':
+            if (isset($data['amount'])) {
+                $parts[] = 'Amount: $' . number_format((float)$data['amount'], 2);
+            }
+            if (!empty($data['appointment_id'])) {
+                $parts[] = 'Appointment #' . (int)$data['appointment_id'];
+            }
+            break;
+        default:
+            // Fallback: print key/value pairs
+            foreach ($data as $key => $value) {
+                if ($value === '' || $value === null) continue;
+                $label = ucfirst(str_replace('_', ' ', $key));
+                $parts[] = $label . ': ' . htmlspecialchars(is_scalar($value) ? (string)$value : json_encode($value));
+            }
+            break;
+    }
+
+    if (empty($parts)) {
+        return 'No details provided';
+    }
+
+    return implode(' · ', $parts);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -141,7 +219,14 @@ function get_status_badge_class($status) {
             <!-- Statistics Grid -->
             <div class="admin-stats-grid">
                 <div class="admin-stat-card">
-                    <div class="stat-icon">📅</div>
+                    <div class="stat-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M4 9h16M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="9" cy="13" r="1.1" fill="currentColor"/>
+                            <path d="M11 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                     <div class="stat-content">
                         <div class="stat-value"><?php echo $today_stats['total'] ?? 0; ?></div>
                         <div class="stat-label">Today's Appointments</div>
@@ -150,7 +235,12 @@ function get_status_badge_class($status) {
                 </div>
                 
                 <div class="admin-stat-card">
-                    <div class="stat-icon">⏰</div>
+                    <div class="stat-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
                     <div class="stat-content">
                         <div class="stat-value"><?php echo $pending_requests['total'] ?? 0; ?></div>
                         <div class="stat-label">Pending Requests</div>
@@ -159,7 +249,14 @@ function get_status_badge_class($status) {
                 </div>
                 
                 <div class="admin-stat-card">
-                    <div class="stat-icon">👥</div>
+                    <div class="stat-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M8 11c1.657 0 3-1.79 3-4S9.657 3 8 3 5 4.79 5 7s1.343 4 3 4Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M16 11c1.657 0 3-1.79 3-4s-1.343-4-3-4-3 1.79-3 4 1.343 4 3 4Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M3 20c0-2.761 2.686-5 6-5s6 2.239 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M14 15.2c.587-.133 1.205-.2 1.84-.2 3.314 0 6 2.239 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                     <div class="stat-content">
                         <div class="stat-value"><?php echo $total_clients['total'] ?? 0; ?></div>
                         <div class="stat-label">Total Clients</div>
@@ -168,7 +265,11 @@ function get_status_badge_class($status) {
                 </div>
                 
                 <div class="admin-stat-card">
-                    <div class="stat-icon">💰</div>
+                    <div class="stat-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M6 7.5c0-1.38 1.79-2.5 4-2.5h4c2.21 0 4 1.12 4 2.5S16.21 10 14 10H10c-2.21 0-4 1.12-4 2.5S7.79 15 10 15h4c2.21 0 4-1.12 4-2.5M12 5v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                     <div class="stat-content">
                         <div class="stat-value"><?php echo format_currency($monthly_revenue['revenue']); ?></div>
                         <div class="stat-label">Monthly Revenue</div>
@@ -307,20 +408,30 @@ function get_status_badge_class($status) {
                             <div class="activity-item">
                                 <div class="activity-icon">
                                     <?php
-                                    $icon = '📝';
+                                    $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10a2 2 0 0 1 2 2v14H5V5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 8h10m-8-3v2m6-2v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
                                     switch ($activity['event_type']) {
-                                        case 'appointment_booked': $icon = '📅'; break;
-                                        case 'appointment_cancelled': $icon = '❌'; break;
-                                        case 'appointment_completed': $icon = '✅'; break;
-                                        case 'registration': $icon = '👤'; break;
-                                        case 'payment_received': $icon = '💰'; break;
+                                        case 'appointment_booked':
+                                            $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9h16M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="13" r="1.1" fill="currentColor"/><path d="M11 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+                                            break;
+                                        case 'appointment_cancelled':
+                                            $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+                                            break;
+                                        case 'appointment_completed':
+                                            $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                                            break;
+                                        case 'registration':
+                                            $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 19c0-3 2.686-5 6-5s6 2 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+                                            break;
+                                        case 'payment_received':
+                                            $icon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11h6m-6 3h4m4-7.5v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+                                            break;
                                     }
                                     echo $icon;
                                     ?>
                                 </div>
                                 <div class="activity-content">
-                                    <h4><?php echo htmlspecialchars($activity['event_type']); ?></h4>
-                                    <p><?php echo htmlspecialchars($activity['details'] ?? 'No details available'); ?></p>
+                                    <h4><?php echo htmlspecialchars(activity_label($activity['event_type'])); ?></h4>
+                                    <p><?php echo activity_details($activity); ?></p>
                                     <div class="activity-meta">
                                         <?php if (!empty($activity['first_name'])): ?>
                                             <span>by <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?></span>

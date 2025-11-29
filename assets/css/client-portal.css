@@ -786,11 +786,99 @@
 
 .appointment-cards {
     display: grid;
+    grid-template-columns: 1fr;
     gap: var(--space-lg);
 }
 
-.appointment-cards .appointment-card {
-    margin-bottom: 0;
+.appointment-card {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-subtle);
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.appointment-header {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--border-radius-md);
+    background: var(--color-light-gray);
+    display: grid;
+    place-items: center;
+    color: var(--color-primary-green);
+    flex-shrink: 0;
+}
+
+.service-icon svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
+.appointment-details h3 {
+    margin: 0 0 var(--space-xs);
+    color: var(--color-dark-gray);
+    font-size: var(--text-h4);
+}
+
+.appointment-details .date-time {
+    color: var(--color-dark-gray);
+    font-weight: var(--font-medium);
+    margin-bottom: var(--space-xs);
+}
+
+.appointment-details .address,
+.appointment-details .cost {
+    color: var(--color-medium-gray);
+    font-size: var(--text-small);
+}
+
+.appointment-status .badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: var(--border-radius-full);
+    font-size: var(--text-caption);
+    text-transform: capitalize;
+}
+
+.appointment-notes {
+    background: var(--color-light-gray);
+    border-radius: var(--border-radius-md);
+    padding: var(--space-md);
+    color: var(--color-dark-gray);
+}
+
+.appointment-notes h4 {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-small);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.appointment-notes p {
+    margin: 0;
+    color: var(--color-medium-gray);
+}
+
+.appointment-actions {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    border-top: 1px solid var(--color-light-gray);
+    padding-top: var(--space-sm);
+}
+
+.appointment-actions .btn {
+    min-width: 120px;
 }
 
 /* Properties Page */
@@ -1164,7 +1252,18 @@
 }
 
 .client-nav-icon {
-    font-size: 18px;
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary-green);
+}
+
+.client-nav-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
 }
 
 .client-nav-text {

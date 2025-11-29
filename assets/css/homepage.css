@@ -11,13 +11,14 @@
    =================================== */
 
 .hero {
-  min-height: 100vh;
+  min-height: 80vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background-image: url('../images/placeholder-hero.jpg');
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   text-align: center;
   color: var(--color-white);
   padding: var(--space-xl) var(--space-md);
@@ -26,17 +27,11 @@
 }
 
 /* Apply parallax effect only on desktop for performance */
-@media (min-width: 768px) {
-  .hero {
-    background-attachment: fixed;
-  }
-}
-
 .hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(45, 80, 22, 0.8) 0%, rgba(45, 80, 22, 0.6) 100%);
+  background: linear-gradient(180deg, rgba(45, 80, 22, 0.7) 0%, rgba(45, 80, 22, 0.45) 55%, rgba(45, 80, 22, 0.15) 100%);
   z-index: 1;
 }
 
@@ -423,22 +418,31 @@
 
 .before-after-labels {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  right: var(--space-sm);
   display: flex;
   justify-content: space-between;
-  padding: var(--space-sm);
+  align-items: flex-start;
   pointer-events: none;
 }
 
 .before-after-label {
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 0.6);
   color: var(--color-white);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--border-radius-sm);
   font-size: var(--text-small);
   font-weight: var(--font-medium);
+}
+
+.before-label {
+  align-self: flex-start;
+}
+
+.after-label {
+  margin-left: auto;
+  align-self: flex-start;
 }
 
 .neighborhood-caption {
