@@ -1767,7 +1767,6 @@ body.modal-open {
 .jobs-details p.small-text {
   font-size: 13px;
   font-weight: var(--font-regular);
-  color: var(--color-medium-gray);
 }
 
 .jobs-details h3 {
