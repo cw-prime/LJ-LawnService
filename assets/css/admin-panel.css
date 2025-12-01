@@ -636,40 +636,6 @@ input[type="submit"]:disabled {
   border-color: var(--color-primary-green);
 }
 
-/* Bootstrap Pagination Wrapper */
-.pagination-wrapper {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-  width: 100% !important;
-  text-align: center !important;
-}
-
-.pagination-wrapper .pagination {
-  margin: 0 auto !important;
-  justify-content: center !important;
-  display: flex !important;
-}
-
-nav.pagination-wrapper .pagination {
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
-
-ul.pagination {
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
-
-.pagination-info {
-  text-align: center !important;
-  color: var(--color-dark-gray);
-  font-size: var(--text-small);
-  width: 100% !important;
-}
-
 /* Mobile Responsive */
 @media (max-width: 1024px) {
   .admin-sidebar {
