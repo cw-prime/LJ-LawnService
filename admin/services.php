@@ -220,10 +220,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch all services
+// Pagination parameters
+$page = sanitize_int($_GET['page'] ?? 1);
+$per_page = 10;
+$page = max(1, $page);
+$offset = ($page - 1) * $per_page;
+
+// Get total count for pagination
+$total_services = (int)(fetch_one("SELECT COUNT(*) as count FROM services", [])['count'] ?? 0);
+$total_pages = (int)max(1, ceil($total_services / $per_page));
+
+// Bounds check
+if ($page > $total_pages) {
+    $page = $total_pages;
+    $offset = ($page - 1) * $per_page;
+}
+
+// Fetch services with pagination
 $services = fetch_all(
-    "SELECT * FROM services ORDER BY display_order ASC, name ASC",
-    []
+    "SELECT * FROM services ORDER BY display_order ASC, name ASC LIMIT ? OFFSET ?",
+    [$per_page, $offset]
 );
 
 // Get maximum display order for new services
@@ -333,15 +349,66 @@ function get_status_badge_class($active) {
                             </article>
                         <?php endforeach; ?>
                     </div>
-                    
+
                     <div class="reorder-info">
                         <p><strong>Tip:</strong> Drag and drop services to reorder them. The order affects how services appear on the public site and booking form.</p>
                     </div>
+
+                    <!-- Pagination -->
+                    <?php if ($total_services > $per_page): ?>
+                        <nav aria-label="Services pagination" class="pagination-wrapper" style="margin-top: 2rem;">
+                            <ul class="pagination">
+                                <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>">
+                                    <a class="page-link" href="<?php echo $page > 1 ? '?page=' . ($page - 1) : '#'; ?>" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+
+                                <?php
+                                // Show page numbers with ellipsis for large page counts
+                                if ($total_pages <= 7) {
+                                    // Show all pages
+                                    for ($i = 1; $i <= $total_pages; $i++) {
+                                        $active = $i === $page ? 'active' : '';
+                                        echo '<li class="page-item ' . $active . '"><a class="page-link" href="?page=' . $i . '">' . $i . '</a></li>';
+                                    }
+                                } else {
+                                    // Show first page
+                                    echo '<li class="page-item"><a class="page-link" href="?page=1">1</a></li>';
+                                    if ($page > 3) {
+                                        echo '<li class="page-item disabled"><span class="page-link">…</span></li>';
+                                    }
+
+                                    // Show pages around current page
+                                    for ($i = max(2, $page - 1); $i <= min($total_pages - 1, $page + 1); $i++) {
+                                        $active = $i === $page ? 'active' : '';
+                                        echo '<li class="page-item ' . $active . '"><a class="page-link" href="?page=' . $i . '">' . $i . '</a></li>';
+                                    }
+
+                                    // Show last page
+                                    if ($page < $total_pages - 2) {
+                                        echo '<li class="page-item disabled"><span class="page-link">…</span></li>';
+                                    }
+                                    echo '<li class="page-item"><a class="page-link" href="?page=' . $total_pages . '">' . $total_pages . '</a></li>';
+                                }
+                                ?>
+
+                                <li class="page-item <?php echo $page >= $total_pages ? 'disabled' : ''; ?>">
+                                    <a class="page-link" href="<?php echo $page < $total_pages ? '?page=' . ($page + 1) : '#'; ?>" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            <div class="pagination-info">
+                                Showing <?php echo min($offset + 1, $total_services); ?>-<?php echo min($offset + $per_page, $total_services); ?> of <?php echo $total_services; ?> services
+                            </div>
+                        </nav>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
     </div>
-    
+
     <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
     
     <!-- Add Service Modal (Bootstrap) -->

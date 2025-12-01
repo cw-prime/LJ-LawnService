@@ -52,15 +52,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Pagination parameters
+$page = sanitize_int($_GET['page'] ?? 1);
+$per_page = 10;
+$page = max(1, $page);
+$offset = ($page - 1) * $per_page;
+
+// Build WHERE clause
 $params = [];
-$sql = "SELECT * FROM job_applications";
+$where = "";
 if ($status_filter === 'active') {
-    $sql .= " WHERE status != 'archived'";
+    $where = " WHERE status != 'archived'";
 } elseif ($status_filter !== 'all') {
-    $sql .= " WHERE status = ?";
+    $where = " WHERE status = ?";
     $params[] = $status_filter;
 }
-$sql .= " ORDER BY created_at DESC";
+
+// Get total count for pagination
+$count_sql = "SELECT COUNT(*) as count FROM job_applications" . $where;
+$total_apps = (int)(fetch_one($count_sql, $params)['count'] ?? 0);
+$total_pages = (int)max(1, ceil($total_apps / $per_page));
+
+// Bounds check
+if ($page > $total_pages) {
+    $page = $total_pages;
+    $offset = ($page - 1) * $per_page;
+}
+
+// Fetch applications with pagination
+$sql = "SELECT * FROM job_applications" . $where . " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+$params[] = $per_page;
+$params[] = $offset;
 $apps = fetch_all($sql, $params);
 
 function badge_class($status) {
@@ -203,6 +225,57 @@ function badge_class($status) {
                 </div>
             <?php endforeach; ?>
         </div>
+
+        <!-- Pagination -->
+        <?php if ($total_apps > $per_page): ?>
+            <nav aria-label="Job applications pagination" class="pagination-wrapper" style="margin-top: 2rem;">
+                <ul class="pagination">
+                    <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>">
+                        <a class="page-link" href="<?php echo $page > 1 ? '?page=' . ($page - 1) . '&status=' . urlencode($status_filter) : '#'; ?>" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    <?php
+                    // Show page numbers with ellipsis for large page counts
+                    if ($total_pages <= 7) {
+                        // Show all pages
+                        for ($i = 1; $i <= $total_pages; $i++) {
+                            $active = $i === $page ? 'active' : '';
+                            echo '<li class="page-item ' . $active . '"><a class="page-link" href="?page=' . $i . '&status=' . urlencode($status_filter) . '">' . $i . '</a></li>';
+                        }
+                    } else {
+                        // Show first page
+                        echo '<li class="page-item"><a class="page-link" href="?page=1&status=' . urlencode($status_filter) . '">1</a></li>';
+                        if ($page > 3) {
+                            echo '<li class="page-item disabled"><span class="page-link">…</span></li>';
+                        }
+
+                        // Show pages around current page
+                        for ($i = max(2, $page - 1); $i <= min($total_pages - 1, $page + 1); $i++) {
+                            $active = $i === $page ? 'active' : '';
+                            echo '<li class="page-item ' . $active . '"><a class="page-link" href="?page=' . $i . '&status=' . urlencode($status_filter) . '">' . $i . '</a></li>';
+                        }
+
+                        // Show last page
+                        if ($page < $total_pages - 2) {
+                            echo '<li class="page-item disabled"><span class="page-link">…</span></li>';
+                        }
+                        echo '<li class="page-item"><a class="page-link" href="?page=' . $total_pages . '&status=' . urlencode($status_filter) . '">' . $total_pages . '</a></li>';
+                    }
+                    ?>
+
+                    <li class="page-item <?php echo $page >= $total_pages ? 'disabled' : ''; ?>">
+                        <a class="page-link" href="<?php echo $page < $total_pages ? '?page=' . ($page + 1) . '&status=' . urlencode($status_filter) : '#'; ?>" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="pagination-info">
+                    Showing <?php echo min($offset + 1, $total_apps); ?>-<?php echo min($offset + $per_page, $total_apps); ?> of <?php echo $total_apps; ?> applications
+                </div>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 
