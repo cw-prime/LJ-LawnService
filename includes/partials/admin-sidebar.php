@@ -26,6 +26,7 @@ $active_map = [
     'reports.php' => 'reports',
     'settings.php' => 'settings',
     'home-content.php' => 'home_content',
+    'careers-content.php' => 'careers_content',
     'jobs.php' => 'jobs'
 ];
 
@@ -59,6 +60,16 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
     </div>
     
     <nav class="sidebar-nav" role="navigation" aria-label="Admin navigation">
+        <a href="/" class="nav-item" target="_blank" aria-label="View homepage in new tab">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </span>
+            <span class="nav-label">View Homepage</span>
+        </a>
+
         <a href="/admin/index.php" class="nav-item <?php echo $active_section === 'dashboard' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'dashboard' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -70,7 +81,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Dashboard</span>
         </a>
-        
+
         <a href="/admin/appointments.php" class="nav-item <?php echo $active_section === 'appointments' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'appointments' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -127,16 +138,30 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             <span class="nav-label">Home Content</span>
         </a>
 
-        <a href="/admin/jobs.php" class="nav-item <?php echo $active_section === 'jobs' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'jobs' ? 'page' : 'false'; ?>">
-            <span class="nav-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7 7V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1"/>
-                    <rect x="4" y="7" width="16" height="13" rx="2"/>
-                    <path d="M9 12h6"/>
+        <!-- Careers Expandable Section -->
+        <div class="nav-item-expandable <?php echo (in_array($active_section, ['careers_content', 'jobs'])) ? 'expanded' : ''; ?>">
+            <button class="nav-item nav-toggle" aria-expanded="<?php echo (in_array($active_section, ['careers_content', 'jobs'])) ? 'true' : 'false'; ?>">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="7" width="16" height="13" rx="2"/>
+                        <path d="M8 11h8M8 14h5"/>
+                        <path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                </span>
+                <span class="nav-label">Careers</span>
+                <svg class="nav-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
-            </span>
-            <span class="nav-label">Job Applicants</span>
-        </a>
+            </button>
+            <div class="nav-submenu">
+                <a href="/admin/careers-content.php" class="nav-subitem <?php echo $active_section === 'careers_content' ? 'active' : ''; ?>">
+                    <span class="nav-label">Open Positions</span>
+                </a>
+                <a href="/admin/jobs.php" class="nav-subitem <?php echo $active_section === 'jobs' ? 'active' : ''; ?>">
+                    <span class="nav-label">Job Applicants</span>
+                </a>
+            </div>
+        </div>
         
         <a href="/admin/settings.php" class="nav-item <?php echo $active_section === 'settings' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'settings' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
@@ -166,3 +191,89 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
 
 <!-- Mobile overlay for sidebar -->
 <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<style>
+.nav-item-expandable {
+    position: relative;
+}
+
+.nav-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+}
+
+.nav-arrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    transition: transform 0.3s ease;
+}
+
+.nav-item-expandable.expanded .nav-arrow {
+    transform: translateY(-50%) rotate(0deg);
+}
+
+.nav-submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.nav-item-expandable.expanded .nav-submenu {
+    max-height: 200px;
+}
+
+.nav-subitem {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 12px 52px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.nav-subitem:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.nav-subitem.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-weight: 600;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle expandable nav items
+    const toggleButtons = document.querySelectorAll('.nav-toggle');
+
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const parent = this.closest('.nav-item-expandable');
+            const isExpanded = parent.classList.contains('expanded');
+
+            // Close all other expanded items
+            document.querySelectorAll('.nav-item-expandable').forEach(item => {
+                item.classList.remove('expanded');
+                item.querySelector('.nav-toggle').setAttribute('aria-expanded', 'false');
+            });
+
+            // Toggle current item
+            if (!isExpanded) {
+                parent.classList.add('expanded');
+                this.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+});
+</script>
