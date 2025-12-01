@@ -81,6 +81,17 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             <span class="nav-label">Dashboard</span>
         </a>
 
+        <a href="/admin/home-content.php" class="nav-item <?php echo $active_section === 'home_content' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'home_content' ? 'page' : 'false'; ?>">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="5" width="16" height="12" rx="2"/>
+                    <circle cx="9" cy="10" r="1.3"/>
+                    <path d="M5.5 15.5 10 12l4 3 2.5-1.5 2.5 2"/>
+                </svg>
+            </span>
+            <span class="nav-label">Home Content</span>
+        </a>
+
         <a href="/admin/appointments.php" class="nav-item <?php echo $active_section === 'appointments' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'appointments' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -92,7 +103,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Appointments</span>
         </a>
-        
+
         <a href="/admin/clients.php" class="nav-item <?php echo $active_section === 'clients' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'clients' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +115,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Clients</span>
         </a>
-        
+
         <a href="/admin/services.php" class="nav-item <?php echo $active_section === 'services' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'services' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -114,7 +125,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Services</span>
         </a>
-        
+
         <a href="/admin/reports.php" class="nav-item <?php echo $active_section === 'reports' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'reports' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -124,17 +135,6 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
                 </svg>
             </span>
             <span class="nav-label">Reports</span>
-        </a>
-        
-        <a href="/admin/home-content.php" class="nav-item <?php echo $active_section === 'home_content' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'home_content' ? 'page' : 'false'; ?>">
-            <span class="nav-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="5" width="16" height="12" rx="2"/>
-                    <circle cx="9" cy="10" r="1.3"/>
-                    <path d="M5.5 15.5 10 12l4 3 2.5-1.5 2.5 2"/>
-                </svg>
-            </span>
-            <span class="nav-label">Home Content</span>
         </a>
 
         <!-- Careers Expandable Section -->
