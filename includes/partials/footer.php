@@ -162,12 +162,30 @@ $current_year = date('Y');
     </div>
 </footer>
 
+<!-- Mobile Menu JavaScript -->
+<script src="<?php echo BASE_URL; ?>/assets/js/mobile-menu.js"></script>
+<script>
+    // Initialize mobile menu when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MobileMenu) {
+                window.MobileMenu.init();
+            }
+        });
+    } else {
+        // DOM already loaded
+        if (window.MobileMenu) {
+            window.MobileMenu.init();
+        }
+    }
+</script>
+
 <!-- Tawk.to Live Chat Widget -->
 <?php if (defined('TAWK_TO_WIDGET_ID') && !empty(TAWK_TO_WIDGET_ID)): ?>
 <script type="text/javascript">
     var Tawk_API = Tawk_API || {};
     var Tawk_LoadStart = new Date();
-    
+
     <?php if (function_exists('is_logged_in') && is_logged_in()): ?>
     // Set visitor information if user is logged in
     <?php
@@ -180,7 +198,7 @@ $current_year = date('Y');
     };
     <?php endif; ?>
     <?php endif; ?>
-    
+
     (function() {
         var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
         s1.async = true;
