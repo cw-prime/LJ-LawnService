@@ -35,14 +35,22 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
 
 <aside class="admin-sidebar">
     <div class="sidebar-header">
+        <a href="/" class="view-homepage-link" target="_blank" aria-label="View homepage in new tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>View Homepage</span>
+        </a>
+
         <div class="logo">
             <h3>LJ Lawn Service</h3>
             <span class="logo-subtitle">Admin Panel</span>
         </div>
-        
+
         <div class="user-info">
             <div class="avatar">
-                <?php 
+                <?php
                 $initials = '';
                 if (!empty($admin_user['first_name']) && !empty($admin_user['last_name'])) {
                     $initials = strtoupper(substr($admin_user['first_name'], 0, 1) . substr($admin_user['last_name'], 0, 1));
@@ -58,17 +66,8 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </div>
         </div>
     </div>
-    
+
     <nav class="sidebar-nav" role="navigation" aria-label="Admin navigation">
-        <a href="/" class="nav-item" target="_blank" aria-label="View homepage in new tab">
-            <span class="nav-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    <polyline points="9 22 9 12 15 12 15 22"/>
-                </svg>
-            </span>
-            <span class="nav-label">View Homepage</span>
-        </a>
 
         <a href="/admin/index.php" class="nav-item <?php echo $active_section === 'dashboard' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'dashboard' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
@@ -193,6 +192,34 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
 <div class="sidebar-overlay" onclick="closeSidebar()"></div>
 
 <style>
+.view-homepage-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.view-homepage-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    text-decoration: none;
+    transform: translateX(2px);
+}
+
+.view-homepage-link svg {
+    flex-shrink: 0;
+}
+
 .nav-item-expandable {
     position: relative;
 }
