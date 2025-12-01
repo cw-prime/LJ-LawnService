@@ -92,18 +92,6 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             <span class="nav-label">Home Content</span>
         </a>
 
-        <a href="/admin/appointments.php" class="nav-item <?php echo $active_section === 'appointments' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'appointments' ? 'page' : 'false'; ?>">
-            <span class="nav-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="5" width="16" height="15" rx="2"/>
-                    <path d="M4 9h16M9 3v4m6-4v4"/>
-                    <circle cx="9" cy="13" r="1.1" fill="currentColor"/>
-                    <path d="M11 17h5"/>
-                </svg>
-            </span>
-            <span class="nav-label">Appointments</span>
-        </a>
-
         <a href="/admin/clients.php" class="nav-item <?php echo $active_section === 'clients' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'clients' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -114,6 +102,18 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
                 </svg>
             </span>
             <span class="nav-label">Clients</span>
+        </a>
+
+        <a href="/admin/appointments.php" class="nav-item <?php echo $active_section === 'appointments' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'appointments' ? 'page' : 'false'; ?>">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="5" width="16" height="15" rx="2"/>
+                    <path d="M4 9h16M9 3v4m6-4v4"/>
+                    <circle cx="9" cy="13" r="1.1" fill="currentColor"/>
+                    <path d="M11 17h5"/>
+                </svg>
+            </span>
+            <span class="nav-label">Appointments</span>
         </a>
 
         <a href="/admin/services.php" class="nav-item <?php echo $active_section === 'services' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'services' ? 'page' : 'false'; ?>">
