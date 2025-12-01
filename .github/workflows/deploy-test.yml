@@ -1,0 +1,48 @@
+name: Deploy to Test Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          # Optional: add known host to avoid prompt
+          if [ -n "${{ secrets.SSH_KNOWN_HOST }}" ]; then
+            echo "${{ secrets.SSH_KNOWN_HOST }}" >> ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+          fi
+
+      - name: Deploy via rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_TARGET_DIR: ${{ secrets.SSH_TARGET_DIR }}
+        run: |
+          RSYNC_PORT="${SSH_PORT:-22}"
+          rsync -az --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude 'vendor' \
+            -e "ssh -p ${RSYNC_PORT} -o StrictHostKeyChecking=yes" \
+            ./ "${SSH_USER}"@"${SSH_HOST}":"${SSH_TARGET_DIR}/"
+
+      - name: Run post-deploy commands
+        if: ${{ success() && env.POST_DEPLOY_CMD != '' }}
+        run: ssh -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}"@"${{ secrets.SSH_HOST }}" "${{ env.POST_DEPLOY_CMD }}"
+        env:
+          POST_DEPLOY_CMD: ${{ secrets.POST_DEPLOY_CMD }}
