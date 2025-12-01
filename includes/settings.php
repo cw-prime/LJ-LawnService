@@ -135,3 +135,29 @@ if (!function_exists('get_settings')) {
         return $results;
     }
 }
+
+if (!function_exists('save_settings')) {
+    /**
+     * Save multiple settings at once
+     *
+     * @param array $settings Associative array of key => value pairs to save
+     * @return bool True on success, false on failure
+     */
+    function save_settings(array $settings) {
+        ensure_settings_table();
+
+        if (empty($settings)) {
+            return true;
+        }
+
+        try {
+            foreach ($settings as $key => $value) {
+                set_setting($key, $value);
+            }
+            return true;
+        } catch (Exception $e) {
+            error_log('Error saving settings: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
