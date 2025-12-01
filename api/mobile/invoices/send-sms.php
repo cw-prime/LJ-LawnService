@@ -31,7 +31,7 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             i.*,
-            u.name as client_name,
+            CONCAT(u.first_name, ' ', u.last_name) as client_name,
             u.phone as client_phone,
             u.email as client_email,
             a.id as appointment_id

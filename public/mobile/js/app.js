@@ -307,15 +307,15 @@ const App = {
                 </div>
                 <div class="job-card-info">
                     <div class="job-card-info-item">
-                        <span class="icon">🏡</span>
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-map-pin"></use></svg>
                         <span>${job.property_address}, ${job.property_city}</span>
                     </div>
                     <div class="job-card-info-item">
-                        <span class="icon">🔧</span>
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-scissors"></use></svg>
                         <span>${job.service_name}</span>
                     </div>
                     <div class="job-card-info-item">
-                        <span class="icon">🕐</span>
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-clock"></use></svg>
                         <span>${Utils.formatTime(job.scheduled_time)}</span>
                     </div>
                 </div>
@@ -358,48 +358,109 @@ const App = {
         const content = document.getElementById('job-details-content');
         content.innerHTML = `
             <div class="job-detail-card">
-                <h3>Client Information</h3>
-                <p><strong>Name:</strong> ${job.client.name}</p>
-                <p><strong>Phone:</strong> ${Utils.formatPhone(job.client.phone)}</p>
-                <p><strong>Email:</strong> ${job.client.email}</p>
+                <div class="detail-card-header">
+                    <svg class="icon icon-lg icon-primary" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-user"></use></svg>
+                    <h3>Client Information</h3>
+                </div>
+                <div class="detail-card-content">
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-user"></use></svg>
+                        <span><strong>Name:</strong> ${job.client.name}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-phone"></use></svg>
+                        <span><strong>Phone:</strong> ${Utils.formatPhone(job.client.phone)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-mail"></use></svg>
+                        <span><strong>Email:</strong> ${job.client.email}</span>
+                    </div>
+                </div>
             </div>
 
             <div class="job-detail-card">
-                <h3>Service Details</h3>
-                <p><strong>Service:</strong> ${job.service.name}</p>
-                <p><strong>Description:</strong> ${job.service.description || 'N/A'}</p>
-                <p><strong>Price:</strong> ${Utils.formatCurrency(job.service.price)}</p>
-                <p><strong>Estimated Duration:</strong> ${Utils.formatDuration(job.service.duration_minutes)}</p>
+                <div class="detail-card-header">
+                    <svg class="icon icon-lg icon-primary" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-scissors"></use></svg>
+                    <h3>Service Details</h3>
+                </div>
+                <div class="detail-card-content">
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-scissors"></use></svg>
+                        <span><strong>Service:</strong> ${job.service.name}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
+                        <span><strong>Description:</strong> ${job.service.description || 'N/A'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-dollar-sign"></use></svg>
+                        <span><strong>Price:</strong> ${Utils.formatCurrency(job.service.price)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-clock"></use></svg>
+                        <span><strong>Estimated Duration:</strong> ${Utils.formatDuration(job.service.duration_minutes)}</span>
+                    </div>
+                </div>
             </div>
 
             <div class="job-detail-card">
-                <h3>Property</h3>
-                <p><strong>Address:</strong> ${job.property.address}</p>
-                <p><strong>City:</strong> ${job.property.city}, ${job.property.state} ${job.property.zip}</p>
-                ${job.appointment.special_instructions ? `<p><strong>Special Instructions:</strong> ${job.appointment.special_instructions}</p>` : ''}
+                <div class="detail-card-header">
+                    <svg class="icon icon-lg icon-primary" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-map-pin"></use></svg>
+                    <h3>Property</h3>
+                </div>
+                <div class="detail-card-content">
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-map-pin"></use></svg>
+                        <span><strong>Address:</strong> ${job.property.address}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-map-pin"></use></svg>
+                        <span><strong>City:</strong> ${job.property.city}, ${job.property.state} ${job.property.zip}</span>
+                    </div>
+                    ${job.appointment.special_instructions ? `
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
+                        <span><strong>Special Instructions:</strong> ${job.appointment.special_instructions}</span>
+                    </div>
+                    ` : ''}
+                </div>
             </div>
 
             <div class="job-detail-card">
-                <h3>Appointment</h3>
-                <p><strong>Date:</strong> ${Utils.formatDate(job.appointment.scheduled_date)}</p>
-                <p><strong>Time:</strong> ${Utils.formatTime(job.appointment.scheduled_time)}</p>
-                <p><strong>Status:</strong> <span class="job-card-status ${job.appointment.status}">${job.appointment.status.replace('_', ' ')}</span></p>
+                <div class="detail-card-header">
+                    <svg class="icon icon-lg icon-primary" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-calendar"></use></svg>
+                    <h3>Appointment</h3>
+                </div>
+                <div class="detail-card-content">
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-calendar"></use></svg>
+                        <span><strong>Date:</strong> ${Utils.formatDate(job.appointment.scheduled_date)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-clock"></use></svg>
+                        <span><strong>Time:</strong> ${Utils.formatTime(job.appointment.scheduled_time)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <svg class="icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-check-circle"></use></svg>
+                        <span><strong>Status:</strong> <span class="job-card-status ${job.appointment.status}">${job.appointment.status.replace('_', ' ')}</span></span>
+                    </div>
+                </div>
             </div>
 
             <div class="actions">
                 ${!job.appointment.check_in_time ? `
                     <button class="btn btn-primary btn-block" onclick="App.startNavigation(${job.id})">
-                        <span class="icon">🧭</span>
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-navigation"></use></svg>
                         <span>Navigate to Job</span>
                     </button>
                 ` : job.appointment.status !== 'completed' ? `
                     <button class="btn btn-primary btn-block" onclick="App.continueJob(${job.id})">
-                        <span class="icon">▶️</span>
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-play"></use></svg>
                         <span>Continue Job</span>
                     </button>
                 ` : `
                     <div class="success-message">
-                        <span class="icon">✓</span>
+                        <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-check-circle"></use></svg>
                         <span>Job Completed</span>
                     </div>
                 `}
@@ -500,10 +561,11 @@ const App = {
                 this.currentJob.property.longitude
             );
 
-            document.getElementById('distance-value').textContent = Math.round(distance);
+            // Format distance nicely (1 decimal for miles)
+            document.getElementById('distance-value').textContent = distance.toFixed(1);
 
-            // Auto check-in if within 200 meters
-            if (distance <= 200 && !this.currentJob.appointment.check_in_time) {
+            // Auto check-in if within 0.12 miles (~200 meters)
+            if (distance <= 0.12 && !this.currentJob.appointment.check_in_time) {
                 this.autoCheckIn(latitude, longitude, position.accuracy);
             }
         }
@@ -621,10 +683,10 @@ const App = {
                 this.currentJob.property.longitude
             );
 
-            document.getElementById('checkin-distance').textContent = Math.round(distance);
+            document.getElementById('checkin-distance').textContent = distance.toFixed(1);
 
-            // Auto check-in if within 200 meters
-            if (distance <= 200) {
+            // Auto check-in if within 0.12 miles (~200 meters)
+            if (distance <= 0.12) {
                 this.autoCheckIn(position.latitude, position.longitude, position.accuracy);
             } else {
                 // Keep checking
@@ -1023,10 +1085,16 @@ const App = {
                     <div class="invoice-amount">${Utils.formatCurrency(invoice.balance_due)}</div>
                     <div class="invoice-actions">
                         <button class="btn btn-small btn-secondary" onclick="Utils.callPhone('${invoice.client_phone}')">
-                            📞 Call
+                            <svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-phone"></use></svg>
+                            Call
                         </button>
                         <button class="btn btn-small btn-secondary" onclick="Utils.sendSMS('${invoice.client_phone}')">
-                            💬 Text
+                            <svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-message-square"></use></svg>
+                            Text
+                        </button>
+                        <button class="btn btn-small btn-secondary" onclick="Utils.sendEmail('${invoice.client_email}')">
+                            <svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-mail"></use></svg>
+                            Email
                         </button>
                     </div>
                 </div>

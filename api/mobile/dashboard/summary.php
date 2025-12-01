@@ -45,9 +45,9 @@ try {
             COUNT(*) as total,
             SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
             SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress,
-            SUM(CASE WHEN status = 'scheduled' THEN 1 ELSE 0 END) as pending
+            SUM(CASE WHEN status = 'confirmed' OR status = 'pending' THEN 1 ELSE 0 END) as pending
         FROM appointments
-        WHERE scheduled_date = ?
+        WHERE appointment_date = ?
     ");
 
     $stmt->execute([$date]);
@@ -56,13 +56,13 @@ try {
     // Get revenue statistics
     $stmt = $pdo->prepare("
         SELECT
-            COALESCE(SUM(s.price), 0) as total_revenue,
+            COALESCE(SUM(s.base_price), 0) as total_revenue,
             COALESCE(SUM(CASE WHEN i.payment_status = 'paid' THEN i.total_amount ELSE 0 END), 0) as collected_revenue,
-            COALESCE(SUM(CASE WHEN i.payment_status != 'paid' OR i.id IS NULL THEN s.price ELSE 0 END), 0) as pending_revenue
+            COALESCE(SUM(CASE WHEN i.payment_status != 'paid' OR i.id IS NULL THEN s.base_price ELSE 0 END), 0) as pending_revenue
         FROM appointments a
         INNER JOIN services s ON a.service_id = s.id
         LEFT JOIN invoices i ON a.id = i.appointment_id
-        WHERE a.scheduled_date = ?
+        WHERE a.appointment_date = ?
     ");
 
     $stmt->execute([$date]);
@@ -72,7 +72,7 @@ try {
     $stmt = $pdo->prepare("
         SELECT COALESCE(SUM(actual_duration_minutes), 0) as total_minutes
         FROM appointments
-        WHERE scheduled_date = ? AND status = 'completed'
+        WHERE appointment_date = ? AND status = 'completed'
     ");
 
     $stmt->execute([$date]);
@@ -84,7 +84,7 @@ try {
         SELECT COUNT(*) as photo_count
         FROM job_photos jp
         INNER JOIN appointments a ON jp.appointment_id = a.id
-        WHERE a.scheduled_date = ?
+        WHERE a.appointment_date = ?
     ");
 
     $stmt->execute([$date]);

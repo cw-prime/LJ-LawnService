@@ -77,8 +77,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Hero Section -->
         <section class="hero" style="<?php if (($homepage_settings['hero_media_type'] ?? 'image') !== 'video') { echo 'background-image: url(' . '\'' . htmlspecialchars($homepage_settings['hero_image_url']) . '\'' . ');'; } ?>">
             <?php if (($homepage_settings['hero_media_type'] ?? 'image') === 'video' && !empty($homepage_settings['hero_video_url'])): ?>
-                <video class="hero-video" src="<?php echo htmlspecialchars($homepage_settings['hero_video_url']); ?>"
-                    poster="<?php echo htmlspecialchars($homepage_settings['hero_image_url']); ?>" autoplay muted loop playsinline></video>
+                <?php
+                // Ensure video URL is properly formatted (handle both relative and absolute URLs)
+                $video_url = $homepage_settings['hero_video_url'];
+                if (strpos($video_url, 'http') !== 0 && strpos($video_url, '/') === 0) {
+                    $video_url = BASE_URL . $video_url;
+                }
+                ?>
+                <video class="hero-video"
+                    poster="<?php echo htmlspecialchars($homepage_settings['hero_image_url']); ?>"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="auto">
+                    <source src="<?php echo htmlspecialchars($video_url); ?>" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
             <?php endif; ?>
             <div class="hero-content">
                 <h1>Transform Your St. Louis Lawn</h1>
@@ -363,68 +378,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </section>
     </main>
-    <section class="careers-section" id="careers">
-        <div class="container">
-            <div class="careers-content">
-                <div class="careers-copy">
-                    <h2>Join Our Crew</h2>
-                    <p>We’re growing and looking for dependable lawn pros. Great pay, consistent routes, and supportive team culture.</p>
-                    <ul class="careers-perks">
-                        <li>Competitive pay + tips</li>
-                        <li>Reliable schedules (seasonal + full-time)</li>
-                        <li>Modern equipment and training</li>
-                    </ul>
-                </div>
-                <div class="careers-form-card">
-                    <h3>Apply Now</h3>
-                    <?php if (!empty($_GET['applied'])): ?>
-                        <div class="alert alert-success">Thanks! Your application was received.</div>
-                    <?php endif; ?>
-                    <form action="/apply-career.php" method="POST" class="careers-form">
-                        <div class="form-group">
-                            <label for="full_name">Full Name *</label>
-                            <input type="text" id="full_name" name="full_name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="email">Email *</label>
-                            <input type="email" id="email" name="email" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="phone">Phone *</label>
-                            <input type="tel" id="phone" name="phone" required placeholder="314-555-0100">
-                        </div>
-                        <div class="form-group">
-                            <label for="role">Role *</label>
-                            <select id="role" name="role" required>
-                                <option value="">Select a role</option>
-                                <option value="Lawn Technician">Lawn Technician</option>
-                                <option value="Crew Lead">Crew Lead</option>
-                                <option value="Seasonal Helper">Seasonal Helper</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="availability">Availability</label>
-                            <select id="availability" name="availability">
-                                <option value="">Choose availability</option>
-                                <option value="Weekdays">Weekdays</option>
-                                <option value="Weekends">Weekends</option>
-                                <option value="Weekdays + Weekends">Weekdays + Weekends</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="experience">Experience / Notes</label>
-                            <textarea id="experience" name="experience" rows="3" placeholder="Tell us about your experience and equipment familiarity"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label for="resume_url">Resume URL (optional)</label>
-                            <input type="url" id="resume_url" name="resume_url" placeholder="Link to resume or portfolio">
-                        </div>
-                        <button type="submit" class="btn btn-primary">Submit Application</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>
 
@@ -480,6 +433,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     fillOpacity: 0.8
                 }).addTo(map).bindPopup(neighborhood.name);
             });
+        });
+    </script>
+
+    <!-- Hero video autoplay fallback -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const heroVideo = document.querySelector('.hero-video');
+            if (heroVideo) {
+                // Attempt to play the video
+                const playPromise = heroVideo.play();
+
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        // Autoplay was prevented
+                        console.log('Video autoplay prevented:', error);
+                        // Video will show poster image instead
+                    });
+                }
+            }
         });
     </script>
 </body>

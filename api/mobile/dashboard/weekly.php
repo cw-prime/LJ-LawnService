@@ -70,7 +70,7 @@ try {
                 SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as jobs_completed,
                 COALESCE(SUM(actual_duration_minutes), 0) as total_minutes
             FROM appointments
-            WHERE scheduled_date = ?
+            WHERE appointment_date = ?
         ");
 
         $stmt->execute([$currentDate]);
@@ -79,12 +79,12 @@ try {
         // Get revenue for this day
         $stmt = $pdo->prepare("
             SELECT
-                COALESCE(SUM(s.price), 0) as day_revenue,
+                COALESCE(SUM(s.base_price), 0) as day_revenue,
                 COALESCE(SUM(CASE WHEN i.payment_status = 'paid' THEN i.total_amount ELSE 0 END), 0) as collected
             FROM appointments a
             INNER JOIN services s ON a.service_id = s.id
             LEFT JOIN invoices i ON a.id = i.appointment_id
-            WHERE a.scheduled_date = ?
+            WHERE a.appointment_date = ?
         ");
 
         $stmt->execute([$currentDate]);

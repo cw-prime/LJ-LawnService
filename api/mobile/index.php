@@ -31,13 +31,17 @@ $path = $_SERVER['PATH_INFO'] ?? $_SERVER['REQUEST_URI'];
 // Remove query string if present
 $path = strtok($path, '?');
 
+// Remove /LJ-LawnService prefix if present (for Apache subdirectory installs)
+$path = preg_replace('#^/LJ-LawnService#', '', $path);
+
 // Remove /api/mobile prefix if present
 $path = preg_replace('#^/api/mobile#', '', $path);
 
 // Parse request body for POST/PUT requests
 $requestBody = null;
 if (in_array($method, ['POST', 'PUT', 'PATCH'])) {
-    $requestBody = json_decode(file_get_contents('php://input'), true);
+    $rawBody = file_get_contents('php://input');
+    $requestBody = json_decode($rawBody, true);
 }
 
 // Response helper function

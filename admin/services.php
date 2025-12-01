@@ -258,7 +258,7 @@ function get_status_badge_class($active) {
             <div class="page-header">
                 <h1>Services Management</h1>
                 <div class="header-actions">
-                    <button onclick="openAddServiceModal()" class="btn btn-primary">Add New Service</button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">Add New Service</button>
                 </div>
             </div>
             
@@ -283,7 +283,7 @@ function get_status_badge_class($active) {
                                         <span class="status-badge <?php echo get_status_badge_class($service['active']); ?>">
                                             <?php echo $service['active'] ? 'Active' : 'Inactive'; ?>
                                         </span>
-                                        <span class="service-order">Active Service: <?php echo (int) $service['display_order']; ?></span>
+                                        <span class="service-order">Service Order: <?php echo (int) $service['display_order']; ?></span>
                                     </div>
                                     <div class="service-actions">
                                         <button onclick="openEditServiceModal(<?php echo htmlspecialchars(json_encode($service)); ?>)" class="btn btn-sm btn-secondary">Edit</button>
@@ -350,7 +350,7 @@ function get_status_badge_class($active) {
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Add New Service</h5>
-                    <button type="button" class="btn-close" aria-label="Close" onclick="closeAddServiceModal()"></button>
+                    <button type="button" class="btn-close" aria-label="Close" data-bs-dismiss="modal"></button>
                 </div>
                 <form method="POST" action="">
                     <input type="hidden" name="action" value="add">
@@ -384,7 +384,7 @@ function get_status_badge_class($active) {
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" onclick="closeAddServiceModal()">Cancel</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary">Save Service</button>
                     </div>
                 </form>

@@ -62,7 +62,7 @@ function handle_upload($field, $allowed_mime, $prefix) {
     ];
 
     $ext = $ext_map[$mime] ?? 'bin';
-    $upload_dir = __DIR__ . '/../assets/uploads/home';
+    $upload_dir = __DIR__ . '/../public/assets/uploads/home';
     if (!is_dir($upload_dir)) {
         @mkdir($upload_dir, 0755, true);
     }
@@ -71,14 +71,18 @@ function handle_upload($field, $allowed_mime, $prefix) {
     $dest_path = $upload_dir . '/' . $filename;
 
     if (move_uploaded_file($tmp_name, $dest_path)) {
-        return BASE_URL . '/assets/uploads/home/' . $filename;
+        // Store as root-relative URL to avoid host/CSP mismatches (localhost vs 127.0.0.1)
+        return '/assets/uploads/home/' . $filename;
     }
 
     return null;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    // Handle oversized request (e.g., video too large) before CSRF check
+    if (empty($_POST) && $_SERVER['CONTENT_LENGTH'] > 0) {
+        $error = 'Upload too large. Please choose a smaller file or increase upload limits.';
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Invalid CSRF token. Please refresh and try again.';
     } else {
         $hero_media_type = sanitize_string($_POST['hero_media_type'] ?? 'image');
@@ -97,12 +101,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hero_image_url = sanitize_string($_POST['hero_image_url'] ?? $hero_image_url);
         }
 
+        if (isset($_FILES['hero_image_file']) && $_FILES['hero_image_file']['error'] === UPLOAD_ERR_INI_SIZE) {
+            $error = 'Hero image file is too large. Please upload a smaller file.';
+        }
+
+        $remove_hero_video = isset($_POST['remove_hero_video']) && $_POST['remove_hero_video'] === '1';
         $uploaded_hero_video = handle_upload('hero_video_file', ['video/mp4', 'video/webm', 'video/ogg'], 'hero-video');
         if ($uploaded_hero_video) {
             delete_file_if_local($hero_video_url);
             $hero_video_url = $uploaded_hero_video;
+        } elseif ($remove_hero_video) {
+            delete_file_if_local($hero_video_url);
+            $hero_video_url = '';
         } else {
             $hero_video_url = sanitize_string($_POST['hero_video_url'] ?? $hero_video_url);
+        }
+        if (isset($_FILES['hero_video_file']) && $_FILES['hero_video_file']['error'] === UPLOAD_ERR_INI_SIZE) {
+            $error = 'Hero video file is too large. Please upload a smaller file.';
         }
 
         $settings_to_save = [
@@ -148,8 +163,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Cleanup helper for replacing images
 function delete_file_if_local($url) {
     if (!$url) return;
-    if (strpos($url, BASE_URL . '/assets/uploads/home/') === 0) {
-        $path = __DIR__ . '/../' . str_replace(BASE_URL . '/', '', $url);
+
+    // Support both absolute (BASE_URL + path) and root-relative (/assets/uploads/home/...) URLs
+    $is_local_abs = strpos($url, BASE_URL . '/assets/uploads/home/') === 0;
+    $is_local_rel = strpos($url, '/assets/uploads/home/') === 0;
+
+    if ($is_local_abs || $is_local_rel) {
+        if ($is_local_abs) {
+            $relative = '/' . ltrim(str_replace(BASE_URL, '', $url), '/');
+        } else {
+            $relative = $url;
+        }
+        $path = __DIR__ . '/../public' . $relative;
         if (is_file($path)) {
             @unlink($path);
         }
@@ -166,8 +191,9 @@ function delete_file_if_local($url) {
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
     <style>
         .home-content-page .admin-main { padding-top: var(--space-sm); }
-        .home-content-page .admin-content { margin-top: 0; }
+        .home-content-page .admin-content { margin-top: 0; padding-top: var(--space-sm); }
         .home-content-page .admin-page { margin-top: 0; }
+        .home-content-page .admin-page-header { margin-bottom: var(--space-md); }
         .upload-preview img {
             max-width: 220px;
             border: 1px solid #e5e7eb;
@@ -221,9 +247,12 @@ function delete_file_if_local($url) {
                                 <option value="video" <?php echo ($settings['hero_media_type'] === 'video') ? 'selected' : ''; ?>>Video</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label for="hero_image_url">Hero Image URL (also used as video poster)</label>
+
+                        <!-- Image Upload (shown when Image is selected) -->
+                        <div class="form-group" id="hero_image_section" style="<?php echo ($settings['hero_media_type'] === 'video') ? 'display: none;' : ''; ?>">
+                            <label for="hero_image_file">Upload Hero Image</label>
                             <input type="file" class="form-control" name="hero_image_file" id="hero_image_file" accept="image/*">
+                            <small class="text-muted d-block mt-1">Recommended: 1920x1080 or larger, JPG/PNG/WebP</small>
                             <div class="upload-preview">
                                 <small class="text-muted">Current:</small>
                                 <img id="hero_image_preview" src="<?php echo htmlspecialchars($settings['hero_image_url']); ?>" alt="Hero image preview">
@@ -232,11 +261,25 @@ function delete_file_if_local($url) {
                             <input type="hidden" name="hero_image_url" id="hero_image_url" data-default="<?php echo htmlspecialchars($defaults['hero_image_url']); ?>" value="<?php echo htmlspecialchars($settings['hero_image_url']); ?>">
                             <input type="hidden" name="remove_hero_image" id="remove_hero_image" value="0">
                         </div>
-                        <div class="form-group">
-                            <label for="hero_video_url">Hero Video URL (MP4 or hosted link)</label>
+
+                        <!-- Video Upload (shown when Video is selected) -->
+                        <div class="form-group" id="hero_video_section" style="<?php echo ($settings['hero_media_type'] === 'image') ? 'display: none;' : ''; ?>">
+                            <label for="hero_video_file">Upload Hero Video</label>
                             <input type="file" class="form-control" name="hero_video_file" id="hero_video_file" accept="video/mp4,video/webm,video/ogg">
-                            <small class="text-muted">Current: <?php echo htmlspecialchars($settings['hero_video_url'] ?: 'None'); ?></small>
-                            <input type="hidden" name="hero_video_url" value="<?php echo htmlspecialchars($settings['hero_video_url']); ?>">
+                            <small class="text-muted d-block mt-1">
+                                <strong>Recommended specs:</strong> 16:9 ratio (1920x1080), MP4 format, H.264 codec, under 10MB for best performance
+                            </small>
+                            <div class="upload-preview">
+                                <small class="text-muted">Current: <?php echo htmlspecialchars($settings['hero_video_url'] ?: 'None'); ?></small>
+                                <?php if (!empty($settings['hero_video_url'])): ?>
+                                    <video id="hero_video_preview" style="max-width: 400px; margin-top: 8px; border: 1px solid #e5e7eb; border-radius: 8px;" muted preload="metadata">
+                                        <source src="<?php echo htmlspecialchars($settings['hero_video_url']); ?>#t=0.5" type="video/mp4">
+                                    </video>
+                                    <button type="button" class="btn btn-link text-danger p-0 mt-1" id="hero_video_remove_btn">Remove video</button>
+                                <?php endif; ?>
+                            </div>
+                            <input type="hidden" name="hero_video_url" id="hero_video_url" value="<?php echo htmlspecialchars($settings['hero_video_url']); ?>">
+                            <input type="hidden" name="remove_hero_video" id="remove_hero_video" value="0">
                         </div>
                     </div>
                 </section>
@@ -299,9 +342,60 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Media type toggle handler
+    const mediaTypeSelect = document.getElementById('hero_media_type');
+    const imageSection = document.getElementById('hero_image_section');
+    const videoSection = document.getElementById('hero_video_section');
+
+    if (mediaTypeSelect && imageSection && videoSection) {
+        mediaTypeSelect.addEventListener('change', function(e) {
+            const mediaType = e.target.value;
+            if (mediaType === 'video') {
+                imageSection.style.display = 'none';
+                videoSection.style.display = 'block';
+            } else {
+                imageSection.style.display = 'block';
+                videoSection.style.display = 'none';
+            }
+        });
+    }
+
     bindPreview('hero_image_file', 'hero_image_preview');
     for (let i = 1; i <= 4; i++) {
         bindPreview(`gallery_${i}_file`, `gallery_${i}_preview`);
+    }
+
+    // Video preview
+    const videoInput = document.getElementById('hero_video_file');
+    const videoPreview = document.getElementById('hero_video_preview');
+    if (videoInput) {
+        videoInput.addEventListener('change', function(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            // Create or update video preview
+            let video = videoPreview;
+            if (!video) {
+                video = document.createElement('video');
+                video.id = 'hero_video_preview';
+                video.muted = true;
+                video.preload = 'metadata';
+                video.style.maxWidth = '400px';
+                video.style.marginTop = '8px';
+                video.style.border = '1px solid #e5e7eb';
+                video.style.borderRadius = '8px';
+                videoInput.parentElement.querySelector('.upload-preview').appendChild(video);
+            }
+
+            const url = URL.createObjectURL(file);
+            video.src = url + '#t=0.5'; // Load first frame at 0.5 seconds
+            video.style.display = 'block';
+            video.load(); // Ensure metadata loads to show thumbnail
+
+            // Show file info
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            console.log(`Video selected: ${file.name}, Size: ${fileSize}MB`);
+        });
     }
 
     function bindRemove(btnId, hiddenId, previewId, fileId, flagId) {
@@ -326,6 +420,26 @@ document.addEventListener('DOMContentLoaded', function() {
     bindRemove('hero_image_remove_btn', 'hero_image_url', 'hero_image_preview', 'hero_image_file', 'remove_hero_image');
     for (let i = 1; i <= 4; i++) {
         bindRemove(`gallery_${i}_remove_btn`, `gallery_${i}_image`, `gallery_${i}_preview`, `gallery_${i}_file`, `remove_gallery_${i}`);
+    }
+
+    // Video removal handler (special case for video element)
+    const videoRemoveBtn = document.getElementById('hero_video_remove_btn');
+    const videoUrlInput = document.getElementById('hero_video_url');
+    const videoPreviewEl = document.getElementById('hero_video_preview');
+    const videoFileInput = document.getElementById('hero_video_file');
+    const removeVideoFlag = document.getElementById('remove_hero_video');
+
+    if (videoRemoveBtn && videoUrlInput && videoPreviewEl && videoFileInput && removeVideoFlag) {
+        videoRemoveBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            videoUrlInput.value = '';
+            videoPreviewEl.src = '';
+            videoPreviewEl.style.display = 'none';
+            videoFileInput.value = '';
+            removeVideoFlag.value = '1';
+            // Hide the remove button after clicking
+            videoRemoveBtn.style.display = 'none';
+        });
     }
 });
 </script>

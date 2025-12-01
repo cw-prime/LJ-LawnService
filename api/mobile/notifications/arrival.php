@@ -39,9 +39,9 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             a.id,
-            a.scheduled_time,
+            a.appointment_time as scheduled_time,
             a.arrival_notification_sent,
-            u.name as client_name,
+            CONCAT(u.first_name, ' ', u.last_name) as client_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,

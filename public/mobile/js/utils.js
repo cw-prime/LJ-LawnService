@@ -4,6 +4,24 @@
 
 const Utils = {
     /**
+     * Create an SVG icon element
+     */
+    createIcon(iconName, className = 'icon') {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${iconName}`);
+        svg.appendChild(use);
+        svg.setAttribute('class', className);
+        return svg;
+    },
+
+    /**
+     * Get icon HTML string
+     */
+    icon(iconName, className = 'icon') {
+        return `<svg class="${className}"><use href="#${iconName}"></use></svg>`;
+    },
+    /**
      * Format currency
      */
     formatCurrency(amount) {
@@ -54,7 +72,7 @@ const Utils = {
      * Returns distance in meters
      */
     calculateDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371000; // Earth's radius in meters
+        const R = 3958.8; // Earth's radius in miles
         const φ1 = lat1 * Math.PI / 180;
         const φ2 = lat2 * Math.PI / 180;
         const Δφ = (lat2 - lat1) * Math.PI / 180;
@@ -66,7 +84,7 @@ const Utils = {
 
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-        return R * c; // Distance in meters
+        return R * c; // Distance in miles
     },
 
     /**

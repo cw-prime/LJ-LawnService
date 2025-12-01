@@ -67,13 +67,16 @@ function validateJWT($token) {
 
     // Verify user exists and is admin/owner
     $pdo = get_db();
-    $stmt = $pdo->prepare("SELECT id, email, name, role FROM users WHERE id = ? AND role = 'admin'");
+    $stmt = $pdo->prepare("SELECT id, email, first_name, last_name, role FROM users WHERE id = ? AND role = 'admin'");
     $stmt->execute([$payload['user_id']]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user) {
         throw new Exception('User not found or unauthorized');
     }
+
+    // Combine name for compatibility
+    $user['name'] = trim($user['first_name'] . ' ' . $user['last_name']);
 
     return $user;
 }

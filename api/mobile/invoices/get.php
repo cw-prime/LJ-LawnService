@@ -35,7 +35,7 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             i.*,
-            u.name as client_name,
+            CONCAT(u.first_name, ' ', u.last_name) as client_name,
             u.email as client_email,
             u.phone as client_phone,
             s.name as service_name,
@@ -43,7 +43,7 @@ try {
             p.address as property_address,
             p.city as property_city,
             p.state as property_state,
-            p.zip as property_zip
+            p.zip_code as property_zip
         FROM invoices i
         INNER JOIN users u ON i.client_id = u.id
         INNER JOIN services s ON i.service_id = s.id

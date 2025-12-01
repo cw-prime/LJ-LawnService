@@ -43,7 +43,13 @@ $client_form_data = [
     'last_name' => '',
     'email' => '',
     'phone' => '',
-    'status' => 'active'
+    'status' => 'active',
+    // Primary property fields
+    'property_address' => '',
+    'property_city' => 'St. Louis',
+    'property_state' => 'MO',
+    'property_zip' => '',
+    'property_size' => ''
 ];
 $reopen_add_client_modal = false;
 
@@ -64,7 +70,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'last_name' => trim($_POST['last_name'] ?? ''),
             'email' => strtolower(trim($_POST['email'] ?? '')),
             'phone' => trim($_POST['phone'] ?? ''),
-            'status' => $_POST['status'] ?? 'active'
+            'status' => $_POST['status'] ?? 'active',
+            'property_address' => trim($_POST['property_address'] ?? ''),
+            'property_city' => trim($_POST['property_city'] ?? 'St. Louis'),
+            'property_state' => strtoupper(trim($_POST['property_state'] ?? 'MO')),
+            'property_zip' => trim($_POST['property_zip'] ?? ''),
+            'property_size' => trim($_POST['property_size'] ?? '')
         ];
 
         $password_input = trim($_POST['password'] ?? '');
@@ -89,6 +100,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!validate_enum($client_form_data['status'], ['active', 'inactive', 'suspended'])) {
             $errors[] = 'Invalid status selection.';
+        }
+
+        // Primary property validation
+        if (!validate_required($client_form_data['property_address']) || !validate_length($client_form_data['property_address'], 5, 255)) {
+            $errors[] = 'Property address is required.';
+        }
+        if (!validate_required($client_form_data['property_zip']) || !validate_length($client_form_data['property_zip'], 5, 10)) {
+            $errors[] = 'ZIP code is required.';
+        }
+        if (!validate_length($client_form_data['property_city'], 2, 100)) {
+            $errors[] = 'City must be between 2 and 100 characters.';
+        }
+        if (!validate_length($client_form_data['property_state'], 2, 2)) {
+            $errors[] = 'State must be 2 letters.';
+        }
+        if (!empty($client_form_data['property_size']) && !validate_enum($client_form_data['property_size'], ['small','medium','large'])) {
+            $errors[] = 'Invalid property size.';
         }
 
         $password_to_use = $password_input;
@@ -138,6 +166,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'client_id' => $client_id,
                 'email' => $client_form_data['email']
             ]);
+
+            // Create primary property
+            execute_insert(
+                "INSERT INTO properties (user_id, address, city, state, zip_code, property_size, special_instructions)
+                 VALUES (?, ?, ?, ?, ?, ?, NULL)",
+                [
+                    $client_id,
+                    $client_form_data['property_address'],
+                    $client_form_data['property_city'],
+                    $client_form_data['property_state'],
+                    $client_form_data['property_zip'],
+                    $client_form_data['property_size'] ?: null
+                ]
+            );
 
             $success_message = 'Client added successfully.';
             if ($generated_password) {
@@ -350,7 +392,7 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
             <div class="page-header">
                 <h1>Clients</h1>
                 <div class="header-actions">
-                    <button type="button" class="btn btn-primary" onclick="openAddClientModal()">Add New Client</button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addClientModal">Add New Client</button>
                 </div>
             </div>
             
@@ -466,7 +508,7 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
             <?php if (empty($clients)): ?>
                 <div class="empty-state">
                     <p>No clients found matching your criteria.</p>
-                    <button type="button" class="btn btn-primary" onclick="openAddClientModal()">Add New Client</button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addClientModal">Add New Client</button>
                 </div>
             <?php else: ?>
                 <div class="client-grid">
@@ -568,7 +610,7 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Add New Client</h5>
-                    <button type="button" class="btn-close" aria-label="Close" onclick="closeAddClientModal()"></button>
+                    <button type="button" class="btn-close" aria-label="Close" data-bs-dismiss="modal"></button>
                 </div>
                 <form method="POST" action="">
                     <input type="hidden" name="action" value="create_client">
@@ -604,10 +646,35 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
                                 <input type="text" class="form-control" id="client_password" name="password" minlength="8" maxlength="100" placeholder="Leave blank to auto-generate">
                                 <small>Provide a password for the client or leave blank to generate a secure temporary password automatically.</small>
                             </div>
+                            <div class="form-group span-2">
+                                <label for="property_address">Primary Property Address *</label>
+                                <input type="text" class="form-control" id="property_address" name="property_address" required value="<?php echo htmlspecialchars($client_form_data['property_address']); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="property_city">City</label>
+                                <input type="text" class="form-control" id="property_city" name="property_city" value="<?php echo htmlspecialchars($client_form_data['property_city']); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="property_state">State</label>
+                                <input type="text" class="form-control" id="property_state" name="property_state" maxlength="2" value="<?php echo htmlspecialchars($client_form_data['property_state']); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="property_zip">ZIP Code *</label>
+                                <input type="text" class="form-control" id="property_zip" name="property_zip" required value="<?php echo htmlspecialchars($client_form_data['property_zip']); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="property_size">Property Size</label>
+                                <select class="form-select" id="property_size" name="property_size">
+                                    <option value="" <?php echo $client_form_data['property_size'] === '' ? 'selected' : ''; ?>>Select size (optional)</option>
+                                    <option value="small" <?php echo $client_form_data['property_size'] === 'small' ? 'selected' : ''; ?>>Small</option>
+                                    <option value="medium" <?php echo $client_form_data['property_size'] === 'medium' ? 'selected' : ''; ?>>Medium</option>
+                                    <option value="large" <?php echo $client_form_data['property_size'] === 'large' ? 'selected' : ''; ?>>Large</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" onclick="closeAddClientModal()">Cancel</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary">Save Client</button>
                     </div>
                 </form>

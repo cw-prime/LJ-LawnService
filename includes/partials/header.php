@@ -38,6 +38,8 @@ function getCurrentPage() {
         return 'services';
     } elseif (strpos($uri, '/contact') !== false || $script_name === 'contact.php') {
         return 'contact';
+    } elseif (strpos($uri, '/careers') !== false || $script_name === 'careers.php') {
+        return 'careers';
     }
 
     return 'home';
@@ -81,6 +83,11 @@ $current_page = getCurrentPage();
             <li class="nav-item">
                 <a href="<?php echo BASE_URL; ?>/contact.php" class="nav-link <?php echo isNavActive('contact'); ?>">
                     Contact
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?php echo BASE_URL; ?>/careers.php" class="nav-link <?php echo isNavActive('careers'); ?>">
+                    Careers
                 </a>
             </li>
         </ul>
@@ -191,6 +198,9 @@ $current_page = getCurrentPage();
             </a>
             <a href="<?php echo BASE_URL; ?>/contact.php" class="mobile-nav-link <?php echo isNavActive('contact'); ?>">
                 Contact
+            </a>
+            <a href="<?php echo BASE_URL; ?>/careers.php" class="mobile-nav-link <?php echo isNavActive('careers'); ?>">
+                Careers
             </a>
         </div>
 

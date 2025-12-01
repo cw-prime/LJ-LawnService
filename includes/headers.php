@@ -13,10 +13,26 @@
  * @version 1.0
  */
 
-// Prevent direct access
+/* Prevent direct access */
 if (!defined('LJ_LAWN_SERVICE')) {
     header('HTTP/1.0 403 Forbidden');
     exit('Direct access to this file is not allowed.');
+}
+
+/* Ensure config is loaded before setting headers so ENVIRONMENT/BASE_URL are available.
+   Many pages include headers.php before config.php; without this, ENVIRONMENT defaults to
+   'production' and CSP becomes too strict for local development (localhost vs 127.0.0.1). */
+if (!defined('ENVIRONMENT') || !defined('BASE_URL')) {
+    $configPath = __DIR__ . '/config.php';
+    if (is_file($configPath)) {
+        require_once $configPath;
+    }
+}
+
+/* As an additional safeguard, if ENVIRONMENT is still undefined and we are running via
+   PHP's built-in server, assume development for permissive CSP while debugging locally. */
+if (!defined('ENVIRONMENT') && php_sapi_name() === 'cli-server') {
+    define('ENVIRONMENT', 'development');
 }
 
 /**

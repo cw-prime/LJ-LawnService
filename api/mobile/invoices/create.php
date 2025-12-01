@@ -54,7 +54,7 @@ try {
         SELECT
             a.user_id,
             a.service_id,
-            a.scheduled_date,
+            a.appointment_date as scheduled_date,
             a.status
         FROM appointments a
         WHERE a.id = ?

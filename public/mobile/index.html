@@ -10,21 +10,118 @@
 
     <title>LJ Lawn Service - Field App</title>
 
+    <base href="/mobile/">
+
     <!-- PWA Manifest -->
-    <link rel="manifest" href="/mobile/manifest.json">
+    <link rel="manifest" href="manifest.json">
 
     <!-- Icons -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/mobile/images/icon-192.png">
-    <link rel="apple-touch-icon" href="/mobile/images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="/mobile/css/styles.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/icons.css">
 
     <!-- Leaflet for maps -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
+    <!-- SVG Icon Sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <symbol id="icon-briefcase" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </symbol>
+        <symbol id="icon-file-text" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+        </symbol>
+        <symbol id="icon-bar-chart" viewBox="0 0 24 24">
+            <line x1="12" y1="20" x2="12" y2="10"></line>
+            <line x1="18" y1="20" x2="18" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="16"></line>
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 1v6m0 6v6m8.66-13.66l-4.24 4.24m-4.24 4.24l-4.24 4.24M23 12h-6M7 12H1m18.66 8.66l-4.24-4.24m-4.24-4.24l-4.24-4.24"></path>
+        </symbol>
+        <symbol id="icon-map-pin" viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+        </symbol>
+        <symbol id="icon-scissors" viewBox="0 0 24 24">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+        </symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+        </symbol>
+        <symbol id="icon-phone" viewBox="0 0 24 24">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+        </symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+        </symbol>
+        <symbol id="icon-navigation" viewBox="0 0 24 24">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </symbol>
+        <symbol id="icon-dollar-sign" viewBox="0 0 24 24">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </symbol>
+        <symbol id="icon-check-circle" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </symbol>
+        <symbol id="icon-camera" viewBox="0 0 24 24">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+        </symbol>
+        <symbol id="icon-message-square" viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </symbol>
+    </svg>
+
     <!-- App Container -->
     <div id="app">
         <!-- Loading Screen -->
@@ -51,12 +148,12 @@
                 <form id="login-form" class="form">
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" required autocomplete="email">
+                        <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
                     </div>
 
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter password">
                     </div>
 
                     <div class="form-group">
@@ -80,7 +177,9 @@
             <div class="header">
                 <h1>Today's Jobs</h1>
                 <button class="btn-icon" id="refresh-btn">
-                    <span class="icon">🔄</span>
+                    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <use href="#icon-refresh"></use>
+                    </svg>
                 </button>
             </div>
 
@@ -107,19 +206,19 @@
 
             <div class="bottom-nav">
                 <button class="nav-item active" data-screen="dashboard">
-                    <span class="icon">📋</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-briefcase"></use></svg>
                     <span>Jobs</span>
                 </button>
                 <button class="nav-item" data-screen="invoices">
-                    <span class="icon">💵</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
                     <span>Invoices</span>
                 </button>
                 <button class="nav-item" data-screen="summary">
-                    <span class="icon">📊</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-bar-chart"></use></svg>
                     <span>Summary</span>
                 </button>
                 <button class="nav-item" data-screen="settings">
-                    <span class="icon">⚙️</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-settings"></use></svg>
                     <span>Settings</span>
                 </button>
             </div>
@@ -129,11 +228,11 @@
         <div id="job-details-screen" class="screen">
             <div class="header">
                 <button class="btn-back" id="job-back-btn">
-                    <span class="icon">←</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-chevron-left"></use></svg>
                 </button>
                 <h1>Job Details</h1>
                 <button class="btn-icon" id="job-refresh-btn">
-                    <span class="icon">🔄</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-refresh"></use></svg>
                 </button>
             </div>
 
@@ -146,7 +245,7 @@
         <div id="job-nav-screen" class="screen">
             <div class="header">
                 <button class="btn-back" id="nav-back-btn">
-                    <span class="icon">←</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-chevron-left"></use></svg>
                 </button>
                 <h1>Navigate to Job</h1>
             </div>
@@ -157,7 +256,7 @@
                 <div class="nav-info">
                     <div class="distance-info">
                         <div class="distance-value" id="distance-value">--</div>
-                        <div class="distance-label">meters away</div>
+                        <div class="distance-label">miles away</div>
                     </div>
 
                     <div class="job-info-card" id="nav-job-info">
@@ -166,11 +265,11 @@
 
                     <div class="nav-actions">
                         <button class="btn btn-secondary" id="call-client-btn">
-                            <span class="icon">📞</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-phone"></use></svg>
                             <span>Call Client</span>
                         </button>
                         <button class="btn btn-secondary" id="sms-client-btn">
-                            <span class="icon">💬</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-message-square"></use></svg>
                             <span>Text Client</span>
                         </button>
                     </div>
@@ -186,7 +285,7 @@
         <div id="arrival-notify-screen" class="screen">
             <div class="header">
                 <button class="btn-back" id="arrival-back-btn">
-                    <span class="icon">←</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-chevron-left"></use></svg>
                 </button>
                 <h1>Send Notification</h1>
             </div>
@@ -202,7 +301,7 @@
                     <label class="radio-option">
                         <input type="radio" name="notify-method" value="sms" checked>
                         <span class="radio-label">
-                            <span class="icon">💬</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-message-square"></use></svg>
                             <span>Text Now</span>
                         </span>
                     </label>
@@ -210,7 +309,7 @@
                     <label class="radio-option">
                         <input type="radio" name="notify-method" value="email">
                         <span class="radio-label">
-                            <span class="icon">📧</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-mail"></use></svg>
                             <span>Email Now</span>
                         </span>
                     </label>
@@ -218,7 +317,7 @@
                     <label class="radio-option">
                         <input type="radio" name="notify-method" value="both">
                         <span class="radio-label">
-                            <span class="icon">📲</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-send"></use></svg>
                             <span>Send Both</span>
                         </span>
                     </label>
@@ -226,7 +325,7 @@
                     <label class="radio-option">
                         <input type="radio" name="notify-method" value="skip">
                         <span class="radio-label">
-                            <span class="icon">⏭️</span>
+                            <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-x"></use></svg>
                             <span>Skip Notification</span>
                         </span>
                     </label>
@@ -252,11 +351,11 @@
                 <div class="checkin-status" id="checkin-status">
                     <div class="icon-large">📍</div>
                     <h2>Waiting for proximity...</h2>
-                    <p>Get within 200 meters of the job site to auto check-in</p>
+                    <p>Get within 0.1 miles of the job site to auto check-in</p>
 
                     <div class="distance-indicator">
                         <div class="distance-value" id="checkin-distance">--</div>
-                        <div class="distance-label">meters away</div>
+                        <div class="distance-label">miles away</div>
                     </div>
 
                     <div class="spinner"></div>
@@ -283,7 +382,7 @@
                 </div>
 
                 <button class="btn btn-secondary btn-block" id="take-photo-btn">
-                    <span class="icon">📷</span>
+                    <svg class="icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-camera"></use></svg>
                     <span>Take Photo</span>
                 </button>
 
@@ -307,7 +406,9 @@
             </div>
 
             <div class="content">
-                <div class="success-icon">✓</div>
+                <div class="success-icon">
+                    <svg class="icon" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-check-circle"></use></svg>
+                </div>
                 <h2>Great work!</h2>
 
                 <div class="completion-summary" id="completion-summary">
@@ -409,19 +510,19 @@
 
             <div class="bottom-nav">
                 <button class="nav-item" data-screen="dashboard">
-                    <span class="icon">📋</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-briefcase"></use></svg>
                     <span>Jobs</span>
                 </button>
                 <button class="nav-item active" data-screen="invoices">
-                    <span class="icon">💵</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
                     <span>Invoices</span>
                 </button>
                 <button class="nav-item" data-screen="summary">
-                    <span class="icon">📊</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-bar-chart"></use></svg>
                     <span>Summary</span>
                 </button>
                 <button class="nav-item" data-screen="settings">
-                    <span class="icon">⚙️</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-settings"></use></svg>
                     <span>Settings</span>
                 </button>
             </div>
@@ -442,19 +543,19 @@
 
             <div class="bottom-nav">
                 <button class="nav-item" data-screen="dashboard">
-                    <span class="icon">📋</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-briefcase"></use></svg>
                     <span>Jobs</span>
                 </button>
                 <button class="nav-item" data-screen="invoices">
-                    <span class="icon">💵</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
                     <span>Invoices</span>
                 </button>
                 <button class="nav-item active" data-screen="summary">
-                    <span class="icon">📊</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-bar-chart"></use></svg>
                     <span>Summary</span>
                 </button>
                 <button class="nav-item" data-screen="settings">
-                    <span class="icon">⚙️</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-settings"></use></svg>
                     <span>Settings</span>
                 </button>
             </div>
@@ -486,19 +587,19 @@
 
             <div class="bottom-nav">
                 <button class="nav-item" data-screen="dashboard">
-                    <span class="icon">📋</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-briefcase"></use></svg>
                     <span>Jobs</span>
                 </button>
                 <button class="nav-item" data-screen="invoices">
-                    <span class="icon">💵</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-file-text"></use></svg>
                     <span>Invoices</span>
                 </button>
                 <button class="nav-item" data-screen="summary">
-                    <span class="icon">📊</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-bar-chart"></use></svg>
                     <span>Summary</span>
                 </button>
                 <button class="nav-item active" data-screen="settings">
-                    <span class="icon">⚙️</span>
+                    <svg class="icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-settings"></use></svg>
                     <span>Settings</span>
                 </button>
             </div>
@@ -555,16 +656,16 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/mobile/js/utils.js"></script>
-    <script src="/mobile/js/api.js"></script>
-    <script src="/mobile/js/auth.js"></script>
-    <script src="/mobile/js/app.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
 
     <!-- Register Service Worker -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/mobile/service-worker.js')
+                navigator.serviceWorker.register('service-worker.js')
                     .then(reg => console.log('Service Worker registered', reg))
                     .catch(err => console.log('Service Worker registration failed', err));
             });

@@ -1,10 +1,10 @@
 <?php
 /**
  * Admin Dashboard - Lawrence Jackson Lawn Service
- * 
+ *
  * This page displays the admin dashboard with today's schedule, pending requests,
  * quick statistics, recent activity, and business metrics.
- * 
+ *
  * Only accessible by admin users.
  */
 
@@ -30,10 +30,10 @@ $admin_user = get_current_user_data();
 
 // Fetch dashboard statistics
 $today_stats = fetch_one(
-    "SELECT COUNT(*) as total, 
-            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, 
-            SUM(CASE WHEN status IN ('pending', 'confirmed') THEN 1 ELSE 0 END) as upcoming 
-     FROM appointments 
+    "SELECT COUNT(*) as total,
+            SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
+            SUM(CASE WHEN status IN ('pending', 'confirmed') THEN 1 ELSE 0 END) as upcoming
+     FROM appointments
      WHERE appointment_date = CURDATE()",
     []
 );
@@ -49,33 +49,33 @@ $total_clients = fetch_one(
 );
 
 $monthly_revenue = fetch_one(
-    "SELECT SUM(actual_cost) as revenue 
-     FROM appointments 
-     WHERE status = 'completed' 
-     AND MONTH(completed_at) = MONTH(CURDATE()) 
+    "SELECT SUM(actual_cost) as revenue
+     FROM appointments
+     WHERE status = 'completed'
+     AND MONTH(completed_at) = MONTH(CURDATE())
      AND YEAR(completed_at) = YEAR(CURDATE())",
     []
 );
 
 // Fetch today's schedule
 $today_schedule = fetch_all(
-    "SELECT a.*, u.first_name, u.last_name, u.phone, s.name as service_name, p.address, p.city 
-     FROM appointments a 
-     JOIN users u ON a.user_id = u.id 
-     JOIN services s ON a.service_id = s.id 
-     JOIN properties p ON a.property_id = p.id 
-     WHERE a.appointment_date = CURDATE() 
+    "SELECT a.*, u.first_name, u.last_name, u.phone, s.name as service_name, p.address, p.city
+     FROM appointments a
+     JOIN users u ON a.user_id = u.id
+     JOIN services s ON a.service_id = s.id
+     JOIN properties p ON a.property_id = p.id
+     WHERE a.appointment_date = CURDATE()
      ORDER BY a.appointment_time ASC",
     []
 );
 
 // Fetch recent activity
 $recent_activity = fetch_all(
-    "SELECT al.*, u.first_name, u.last_name 
-     FROM audit_log al 
-     LEFT JOIN users u ON al.user_id = u.id 
-     WHERE al.event_type IN ('appointment_booked', 'appointment_cancelled', 'appointment_completed', 'registration', 'payment_received') 
-     ORDER BY al.created_at DESC 
+    "SELECT al.*, u.first_name, u.last_name
+     FROM audit_log al
+     LEFT JOIN users u ON al.user_id = u.id
+     WHERE al.event_type IN ('appointment_booked', 'appointment_cancelled', 'appointment_completed', 'registration', 'payment_received')
+     ORDER BY al.created_at DESC
      LIMIT 10",
     []
 );
@@ -96,7 +96,7 @@ function time_ago($datetime) {
     $time = strtotime($datetime);
     $now = time();
     $diff = $now - $time;
-    
+
     if ($diff < 60) return 'Just now';
     if ($diff < 3600) return floor($diff / 60) . ' min ago';
     if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
@@ -192,6 +192,7 @@ function activity_details($activity) {
 
     return implode(' · ', $parts);
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -204,7 +205,7 @@ function activity_details($activity) {
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
-    
+
     <div class="admin-page">
         <header class="admin-page-header">
             <h1>Admin Dashboard</h1>
@@ -213,9 +214,9 @@ function activity_details($activity) {
                 <a href="/admin/clients.php" class="btn btn-secondary">Manage Clients</a>
             </div>
         </header>
-            
+
             <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
-            
+
             <!-- Statistics Grid -->
             <div class="admin-stats-grid">
                 <div class="admin-stat-card">
@@ -233,7 +234,7 @@ function activity_details($activity) {
                         <div class="stat-trend positive"><?php echo ($today_stats['completed'] ?? 0); ?> completed</div>
                     </div>
                 </div>
-                
+
                 <div class="admin-stat-card">
                     <div class="stat-icon">
                         <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -247,7 +248,7 @@ function activity_details($activity) {
                         <div class="stat-trend">Awaiting confirmation</div>
                     </div>
                 </div>
-                
+
                 <div class="admin-stat-card">
                     <div class="stat-icon">
                         <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -263,7 +264,7 @@ function activity_details($activity) {
                         <div class="stat-trend">Active customers</div>
                     </div>
                 </div>
-                
+
                 <div class="admin-stat-card">
                     <div class="stat-icon">
                         <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -277,7 +278,7 @@ function activity_details($activity) {
                     </div>
                 </div>
             </div>
-            
+
             <div class="admin-dashboard-grid">
                 <!-- Today's Schedule -->
                 <div class="schedule-timeline admin-section">
@@ -285,7 +286,7 @@ function activity_details($activity) {
                         <h2>Today's Schedule</h2>
                         <a href="/admin/appointments.php" class="btn-link">View All</a>
                     </div>
-                    
+
                     <?php if (empty($today_schedule)): ?>
                         <div class="empty-state">
                             <p>No appointments scheduled for today.</p>
@@ -334,14 +335,14 @@ function activity_details($activity) {
                         </div>
                     <?php endif; ?>
                 </div>
-                
+
                 <!-- Pending Actions -->
             <div class="pending-actions admin-section">
                     <div class="section-header">
                         <h2>Pending Actions</h2>
                         <span class="badge"><?php echo $total_pending_actions; ?></span>
                     </div>
-                    
+
                     <?php if ($total_pending_actions === 0): ?>
                         <div class="empty-state">
                             <p>No pending actions. All caught up!</p>
@@ -360,7 +361,7 @@ function activity_details($activity) {
                                     </div>
                                 </div>
                             <?php endif; ?>
-                            
+
                             <?php if ($unpaid_invoices_count > 0): ?>
                                 <div class="pending-item">
                                     <div class="pending-icon">💳</div>
@@ -373,7 +374,7 @@ function activity_details($activity) {
                                     </div>
                                 </div>
                             <?php endif; ?>
-                            
+
                             <?php if ($unread_messages_count > 0): ?>
                                 <div class="pending-item">
                                     <div class="pending-icon">💬</div>
@@ -390,14 +391,14 @@ function activity_details($activity) {
                     <?php endif; ?>
                 </div>
             </div>
-            
+
             <!-- Recent Activity Feed -->
             <div class="activity-feed">
                 <div class="section-header">
                     <h2>Recent Activity</h2>
                     <a href="/admin/reports.php" class="btn-link">View All Reports</a>
                 </div>
-                
+
                 <?php if (empty($recent_activity)): ?>
                     <div class="empty-state">
                         <p>No recent activity to display.</p>
@@ -446,12 +447,12 @@ function activity_details($activity) {
             </div>
         </div>
     </div>
-    
+
     <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
-    
+
     <!-- Appointment Modal -->
     <?php include __DIR__ . '/../includes/partials/appointment-modal.php'; ?>
-    
+
     <script src="/assets/js/admin.js"></script>
 </body>
 </html>

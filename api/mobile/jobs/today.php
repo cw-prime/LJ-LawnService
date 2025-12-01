@@ -60,22 +60,22 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             a.id,
-            a.scheduled_date,
-            a.scheduled_time,
+            a.appointment_date as scheduled_date,
+            a.appointment_time as scheduled_time,
             a.status,
-            a.special_instructions,
+            a.notes as special_instructions,
             a.check_in_time,
             a.check_out_time,
             a.owner_notes,
-            u.name as client_name,
+            CONCAT(u.first_name, ' ', u.last_name) as client_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
-            s.price as service_price,
+            s.base_price as service_price,
             p.address as property_address,
             p.city as property_city,
             p.state as property_state,
-            p.zip as property_zip,
+            p.zip_code as property_zip,
             p.latitude as property_latitude,
             p.longitude as property_longitude,
             i.id as invoice_id,
@@ -86,8 +86,8 @@ try {
         INNER JOIN services s ON a.service_id = s.id
         INNER JOIN properties p ON a.property_id = p.id
         LEFT JOIN invoices i ON a.id = i.appointment_id
-        WHERE a.scheduled_date = ?
-        ORDER BY a.scheduled_time ASC
+        WHERE a.appointment_date = ?
+        ORDER BY a.appointment_time ASC
     ");
 
     $stmt->execute([$date]);

@@ -765,9 +765,9 @@ function get_first_day_of_month($year, $month) {
             <div class="page-header">
                 <h1>Appointments</h1>
                 <div class="header-actions">
-                    <button type="button" class="btn btn-primary" onclick="openAddAppointmentModal()">Add New Appointment</button>
-                    <button type="button" class="btn btn-secondary" onclick="openBulkScheduleModal()">Bulk Schedule</button>
-                    <button type="button" class="btn btn-secondary" onclick="openSmsModal()">Notify Clients</button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAppointmentModal" onclick="updatePropertyOptionsForClient()">Add New Appointment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#bulkScheduleModal" onclick="updatePropertyOptionsForBulk()">Bulk Schedule</button>
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#smsModal">Notify Clients</button>
                     <?php if (!empty($_GET['client_id'])): ?>
                         <a class="btn btn-secondary" href="/admin/client-detail.php?id=<?php echo (int)$_GET['client_id']; ?>#properties-tab">Manage Properties</a>
                     <?php endif; ?>
@@ -1544,5 +1544,24 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 </script>
 <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/admin.js"></script>
+<script>
+// Ensure dropdowns are refreshed when modals open (bootstrap data attributes)
+document.addEventListener('DOMContentLoaded', function() {
+    const addModalEl = document.getElementById('addAppointmentModal');
+    const bulkModalEl = document.getElementById('bulkScheduleModal');
+
+    if (addModalEl) {
+        addModalEl.addEventListener('show.bs.modal', function() {
+            updatePropertyOptionsForClient();
+        });
+    }
+
+    if (bulkModalEl) {
+        bulkModalEl.addEventListener('show.bs.modal', function() {
+            updatePropertyOptionsForBulk();
+        });
+    }
+});
+</script>
 </body>
 </html>

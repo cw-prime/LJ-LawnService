@@ -47,8 +47,8 @@ try {
             a.service_id,
             a.check_in_time,
             a.check_out_time,
-            a.scheduled_date,
-            s.price as service_price
+            a.appointment_date as scheduled_date,
+            s.base_price as service_price
         FROM appointments a
         INNER JOIN services s ON a.service_id = s.id
         WHERE a.id = ?

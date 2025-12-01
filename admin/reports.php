@@ -379,7 +379,12 @@ function get_percentage_change($current, $previous) {
                 <h2>Client Metrics</h2>
                 <div class="admin-stats-grid">
                     <div class="admin-stat-card">
-                        <div class="stat-icon">👤</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                                <path d="M6 19c0-3 2.686-5 6-5s6 2 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo $new_clients['total']; ?></div>
                             <div class="stat-label">New Clients</div>
@@ -388,7 +393,12 @@ function get_percentage_change($current, $previous) {
                     </div>
                     
                     <div class="admin-stat-card">
-                        <div class="stat-icon">🔄</div>
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 11a8 8 0 0 1 12.47-3.8L18 6m0 0v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M20 13a8 8 0 0 1-12.47 3.8L6 18m0 0v-3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
                         <div class="stat-content">
                             <div class="stat-value"><?php echo $returning_clients['returning_clients']; ?></div>
                             <div class="stat-label">Returning Clients</div>

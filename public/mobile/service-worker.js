@@ -3,7 +3,7 @@
  * Provides offline functionality and caching
  */
 
-const CACHE_NAME = 'lj-lawn-mobile-v1';
+const CACHE_NAME = 'lj-lawn-mobile-v2';
 const OFFLINE_URL = '/mobile/offline.html';
 
 // Files to cache on install

@@ -26,12 +26,16 @@ if (!defined('LJ_LAWN_SERVICE')) {
     die('Direct access not permitted');
 }
 
+// Debug logging
+error_log("Login request - requestBody: " . print_r($requestBody, true));
+
 // Get request body
 $email = $requestBody['email'] ?? '';
 $password = $requestBody['password'] ?? '';
 
 // Validate input
 if (empty($email) || empty($password)) {
+    error_log("Login validation failed - email: '$email', password empty: " . (empty($password) ? 'yes' : 'no'));
     sendError('Email and password are required', 400);
 }
 
@@ -40,7 +44,7 @@ try {
 
     // Find user by email
     $stmt = $pdo->prepare("
-        SELECT id, email, password, name, role
+        SELECT id, email, password_hash, first_name, last_name, role
         FROM users
         WHERE email = ? AND role = 'admin'
     ");
@@ -52,12 +56,15 @@ try {
     }
 
     // Verify password
-    if (!password_verify($password, $user['password'])) {
+    if (!password_verify($password, $user['password_hash'])) {
         sendError('Invalid credentials', 401);
     }
 
+    // Combine name
+    $fullName = trim($user['first_name'] . ' ' . $user['last_name']);
+
     // Generate JWT token
-    $token = generateJWT($user['id'], $user['email'], $user['name']);
+    $token = generateJWT($user['id'], $user['email'], $fullName);
 
     // Update last login time
     $stmt = $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
@@ -70,7 +77,7 @@ try {
         'user' => [
             'id' => (int)$user['id'],
             'email' => $user['email'],
-            'name' => $user['name'],
+            'name' => $fullName,
             'role' => $user['role']
         ]
     ]);

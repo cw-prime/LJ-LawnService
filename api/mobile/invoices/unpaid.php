@@ -50,7 +50,7 @@ try {
             i.due_date,
             i.payment_status,
             i.payment_terms,
-            u.name as client_name,
+            CONCAT(u.first_name, ' ', u.last_name) as client_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
