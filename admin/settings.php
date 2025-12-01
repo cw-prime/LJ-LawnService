@@ -439,11 +439,11 @@ function get_status_badge_class($status) {
             
             <!-- Tabs Navigation -->
             <div class="tabs-navigation">
-                <button class="tab-btn active" onclick="showTab('business')">Business Info</button>
-                <button class="tab-btn" onclick="showTab('service-area')">Service Area</button>
-                <button class="tab-btn" onclick="showTab('availability')">Availability</button>
-                <button class="tab-btn" onclick="showTab('notifications')">Notifications</button>
-                <button class="tab-btn" onclick="showTab('users')">Admin Users</button>
+                <button class="tab-btn active" data-tab="business">Business Info</button>
+                <button class="tab-btn" data-tab="service-area">Service Area</button>
+                <button class="tab-btn" data-tab="availability">Availability</button>
+                <button class="tab-btn" data-tab="notifications">Notifications</button>
+                <button class="tab-btn" data-tab="users">Admin Users</button>
             </div>
             
             <!-- Tab Content -->
