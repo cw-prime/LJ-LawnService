@@ -89,7 +89,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
                     <path d="M5.5 15.5 10 12l4 3 2.5-1.5 2.5 2"/>
                 </svg>
             </span>
-            <span class="nav-label">Home Content</span>
+            <span class="nav-label">Edit Home Page</span>
         </a>
 
         <a href="/admin/clients.php" class="nav-item <?php echo $active_section === 'clients' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'clients' ? 'page' : 'false'; ?>">
