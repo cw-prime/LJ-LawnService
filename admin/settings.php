@@ -194,6 +194,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($post_action === 'update_integrations') {
+        verify_csrf_token($_POST['csrf_token']);
+
+        $ga_id = trim($_POST['google_analytics_id'] ?? '');
+        $tawk_id = trim($_POST['tawk_to_widget_id'] ?? '');
+
+        // Validate GA4 Measurement ID format (G-XXXXXXXXXX)
+        if (!empty($ga_id) && !preg_match('/^G-[A-Z0-9]+$/', $ga_id)) {
+            set_flash_message('Invalid Google Analytics Measurement ID format. It should look like G-XXXXXXXXXX.', 'error');
+            header('Location: ' . $_SERVER['PHP_SELF'] . '#integrations');
+            exit;
+        }
+
+        set_setting('google_analytics_id', $ga_id);
+        set_setting('tawk_to_widget_id', $tawk_id);
+
+        set_flash_message('Integration settings saved successfully.', 'success');
+        header('Location: ' . $_SERVER['PHP_SELF'] . '#integrations');
+        exit;
+    }
+
     if ($post_action === 'add_admin') {
         // CSRF validation
         verify_csrf_token($_POST['csrf_token']);
@@ -311,6 +332,14 @@ $notification_settings = get_settings(
     [
         'notifications_email_enabled' => '1',
         'notifications_sms_enabled' => '0'
+    ]
+);
+
+$integration_settings = get_settings(
+    ['google_analytics_id', 'tawk_to_widget_id'],
+    [
+        'google_analytics_id' => defined('GOOGLE_ANALYTICS_ID') ? GOOGLE_ANALYTICS_ID : '',
+        'tawk_to_widget_id' => defined('TAWK_TO_WIDGET_ID') ? TAWK_TO_WIDGET_ID : ''
     ]
 );
 
@@ -443,6 +472,7 @@ function get_status_badge_class($status) {
                 <button class="tab-btn" data-tab="service-area">Service Area</button>
                 <button class="tab-btn" data-tab="availability">Availability</button>
                 <button class="tab-btn" data-tab="notifications">Notifications</button>
+                <button class="tab-btn" data-tab="integrations">Integrations</button>
                 <button class="tab-btn" data-tab="users">Admin Users</button>
             </div>
             
@@ -627,7 +657,46 @@ function get_status_badge_class($status) {
                         </form>
                     </div>
                 </div>
-                
+
+                <!-- Integrations Tab -->
+                <div id="integrations-tab" class="tab-content">
+                    <div class="settings-section">
+                        <h3>Third-Party Integrations</h3>
+                        <form method="POST" class="settings-form">
+                            <input type="hidden" name="action" value="update_integrations">
+                            <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+                            <div class="settings-form-grid">
+                                <div class="form-group span-2">
+                                    <label for="google_analytics_id">Google Analytics 4 Measurement ID</label>
+                                    <input type="text" id="google_analytics_id" name="google_analytics_id" value="<?php echo htmlspecialchars($integration_settings['google_analytics_id']); ?>" placeholder="G-XXXXXXXXXX">
+                                    <span class="field-hint">Enter your GA4 Measurement ID to track website traffic. Find it in Google Analytics under Admin > Data Streams > your stream.</span>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="tawk_to_widget_id">Tawk.to Widget ID</label>
+                                    <input type="text" id="tawk_to_widget_id" name="tawk_to_widget_id" value="<?php echo htmlspecialchars($integration_settings['tawk_to_widget_id']); ?>" placeholder="xxxxxxxxxxxxxxxxxxxxxxxx/xxxxxxxx">
+                                    <span class="field-hint">Enter your Tawk.to widget ID to enable live chat. Find it in your Tawk.to dashboard under Administration > Chat Widget.</span>
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary">Save Integrations</button>
+                                <p class="settings-footnote">These integrations help you track visitors and provide live chat support on your website.</p>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>How to Get Your Google Analytics ID</h3>
+                        <ol class="setup-steps">
+                            <li>Go to <a href="https://analytics.google.com" target="_blank" rel="noopener">Google Analytics</a> and sign in</li>
+                            <li>Click <strong>Admin</strong> (gear icon) in the bottom left</li>
+                            <li>Under <strong>Property</strong>, click <strong>Data Streams</strong></li>
+                            <li>Click on your web stream (or create one if you haven't)</li>
+                            <li>Copy the <strong>Measurement ID</strong> (starts with G-)</li>
+                            <li>Paste it in the field above and save</li>
+                        </ol>
+                    </div>
+                </div>
+
                 <!-- Admin Users Tab -->
                 <div id="users-tab" class="tab-content">
                     <div class="settings-section">

@@ -25,8 +25,11 @@ $active_map = [
     'services.php' => 'services',
     'reports.php' => 'reports',
     'settings.php' => 'settings',
-    'home-content.php' => 'home_content',
-    'careers-content.php' => 'careers_content',
+    'home-content.php' => 'content',
+    'about-content.php' => 'content',
+    'services-content.php' => 'content',
+    'contact-content.php' => 'content',
+    'careers-content.php' => 'content',
     'jobs.php' => 'jobs'
 ];
 
@@ -81,16 +84,39 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             <span class="nav-label">Dashboard</span>
         </a>
 
-        <a href="/admin/home-content.php" class="nav-item <?php echo $active_section === 'home_content' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'home_content' ? 'page' : 'false'; ?>">
-            <span class="nav-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="5" width="16" height="12" rx="2"/>
-                    <circle cx="9" cy="10" r="1.3"/>
-                    <path d="M5.5 15.5 10 12l4 3 2.5-1.5 2.5 2"/>
+        <!-- Website Content Group -->
+        <div class="nav-item-expandable <?php echo ($active_section === 'content') ? 'expanded' : ''; ?>">
+            <button class="nav-item nav-toggle" aria-expanded="<?php echo ($active_section === 'content') ? 'true' : 'false'; ?>">
+                <span class="nav-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="3"/>
+                        <path d="M8 4v16M4 10h16"/>
+                        <path d="M12 12h4M12 15h4M12 18h4"/>
+                    </svg>
+                </span>
+                <span class="nav-label">Website Content</span>
+                <svg class="nav-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
-            </span>
-            <span class="nav-label">Edit Home Page</span>
-        </a>
+            </button>
+            <div class="nav-submenu">
+                <a href="/admin/home-content.php" class="nav-subitem <?php echo ($current_page === 'home-content.php') ? 'active' : ''; ?>">
+                    <span class="nav-label">Home Page</span>
+                </a>
+                <a href="/admin/about-content.php" class="nav-subitem <?php echo ($current_page === 'about-content.php') ? 'active' : ''; ?>">
+                    <span class="nav-label">About Page</span>
+                </a>
+                <a href="/admin/services-content.php" class="nav-subitem <?php echo ($current_page === 'services-content.php') ? 'active' : ''; ?>">
+                    <span class="nav-label">Services Page</span>
+                </a>
+                <a href="/admin/contact-content.php" class="nav-subitem <?php echo ($current_page === 'contact-content.php') ? 'active' : ''; ?>">
+                    <span class="nav-label">Contact Page</span>
+                </a>
+                <a href="/admin/careers-content.php" class="nav-subitem <?php echo ($current_page === 'careers-content.php') ? 'active' : ''; ?>">
+                    <span class="nav-label">Careers Page</span>
+                </a>
+            </div>
+        </div>
 
         <a href="/admin/clients.php" class="nav-item <?php echo $active_section === 'clients' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'clients' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
@@ -137,30 +163,16 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             <span class="nav-label">Reports</span>
         </a>
 
-        <!-- Careers Expandable Section -->
-        <div class="nav-item-expandable <?php echo (in_array($active_section, ['careers_content', 'jobs'])) ? 'expanded' : ''; ?>">
-            <button class="nav-item nav-toggle" aria-expanded="<?php echo (in_array($active_section, ['careers_content', 'jobs'])) ? 'true' : 'false'; ?>">
-                <span class="nav-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="7" width="16" height="13" rx="2"/>
-                        <path d="M8 11h8M8 14h5"/>
-                        <path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/>
-                    </svg>
-                </span>
-                <span class="nav-label">Careers</span>
-                <svg class="nav-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor">
-                    <path d="M3 4.5L6 7.5L9 4.5" stroke-width="1.5" stroke-linecap="round"/>
+        <a href="/admin/jobs.php" class="nav-item <?php echo $active_section === 'jobs' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'jobs' ? 'page' : 'false'; ?>">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="7" width="16" height="13" rx="2"/>
+                    <path d="M8 11h8M8 14h5"/>
+                    <path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/>
                 </svg>
-            </button>
-            <div class="nav-submenu">
-                <a href="/admin/careers-content.php" class="nav-subitem <?php echo $active_section === 'careers_content' ? 'active' : ''; ?>">
-                    <span class="nav-label">Open Positions</span>
-                </a>
-                <a href="/admin/jobs.php" class="nav-subitem <?php echo $active_section === 'jobs' ? 'active' : ''; ?>">
-                    <span class="nav-label">Job Applicants</span>
-                </a>
-            </div>
-        </div>
+            </span>
+            <span class="nav-label">Job Applicants</span>
+        </a>
         
         <a href="/admin/settings.php" class="nav-item <?php echo $active_section === 'settings' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'settings' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">

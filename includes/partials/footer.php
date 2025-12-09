@@ -72,6 +72,11 @@ $current_year = date('Y');
                         </a>
                     </li>
                     <li>
+                        <a href="<?php echo BASE_URL; ?>/careers.php" class="footer-link">
+                            Careers
+                        </a>
+                    </li>
+                    <li>
                         <a href="<?php echo BASE_URL; ?>/contact" class="footer-link">
                             Contact
                         </a>
@@ -180,8 +185,15 @@ $current_year = date('Y');
     }
 </script>
 
+<?php
+// Load integration settings from database (with fallback to config constants)
+require_once __DIR__ . '/../settings.php';
+$_footer_tawk_id = get_setting('tawk_to_widget_id', defined('TAWK_TO_WIDGET_ID') ? TAWK_TO_WIDGET_ID : '');
+$_footer_ga_id = get_setting('google_analytics_id', defined('GOOGLE_ANALYTICS_ID') ? GOOGLE_ANALYTICS_ID : '');
+?>
+
 <!-- Tawk.to Live Chat Widget -->
-<?php if (defined('TAWK_TO_WIDGET_ID') && !empty(TAWK_TO_WIDGET_ID)): ?>
+<?php if (!empty($_footer_tawk_id)): ?>
 <script type="text/javascript">
     var Tawk_API = Tawk_API || {};
     var Tawk_LoadStart = new Date();
@@ -202,10 +214,21 @@ $current_year = date('Y');
     (function() {
         var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
         s1.async = true;
-        s1.src = 'https://embed.tawk.to/<?php echo TAWK_TO_WIDGET_ID; ?>/default';
+        s1.src = 'https://embed.tawk.to/<?php echo htmlspecialchars($_footer_tawk_id); ?>/default';
         s1.charset = 'UTF-8';
         s1.setAttribute('crossorigin', '*');
         s0.parentNode.insertBefore(s1, s0);
     })();
+</script>
+<?php endif; ?>
+
+<!-- Google Analytics 4 -->
+<?php if (!empty($_footer_ga_id)): ?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo htmlspecialchars($_footer_ga_id); ?>"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '<?php echo htmlspecialchars($_footer_ga_id); ?>');
 </script>
 <?php endif; ?>

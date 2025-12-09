@@ -1909,3 +1909,33 @@ body.modal-open {
   flex-wrap: wrap;
   padding: var(--space-xs) var(--space-sm) var(--space-sm) 0;
 }
+
+
+/* Field hints and setup steps */
+.field-hint {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--color-medium-gray);
+  margin-top: var(--space-xs);
+  line-height: 1.5;
+}
+
+.setup-steps {
+  margin: 0;
+  padding-left: var(--space-lg);
+  color: var(--color-dark-gray);
+}
+
+.setup-steps li {
+  margin-bottom: var(--space-sm);
+  line-height: 1.6;
+}
+
+.setup-steps a {
+  color: var(--color-primary-green);
+  font-weight: var(--font-medium);
+}
+
+.setup-steps a:hover {
+  text-decoration: underline;
+}

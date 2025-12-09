@@ -85,11 +85,6 @@ $current_page = getCurrentPage();
                     Contact
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="<?php echo BASE_URL; ?>/careers.php" class="nav-link <?php echo isNavActive('careers'); ?>">
-                    Careers
-                </a>
-            </li>
         </ul>
 
         <!-- CTA Buttons -->
@@ -198,9 +193,6 @@ $current_page = getCurrentPage();
             </a>
             <a href="<?php echo BASE_URL; ?>/contact.php" class="mobile-nav-link <?php echo isNavActive('contact'); ?>">
                 Contact
-            </a>
-            <a href="<?php echo BASE_URL; ?>/careers.php" class="mobile-nav-link <?php echo isNavActive('careers'); ?>">
-                Careers
             </a>
         </div>
 

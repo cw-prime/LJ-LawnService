@@ -17,6 +17,10 @@ require_once __DIR__ . '/../includes/config.php';
 // Include meta tags helper
 require_once __DIR__ . '/../includes/partials/meta-tags.php';
 
+// Content helpers
+require_once __DIR__ . '/../includes/content.php';
+require_once __DIR__ . '/../includes/partials/content-renderer.php';
+
 // Set page-specific variables
 $page_title = 'About Lawrence Jackson Lawn Service | St. Louis Lawn Care Experts';
 $meta_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St. Louis lawn care experts since 2013. Discover our mission, values, and commitment to quality lawn care.';
@@ -24,6 +28,9 @@ $og_title = 'About Lawrence Jackson Lawn Service | St. Louis Lawn Care Experts';
 $og_description = 'Learn about Lawrence Jackson Lawn Service, your trusted St. Louis lawn care experts since 2013. Discover our mission, values, and commitment to quality lawn care.';
 $og_image = BASE_URL . '/assets/images/placeholder-hero.jpg';
 $canonical_url = BASE_URL . '/about.php';
+
+$about_sections = get_page_sections('about', 'published');
+$has_custom_content = !empty($about_sections);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -35,6 +42,9 @@ $canonical_url = BASE_URL . '/about.php';
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
 
     <main id="main-content" role="main">
+        <?php if ($has_custom_content): ?>
+            <?php render_page_sections($about_sections, 'about'); ?>
+        <?php else: ?>
         <!-- Page Hero -->
         <section class="page-hero">
             <div class="container">
@@ -505,6 +515,7 @@ $canonical_url = BASE_URL . '/about.php';
                 </div>
             </div>
         </section>
+        <?php endif; ?>
     </main>
 
     <?php include __DIR__ . '/../includes/partials/footer.php'; ?>

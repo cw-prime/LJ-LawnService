@@ -23,6 +23,10 @@ require_once __DIR__ . '/../includes/security.php';
 // Include meta tags helper
 require_once __DIR__ . '/../includes/partials/meta-tags.php';
 
+// Content helpers
+require_once __DIR__ . '/../includes/content.php';
+require_once __DIR__ . '/../includes/partials/content-renderer.php';
+
 // Set page-specific variables
 $page_title = 'Contact Us | Lawrence Jackson Lawn Service';
 $meta_description = 'Get in touch with Lawrence Jackson Lawn Service for professional lawn care in St. Louis. Call us at 314-258-3229 or fill out our contact form for a free quote.';
@@ -234,6 +238,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Generate new CSRF token
 $csrf_token = get_csrf_token();
+
+$contact_sections = get_page_sections('contact', 'published');
+$has_custom_content = !empty($contact_sections);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -248,6 +255,9 @@ $csrf_token = get_csrf_token();
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
 
     <main id="main-content" role="main">
+        <?php if ($has_custom_content): ?>
+            <?php render_page_sections($contact_sections, 'contact'); ?>
+        <?php else: ?>
         <!-- Page Hero -->
         <section class="contact-hero">
             <div class="container">
@@ -264,6 +274,7 @@ $csrf_token = get_csrf_token();
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
         <!-- Contact Methods Section -->
         <section class="contact-methods">
