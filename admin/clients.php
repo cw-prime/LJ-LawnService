@@ -381,9 +381,9 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clients Management - LJ Lawn Service</title>
-    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/admin-panel.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
@@ -718,7 +718,7 @@ function build_clients_page_url($page, $search, $status_filter, $sort) {
         </script>
     <?php endif; ?>
 
-    <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-    <script src="/assets/js/admin.js"></script>
+    <script src="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo BASE_URL; ?>/assets/js/admin.js"></script>
 </body>
 </html>

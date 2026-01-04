@@ -689,10 +689,10 @@ function get_first_day_of_month($year, $month) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointments Management - LJ Lawn Service</title>
-    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
     <?php $admin_css_v = filemtime(__DIR__ . '/../assets/css/admin-panel.css'); ?>
-    <link rel="stylesheet" href="/assets/css/admin-panel.css?v=<?php echo $admin_css_v; ?>">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css?v=<?php echo $admin_css_v; ?>">
     <style>
         /* Inline safety net to ensure calendar renders as a grid even if cached CSS lags */
         .calendar-grid {
@@ -1149,8 +1149,8 @@ function get_first_day_of_month($year, $month) {
                             <p>No geocoded appointments for current filters. Add latitude/longitude to properties to enable map.</p>
                         </div>
                     <?php endif; ?>
-                    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
-                    <script src="/assets/vendor/leaflet/leaflet.js"></script>
+                    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/vendor/leaflet/leaflet.css">
+                    <script src="<?php echo BASE_URL; ?>/assets/vendor/leaflet/leaflet.js"></script>
                     <script>
                         (function initLocalMap() {
                             var mapContainer = document.getElementById('appointments-map');
@@ -1542,8 +1542,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         openOnLoad: <?php echo $open_add_appointment_modal ? 'true' : 'false'; ?>
     };
 </script>
-<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/admin.js"></script>
+<script src="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="<?php echo BASE_URL; ?>/assets/js/admin.js"></script>
 <script>
 // Ensure dropdowns are refreshed when modals open (bootstrap data attributes)
 document.addEventListener('DOMContentLoaded', function() {

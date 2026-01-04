@@ -312,7 +312,11 @@ $has_custom_content = !empty($contact_sections);
 
                     <!-- Online Form Method -->
                     <div class="method-card">
-                        <div class="method-icon">📝</div>
+                        <div class="method-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="40" height="40" role="img" focusable="false">
+                                <path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4l3 3 3-3h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 15H13.17L11 19.17 8.83 17H4V4h16v13ZM6 7h12v2H6V7Zm0 4h9v2H6v-2Z"/>
+                            </svg>
+                        </div>
                         <h3>Send a Message</h3>
                         <div class="method-hours">
                             Fastest way to get a detailed quote
@@ -443,7 +447,11 @@ $has_custom_content = !empty($contact_sections);
                             <input type="file" id="photos" name="photos[]" class="file-upload-input"
                                    accept="image/jpeg,image/jpg,image/png,image/webp" multiple
                                    data-max-files="3" data-max-size="5" data-allowed-types="image/jpeg,image/png,image/webp">
-                            <div class="file-upload-icon">📷</div>
+                            <div class="file-upload-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="48" height="48" role="img" focusable="false">
+                                    <path fill="currentColor" d="M9 3a1 1 0 0 0-.8.4L6.5 6H4a2 2 0 0 0-2 2v10a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a2 2 0 0 0-2-2h-2.5l-1.7-2.6A1 1 0 0 0 13 3H9Zm10 5v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8h2.06a1 1 0 0 0 .8-.4L9.5 5h3l1.64 2.6a1 1 0 0 0 .8.4H19Zm-7 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>
+                                </svg>
+                            </div>
                             <div class="file-upload-text">
                                 Click to upload or drag and drop
                             </div>
@@ -666,7 +674,11 @@ $has_custom_content = !empty($contact_sections);
                         </div>
                     </div>
                     <div class="cta-option">
-                        <span class="cta-option-icon">📝</span>
+                        <span class="cta-option-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="32" height="32" role="img" focusable="false">
+                                <path fill="currentColor" d="M7 2h7l4 4v16a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h9a0 0 0 0 0 0 0V7h-3a2 2 0 0 1-2-2V4H7Zm6 0v1a0 0 0 0 0 0 0h1.59L13 4Zm-6 7h8v2H7v-2Zm0 4h8v2H7v-2Zm0-8h4v2H7V7Z"/>
+                            </svg>
+                        </span>
                         <div>
                             <strong>Contact Form</strong><br>
                             <a href="#form">Fill out form above</a>

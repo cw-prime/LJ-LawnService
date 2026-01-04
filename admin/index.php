@@ -200,8 +200,8 @@ function activity_details($activity) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - LJ Lawn Service</title>
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/admin-panel.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
@@ -453,6 +453,6 @@ function activity_details($activity) {
     <!-- Appointment Modal -->
     <?php include __DIR__ . '/../includes/partials/appointment-modal.php'; ?>
 
-    <script src="/assets/js/admin.js"></script>
+    <script src="<?php echo BASE_URL; ?>/assets/js/admin.js"></script>
 </body>
 </html>

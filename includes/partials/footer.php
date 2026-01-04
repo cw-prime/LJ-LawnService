@@ -16,6 +16,14 @@ require_once __DIR__ . '/../config.php';
 // Include auth for user session check (for live chat visitor info)
 require_once __DIR__ . '/../auth.php';
 
+// Include analytics tracking
+require_once __DIR__ . '/../analytics.php';
+
+// Track this page view
+$_page_path = $_SERVER['REQUEST_URI'] ?? '/';
+$_page_title = $page_title ?? '';
+track_page_view($_page_path, $_page_title);
+
 // Get current year
 $current_year = date('Y');
 ?>
@@ -121,7 +129,11 @@ $current_year = date('Y');
 
                 <!-- Address -->
                 <div class="footer-contact-item">
-                    <div class="footer-contact-icon">📍</div>
+                    <div class="footer-contact-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" role="img" focusable="false">
+                            <path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 2a5 5 0 0 0-5 5c0 2.9 3.1 7.7 5 10.1 1.9-2.4 5-7.2 5-10.1a5 5 0 0 0-5-5Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>
+                        </svg>
+                    </div>
                     <div class="footer-contact-text">
                         <div class="footer-address">
                             <?php echo defined('BUSINESS_ADDRESS') ? BUSINESS_ADDRESS : 'Serving St. Louis, MO and surrounding areas'; ?>

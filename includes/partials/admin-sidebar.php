@@ -24,6 +24,7 @@ $active_map = [
     'client-detail.php' => 'clients',
     'services.php' => 'services',
     'reports.php' => 'reports',
+    'analytics.php' => 'analytics',
     'settings.php' => 'settings',
     'home-content.php' => 'content',
     'about-content.php' => 'content',
@@ -173,7 +174,17 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Job Applicants</span>
         </a>
-        
+
+        <a href="/admin/analytics.php" class="nav-item <?php echo $active_section === 'analytics' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'analytics' ? 'page' : 'false'; ?>">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2v10l6.5 3.5"/>
+                </svg>
+            </span>
+            <span class="nav-label">Analytics</span>
+        </a>
+
         <a href="/admin/settings.php" class="nav-item <?php echo $active_section === 'settings' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'settings' ? 'page' : 'false'; ?>">
             <span class="nav-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">

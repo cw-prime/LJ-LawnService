@@ -186,7 +186,7 @@ function delete_file_if_local($url) {
 <head>
     <meta charset="UTF-8">
     <title>Admin - Home Content</title>
-    <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
     <style>
@@ -323,7 +323,7 @@ function delete_file_if_local($url) {
     </div>
 </main>
 
-<script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     function bindPreview(inputId, imgId) {

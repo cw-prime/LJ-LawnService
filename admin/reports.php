@@ -188,8 +188,8 @@ function get_percentage_change($current, $previous) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports & Analytics - LJ Lawn Service</title>
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/admin-panel.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
@@ -440,6 +440,6 @@ function get_percentage_change($current, $previous) {
     
     <?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
     
-    <script src="/assets/js/admin.js"></script>
+    <script src="<?php echo BASE_URL; ?>/assets/js/admin.js"></script>
 </body>
 </html>

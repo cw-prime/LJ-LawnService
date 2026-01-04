@@ -11,6 +11,17 @@ $path = parse_url($uri, PHP_URL_PATH) ?? '/';
 
 $publicDir = __DIR__ . '/public';
 
+// Normalize paths that include "/public" (common when repo root is served directly).
+// This prevents double "/public/public" lookups for assets and pages.
+if ($path === '/public') {
+    $path = '/';
+} elseif (strpos($path, '/public/') === 0) {
+    $path = substr($path, strlen('/public'));
+    if ($path === '') {
+        $path = '/';
+    }
+}
+
 // 1) Let the built-in server serve existing files under /public (assets, images, etc.)
 //    First check direct path in /public
 if ($path !== '/') {

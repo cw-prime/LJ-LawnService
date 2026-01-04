@@ -1008,6 +1008,13 @@ section {
     flex-shrink: 0;
 }
 
+.footer-contact-icon svg {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: text-top;
+}
+
 .footer-contact-text {
     text-align: left;
 }
@@ -2059,6 +2066,13 @@ section {
     margin-bottom: 1rem;
 }
 
+.method-icon svg {
+    width: 40px;
+    height: 40px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
 .method-card h3 {
     font-size: 1.25rem;
     color: #1F2937;
@@ -2176,6 +2190,14 @@ section {
 .file-upload-icon {
     font-size: 3rem;
     margin-bottom: 1rem;
+    color: #6B7280;
+}
+
+.file-upload-icon svg {
+    width: 48px;
+    height: 48px;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .file-upload-text {
@@ -2437,6 +2459,12 @@ section {
 .cta-option-icon {
     font-size: 2rem;
     flex-shrink: 0;
+}
+
+.cta-option-icon svg {
+    width: 32px;
+    height: 32px;
+    display: block;
 }
 
 .cta-option strong {
