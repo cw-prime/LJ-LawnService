@@ -21,22 +21,28 @@ if (!function_exists('ensure_settings_table')) {
         $checked = true;
 
         try {
-            if (DB_TYPE === 'mysql') {
-                execute_update(
-                    "CREATE TABLE IF NOT EXISTS settings (
-                        `key` VARCHAR(191) NOT NULL PRIMARY KEY,
-                        `value` TEXT NULL,
-                        `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-                );
-            } else {
-                execute_update(
-                    "CREATE TABLE IF NOT EXISTS settings (
-                        `key` TEXT PRIMARY KEY,
-                        `value` TEXT NULL,
-                        `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )"
-                );
+            // Avoid requiring CREATE privileges in production:
+            // first try a lightweight read; only create the table if it doesn't exist.
+            try {
+                fetch_one("SELECT 1 FROM settings LIMIT 1", []);
+            } catch (Exception $e) {
+                if (DB_TYPE === 'mysql') {
+                    execute_update(
+                        "CREATE TABLE settings (
+                            `key` VARCHAR(191) NOT NULL PRIMARY KEY,
+                            `value` TEXT NULL,
+                            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+                    );
+                } else {
+                    execute_update(
+                        "CREATE TABLE settings (
+                            `key` TEXT PRIMARY KEY,
+                            `value` TEXT NULL,
+                            `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )"
+                    );
+                }
             }
 
             $existing = fetch_one("SELECT COUNT(*) AS total FROM settings", []);
@@ -79,9 +85,14 @@ if (!function_exists('ensure_settings_table')) {
 
 if (!function_exists('get_setting')) {
     function get_setting($key, $default = null) {
-        ensure_settings_table();
-        $row = fetch_one("SELECT `value` FROM settings WHERE `key` = ?", [$key]);
-        if ($row === false || $row === null) {
+        try {
+            ensure_settings_table();
+            $row = fetch_one("SELECT `value` FROM settings WHERE `key` = ?", [$key]);
+            if ($row === false || $row === null) {
+                return $default;
+            }
+        } catch (Exception $e) {
+            error_log('Error reading settings: ' . $e->getMessage());
             return $default;
         }
 
@@ -113,13 +124,23 @@ if (!function_exists('set_setting')) {
 
 if (!function_exists('get_settings')) {
     function get_settings(array $keys, $defaults = []) {
-        ensure_settings_table();
+        try {
+            ensure_settings_table();
+        } catch (Exception $e) {
+            error_log('Error ensuring settings table: ' . $e->getMessage());
+            return $defaults;
+        }
         if (empty($keys)) {
             return [];
         }
 
         $placeholders = implode(',', array_fill(0, count($keys), '?'));
-        $rows = fetch_all("SELECT `key`, `value` FROM settings WHERE `key` IN ($placeholders)", $keys);
+        try {
+            $rows = fetch_all("SELECT `key`, `value` FROM settings WHERE `key` IN ($placeholders)", $keys);
+        } catch (Exception $e) {
+            error_log('Error reading settings: ' . $e->getMessage());
+            return $defaults;
+        }
         $results = $defaults;
 
         foreach ($keys as $key) {

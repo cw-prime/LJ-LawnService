@@ -455,7 +455,7 @@ $page_description = 'Change your lawn care appointment date and time';
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="reschedule-appointment.php?id=<?php echo $appointment_id; ?>">
+                <form method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                     <div class="schedule-section">

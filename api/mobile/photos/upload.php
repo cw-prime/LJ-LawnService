@@ -96,7 +96,8 @@ try {
     // Generate URL
     $photoUrl = BASE_URL . '/uploads/jobs/' . $filename;
 
-    // Save to database
+    // Save to database (portable across DB engines)
+    $now = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         INSERT INTO job_photos (
             appointment_id,
@@ -109,7 +110,7 @@ try {
             file_size_bytes,
             mime_type,
             created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
@@ -121,7 +122,8 @@ try {
         $caption,
         $photoType,
         $file['size'],
-        $mimeType
+        $mimeType,
+        $now
     ]);
 
     $photoId = $pdo->lastInsertId();

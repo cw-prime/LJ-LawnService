@@ -26,8 +26,10 @@ if (!defined('LJ_LAWN_SERVICE')) {
     die('Direct access not permitted');
 }
 
-// Debug logging
-error_log("Login request - requestBody: " . print_r($requestBody, true));
+// Debug logging (avoid logging passwords)
+if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+    error_log("Login request - email: " . ($requestBody['email'] ?? ''));
+}
 
 // Get request body
 $email = $requestBody['email'] ?? '';
@@ -66,9 +68,10 @@ try {
     // Generate JWT token
     $token = generateJWT($user['id'], $user['email'], $fullName);
 
-    // Update last login time
-    $stmt = $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
-    $stmt->execute([$user['id']]);
+    // Update last login time (portable across DB engines)
+    $now = date('Y-m-d H:i:s');
+    $stmt = $pdo->prepare("UPDATE users SET last_login = ? WHERE id = ?");
+    $stmt->execute([$now, $user['id']]);
 
     // Return success with token
     sendResponse([

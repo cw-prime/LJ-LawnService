@@ -9,6 +9,7 @@
   display: flex;
   min-height: 100vh;
   background-color: var(--color-light-gray);
+  overflow-x: hidden;
 }
 
 .admin-sidebar {
@@ -18,7 +19,7 @@
   position: fixed;
   height: 100vh;
   overflow-y: auto;
-  z-index: var(--z-sidebar);
+  z-index: var(--z-sidebar, 1000);
   transition: transform var(--transition-normal);
 }
 
@@ -27,6 +28,8 @@
   margin-left: 280px;
   padding: var(--space-xl);
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .admin-content {
@@ -34,6 +37,8 @@
   background: var(--color-light-gray);
   border-radius: var(--border-radius-md);
   margin: var(--space-md) 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .admin-top-bar {
@@ -50,6 +55,7 @@
 .admin-page {
   max-width: 1200px;
   margin: 0 auto;
+  width: 100%;
 }
 
 .admin-page-header {
@@ -77,6 +83,7 @@
 .admin-page-actions {
   display: flex;
   gap: var(--space-md);
+  flex-wrap: wrap;
 }
 
 .admin-section {
@@ -91,6 +98,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
   margin-bottom: var(--space-lg);
   padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--color-light-gray);
@@ -630,12 +639,38 @@
     overflow-x: auto;
   }
 
-  .admin-table {
+  .admin-table-container .admin-table {
     min-width: 600px;
+  }
+
+  .calendar-header,
+  .calendar-nav {
+    flex-wrap: wrap;
   }
 
   .admin-stats-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Tables used outside `.admin-table-container` */
+.hours-table-wrapper,
+.admin-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.hours-table,
+.pages-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+@media (max-width: 768px) {
+  .hours-table,
+  .pages-table {
+    min-width: 560px;
   }
 }
 
@@ -1019,7 +1054,16 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: var(--z-sidebar, 999);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 999;
+}
+
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @media (max-width: 1024px) {
@@ -1028,6 +1072,6 @@
   }
 
   .sidebar-overlay {
-    display: block;
+    display: none;
   }
 }

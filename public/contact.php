@@ -336,7 +336,7 @@ $has_custom_content = !empty($contact_sections);
 
                 <?php echo $form_message_display; ?>
 
-                <form class="contact-form" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>#form" data-validate>
+                <form class="contact-form" method="post" enctype="multipart/form-data" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>#form" data-validate>
                     <!-- CSRF Token -->
                     <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
 

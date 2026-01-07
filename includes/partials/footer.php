@@ -26,14 +26,50 @@ track_page_view($_page_path, $_page_title);
 
 // Get current year
 $current_year = date('Y');
+
+$logo_candidates = [
+    ['rel' => '/assets/images/lj-lawn-service-logo.webp', 'type' => 'image/webp'],
+    ['rel' => '/assets/images/lj-lawn-service-logo.png', 'type' => 'image/png'],
+];
+$logo_sources = [];
+$logo_fallback_rel = null;
+foreach ($logo_candidates as $candidate) {
+    $candidate_file = __DIR__ . '/../../public' . $candidate['rel'];
+    if (is_file($candidate_file)) {
+        $logo_sources[] = $candidate;
+        if ($candidate['type'] === 'image/png') {
+            $logo_fallback_rel = $candidate['rel'];
+        } elseif ($logo_fallback_rel === null) {
+            $logo_fallback_rel = $candidate['rel'];
+        }
+    }
+}
+$has_logo_image = !empty($logo_sources) && is_string($logo_fallback_rel) && $logo_fallback_rel !== '';
 ?>
 
 <footer class="site-footer" role="contentinfo">
     <div class="footer-content">
         <!-- About Section -->
         <div class="footer-section footer-about">
-            <a href="<?php echo BASE_URL; ?>/" class="footer-logo">
-                <?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>
+            <a href="<?php echo BASE_URL; ?>/" class="footer-logo <?php echo $has_logo_image ? 'footer-logo--image' : ''; ?>">
+                <?php if ($has_logo_image): ?>
+                    <picture class="footer-logo-picture">
+                        <?php foreach ($logo_sources as $source): ?>
+                            <source srcset="<?php echo BASE_URL . $source['rel']; ?>" type="<?php echo $source['type']; ?>">
+                        <?php endforeach; ?>
+                        <img
+                            src="<?php echo BASE_URL . $logo_fallback_rel; ?>"
+                            alt="<?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>"
+                            class="footer-logo-image"
+                            width="240"
+                            height="48"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </picture>
+                <?php else: ?>
+                    <?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>
+                <?php endif; ?>
             </a>
             <p class="footer-tagline">
                 Your trusted St. Louis lawn care experts
@@ -178,24 +214,6 @@ $current_year = date('Y');
         </div>
     </div>
 </footer>
-
-<!-- Mobile Menu JavaScript -->
-<script src="<?php echo BASE_URL; ?>/assets/js/mobile-menu.js"></script>
-<script>
-    // Initialize mobile menu when DOM is ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            if (window.MobileMenu) {
-                window.MobileMenu.init();
-            }
-        });
-    } else {
-        // DOM already loaded
-        if (window.MobileMenu) {
-            window.MobileMenu.init();
-        }
-    }
-</script>
 
 <?php
 // Load integration settings from database (with fallback to config constants)

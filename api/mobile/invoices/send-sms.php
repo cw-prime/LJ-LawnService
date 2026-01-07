@@ -31,7 +31,8 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             i.*,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             a.id as appointment_id
@@ -69,9 +70,10 @@ try {
     $paymentLink = createStripePaymentLink($invoice);
 
     // Compose SMS message
+    $clientName = trim(($invoice['client_first_name'] ?? '') . ' ' . ($invoice['client_last_name'] ?? ''));
     $message = sprintf(
         "Hi %s! Invoice %s for %s is ready.\n\nAmount: $%.2f\nDue: %s\n\nPay now: %s\n\n- %s",
-        $invoice['client_name'],
+        $clientName,
         $invoice['invoice_number'],
         $invoice['service_date'],
         $invoice['total_amount'],
@@ -84,6 +86,7 @@ try {
     $smsResult = sendTwilioSMS($phoneNumber, $message);
 
     // Log communication
+    $now = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         INSERT INTO communication_logs (
             appointment_id,
@@ -95,7 +98,7 @@ try {
             delivery_status,
             sent_at,
             created_at
-        ) VALUES (?, 'sms', ?, 'invoice', ?, ?, ?, NOW(), NOW())
+        ) VALUES (?, 'sms', ?, 'invoice', ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
@@ -103,7 +106,9 @@ try {
         $phoneNumber,
         $message,
         $paymentLink,
-        $smsResult['status']
+        $smsResult['status'],
+        $now,
+        $now
     ]);
 
     $logId = $pdo->lastInsertId();

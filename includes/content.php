@@ -25,38 +25,47 @@ if (!function_exists('ensure_page_sections_table')) {
         $checked = true;
 
         try {
-            if (DB_TYPE === 'mysql') {
-                execute_update(
-                    "CREATE TABLE IF NOT EXISTS page_sections (
-                        id INT AUTO_INCREMENT PRIMARY KEY,
-                        page VARCHAR(100) NOT NULL,
-                        section_type VARCHAR(100) NOT NULL,
-                        title VARCHAR(255) NULL,
-                        payload JSON NULL,
-                        status ENUM('draft','published') DEFAULT 'draft',
-                        display_order INT DEFAULT 0,
-                        updated_by INT NULL,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                        INDEX idx_page_status (page, status),
-                        INDEX idx_page_order (page, display_order)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-                );
-            } else {
-                execute_update(
-                    "CREATE TABLE IF NOT EXISTS page_sections (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        page TEXT NOT NULL,
-                        section_type TEXT NOT NULL,
-                        title TEXT NULL,
-                        payload TEXT NULL,
-                        status TEXT DEFAULT 'draft',
-                        display_order INTEGER DEFAULT 0,
-                        updated_by INTEGER NULL,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )"
-                );
+            // Avoid requiring CREATE privileges in production:
+            // first try a lightweight read; only create the table if it doesn't exist.
+            try {
+                fetch_one("SELECT 1 FROM page_sections LIMIT 1", []);
+            } catch (Exception $e) {
+                if (DB_TYPE === 'mysql') {
+                    execute_update(
+                        "CREATE TABLE page_sections (
+                            id INT AUTO_INCREMENT PRIMARY KEY,
+                            page VARCHAR(100) NOT NULL,
+                            section_type VARCHAR(100) NOT NULL,
+                            title VARCHAR(255) NULL,
+                            payload JSON NULL,
+                            status ENUM('draft','published') DEFAULT 'draft',
+                            display_order INT DEFAULT 0,
+                            updated_by INT NULL,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                            INDEX idx_page_status (page, status),
+                            INDEX idx_page_order (page, display_order)
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+                    );
+                } else {
+                    execute_update(
+                        "CREATE TABLE page_sections (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            page TEXT NOT NULL,
+                            section_type TEXT NOT NULL,
+                            title TEXT NULL,
+                            payload TEXT NULL,
+                            status TEXT DEFAULT 'draft',
+                            display_order INTEGER DEFAULT 0,
+                            updated_by INTEGER NULL,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )"
+                    );
+                }
+            }
+
+            if (DB_TYPE !== 'mysql') {
                 execute_update("CREATE INDEX IF NOT EXISTS idx_page_status ON page_sections (page, status)");
                 execute_update("CREATE INDEX IF NOT EXISTS idx_page_order ON page_sections (page, display_order)");
             }

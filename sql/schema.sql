@@ -7,15 +7,23 @@
 -- Version: 1.0
 --
 -- Import Instructions:
--- mysql -u username -p database_name < schema.sql
+-- CLI (recommended): create the DB first, then import into that DB:
+--   mysql -u username -p -e "CREATE DATABASE your_db_name CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+--   mysql -u username -p your_db_name < schema.sql
+--
+-- cPanel/phpMyAdmin:
+--   1) Create the database/user in cPanel
+--   2) Open phpMyAdmin, select your database
+--   3) Import this file (do NOT rely on CREATE DATABASE / USE)
 
--- Create database if it doesn't exist
-CREATE DATABASE IF NOT EXISTS lj_lawnservice CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- Use the database
-USE lj_lawnservice;
+-- Optional helpers (only for environments where you want schema.sql to create/select the DB):
+-- CREATE DATABASE IF NOT EXISTS `lj_lawnservice` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE `lj_lawnservice`;
 
 -- Drop tables in reverse dependency order for clean reinstall
+DROP TABLE IF EXISTS job_applications;
+DROP TABLE IF EXISTS page_sections;
+DROP TABLE IF EXISTS settings;
 DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS rate_limits;
 DROP TABLE IF EXISTS password_resets;
@@ -142,6 +150,45 @@ CREATE TABLE audit_log (
     INDEX idx_created_at (created_at),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Security and action audit trail';
+
+-- 8. settings table - Simple key/value application settings
+CREATE TABLE settings (
+    `key` VARCHAR(191) NOT NULL PRIMARY KEY,
+    `value` TEXT NULL,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Application settings key/value store';
+
+-- 9. page_sections table - Block-based page content
+CREATE TABLE page_sections (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    page VARCHAR(100) NOT NULL,
+    section_type VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NULL,
+    payload JSON NULL,
+    status ENUM('draft','published') DEFAULT 'draft',
+    display_order INT DEFAULT 0,
+    updated_by INT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_page_status (page, status),
+    INDEX idx_page_order (page, display_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Flexible block-based content sections per page';
+
+-- 10. job_applications table - Careers form submissions
+CREATE TABLE job_applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(180) NOT NULL,
+    email VARCHAR(180) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    role VARCHAR(120) NOT NULL,
+    availability VARCHAR(120) DEFAULT NULL,
+    experience TEXT,
+    resume_url TEXT,
+    status ENUM('new','contacted','interviewed','hired','archived') DEFAULT 'new',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_status (status),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Job applications submitted from the website';
 
 -- Schema version: 1.0
 -- Last updated: 2025-10-19

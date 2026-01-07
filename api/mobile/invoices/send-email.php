@@ -33,7 +33,8 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             i.*,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
@@ -57,6 +58,9 @@ try {
     if (!$invoice) {
         sendError('Invoice not found', 404);
     }
+
+    // Normalize client name for email templates
+    $invoice['client_name'] = trim(($invoice['client_first_name'] ?? '') . ' ' . ($invoice['client_last_name'] ?? ''));
 
     // Use provided email or client's email
     $emailAddress = $emailAddress ?? $invoice['client_email'];
@@ -88,9 +92,11 @@ try {
     $emailBody = buildInvoiceEmailHTML($invoice, $paymentLink, $photos);
 
     // Send email via PHPMailer
-    $emailResult = sendInvoiceEmail($emailAddress, $invoice['client_name'], $subject, $emailBody);
+    $clientName = trim(($invoice['client_first_name'] ?? '') . ' ' . ($invoice['client_last_name'] ?? ''));
+    $emailResult = sendInvoiceEmail($emailAddress, $clientName, $subject, $emailBody);
 
     // Log communication
+    $now = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         INSERT INTO communication_logs (
             appointment_id,
@@ -103,7 +109,7 @@ try {
             delivery_status,
             sent_at,
             created_at
-        ) VALUES (?, 'email', ?, 'invoice', ?, ?, ?, ?, NOW(), NOW())
+        ) VALUES (?, 'email', ?, 'invoice', ?, ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
@@ -112,7 +118,9 @@ try {
         $subject,
         strip_tags($emailBody),
         $paymentLink,
-        $emailResult['status']
+        $emailResult['status'],
+        $now,
+        $now
     ]);
 
     $logId = $pdo->lastInsertId();

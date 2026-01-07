@@ -7,19 +7,23 @@ require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/email.php';
 require_once __DIR__ . '/../includes/settings.php';
 
-// Ensure table exists
-execute_update("CREATE TABLE IF NOT EXISTS job_applications (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(180) NOT NULL,
-    email VARCHAR(180) NOT NULL,
-    phone VARCHAR(50) NOT NULL,
-    role VARCHAR(120) NOT NULL,
-    availability VARCHAR(120) DEFAULT NULL,
-    experience TEXT,
-    resume_url TEXT,
-    status ENUM('new','contacted','interviewed','hired','archived') DEFAULT 'new',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+// Ensure table exists without requiring CREATE privileges if already installed.
+try {
+    fetch_one("SELECT 1 FROM job_applications LIMIT 1", []);
+} catch (Exception $e) {
+    execute_update("CREATE TABLE job_applications (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        full_name VARCHAR(180) NOT NULL,
+        email VARCHAR(180) NOT NULL,
+        phone VARCHAR(50) NOT NULL,
+        role VARCHAR(120) NOT NULL,
+        availability VARCHAR(120) DEFAULT NULL,
+        experience TEXT,
+        resume_url TEXT,
+        status ENUM('new','contacted','interviewed','hired','archived') DEFAULT 'new',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /');

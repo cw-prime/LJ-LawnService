@@ -426,7 +426,7 @@ $page_description = 'Cancel your lawn care appointment';
                 </div>
             </div>
 
-            <form class="cancel-form" method="post" action="cancel-appointment.php?id=<?php echo $appointment_id; ?>">
+            <form class="cancel-form" method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
                 <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                 <div class="form-group">

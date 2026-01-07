@@ -462,6 +462,47 @@
   }
 }
 
+/* ===================================
+   Flexible Content Sections
+   =================================== */
+
+.rich-text-section,
+.list-section,
+.services-grid-section,
+.contact-info-block {
+  padding: var(--space-3xl) 0;
+}
+
+.rich-text-section,
+.services-grid-section {
+  background-color: var(--color-white);
+}
+
+.list-section,
+.contact-info-block {
+  background-color: var(--color-light-gray);
+}
+
+.rich-text-body {
+  max-width: 800px;
+  margin: 0 auto;
+  color: var(--color-medium-gray);
+  line-height: var(--line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.content-list {
+  max-width: 800px;
+  margin: var(--space-lg) auto 0;
+  padding-left: var(--space-xl);
+  color: var(--color-medium-gray);
+  line-height: var(--line-height-relaxed);
+}
+
+.content-list li {
+  margin-bottom: var(--space-sm);
+}
+
 /* Text Alignment */
 .text-center {
   text-align: center;

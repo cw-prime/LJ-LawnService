@@ -36,23 +36,41 @@ function initAdminPanel() {
  */
 function initAdminSidebar() {
     const sidebar = document.querySelector('.admin-sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
+
+    if (!sidebar) return;
+
+    // Ensure hamburger toggle works even if no inline handler exists.
     const toggleButtons = document.querySelectorAll('.mobile-menu-toggle');
-
-    if (!sidebar || !overlay) return;
-
-    // Toggle sidebar
-    toggleButtons.forEach(button => {
-        button.addEventListener('click', toggleSidebar);
+    toggleButtons.forEach((btn) => {
+        // If this button already has an inline `onclick="toggleSidebar()"`, don't double-toggle.
+        if (btn.getAttribute('onclick')) return;
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (typeof window.toggleSidebar === 'function') {
+                window.toggleSidebar();
+            }
+        });
     });
 
-    // Close sidebar on overlay click
-    overlay.addEventListener('click', closeSidebar);
+    const overlay = document.getElementById('sidebar-overlay');
+    if (overlay) {
+        overlay.addEventListener('click', () => window.closeSidebar && window.closeSidebar());
+    }
+
+    // Close sidebar when clicking outside it (mobile)
+    document.addEventListener('click', (e) => {
+        if (!sidebar.classList.contains('open')) return;
+        const isToggleClick = e.target && e.target.closest && e.target.closest('.mobile-menu-toggle');
+        if (isToggleClick) return;
+        if (!sidebar.contains(e.target)) {
+            window.closeSidebar && window.closeSidebar();
+        }
+    });
 
     // Close sidebar on escape key
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && sidebar.classList.contains('active')) {
-            closeSidebar();
+        if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+            window.closeSidebar && window.closeSidebar();
         }
     });
 
@@ -60,39 +78,55 @@ function initAdminSidebar() {
     const navLinks = document.querySelectorAll('.nav-item');
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
-            if (window.innerWidth <= 768) {
-                closeSidebar();
+            if (window.innerWidth <= 1024) {
+                window.closeSidebar && window.closeSidebar();
             }
         });
     });
 }
 
-function toggleSidebar() {
-    const sidebar = document.querySelector('.admin-sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
-
-    if (!sidebar || !overlay) return;
-
-    sidebar.classList.toggle('active');
-    overlay.classList.toggle('active');
-
-    // Prevent body scroll when sidebar is open
-    if (sidebar.classList.contains('active')) {
+// Sidebar open/close are defined inline in `includes/partials/admin-sidebar.php`.
+// Guarded here for safety on any page that loads this script without the partial.
+if (typeof window.openSidebar !== 'function') {
+    window.openSidebar = function () {
+        const sidebar = document.querySelector('.admin-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        if (sidebar) {
+            sidebar.classList.add('open');
+            sidebar.style.zIndex = '1000';
+        }
+        if (overlay) {
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+        }
         document.body.style.overflow = 'hidden';
-    } else {
-        document.body.style.overflow = '';
-    }
+    };
 }
 
-function closeSidebar() {
-    const sidebar = document.querySelector('.admin-sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
+if (typeof window.closeSidebar !== 'function') {
+    window.closeSidebar = function () {
+        const sidebar = document.querySelector('.admin-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        if (sidebar) {
+            sidebar.classList.remove('open');
+        }
+        if (overlay) {
+            overlay.classList.remove('active');
+            overlay.setAttribute('aria-hidden', 'true');
+        }
+        document.body.style.overflow = '';
+    };
+}
 
-    if (!sidebar || !overlay) return;
-
-    sidebar.classList.remove('active');
-    overlay.classList.remove('active');
-    document.body.style.overflow = '';
+if (typeof window.toggleSidebar !== 'function') {
+    window.toggleSidebar = function () {
+        const sidebar = document.querySelector('.admin-sidebar');
+        if (sidebar && sidebar.classList.contains('open')) {
+            window.closeSidebar();
+        } else {
+            window.openSidebar();
+        }
+    };
 }
 
 /**

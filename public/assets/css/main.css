@@ -177,7 +177,7 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 1rem;
+    padding: 0.35rem 1rem;
     max-width: 1400px;
     margin: 0 auto;
 }
@@ -192,6 +192,47 @@ img {
     color: #2D5016;
     text-decoration: none;
     transition: opacity 0.2s ease;
+}
+
+.site-logo-picture {
+    display: flex;
+    align-items: center;
+}
+
+.site-logo-image {
+    display: block;
+    height: 34px;
+    width: auto;
+    max-width: min(220px, 40vw);
+    object-fit: contain;
+}
+
+.site-logo img.site-logo-image {
+    height: 34px !important;
+    width: auto !important;
+}
+
+.site-logo-text {
+    white-space: nowrap;
+}
+
+.site-logo--image {
+    gap: 0.75rem;
+}
+
+.site-logo--image .site-logo-icon {
+    display: none;
+}
+
+.site-logo--image .site-logo-text {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .site-logo-image {
+        height: 28px;
+        max-width: min(180px, 55vw);
+    }
 }
 
 .site-logo:hover {
@@ -364,6 +405,29 @@ img {
     font-size: 1.25rem;
     color: #2D5016;
     text-decoration: none;
+}
+
+.mobile-menu-logo-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-menu-logo-image {
+    display: block;
+    height: 32px;
+    width: auto;
+    max-width: min(220px, 75vw);
+    object-fit: contain;
+}
+
+.mobile-menu-logo img.mobile-menu-logo-image {
+    height: 32px !important;
+    width: auto !important;
+}
+
+.mobile-menu-logo--image .mobile-menu-logo-text {
+    display: none;
 }
 
 .mobile-nav-links {
@@ -920,6 +984,30 @@ section {
     text-decoration: none;
     display: inline-block;
     margin-bottom: 0.5rem;
+}
+
+.footer-logo-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo-image {
+    display: block;
+    height: 44px;
+    width: auto;
+    max-width: min(320px, 80vw);
+    object-fit: contain;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.footer-logo img.footer-logo-image {
+    height: 44px !important;
+    width: auto !important;
+}
+
+.footer-logo--image .footer-logo-text {
+    display: none;
 }
 
 .footer-tagline {

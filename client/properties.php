@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($action === 'add' || $action === '
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="<?php echo BASE_URL; ?>/client/properties.php?action=<?php echo $action; ?><?php echo $action === 'edit' ? '&id=' . $property_id : ''; ?>"
+                <form method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>"
                       class="property-form">
                     <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
@@ -434,7 +434,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($action === 'add' || $action === '
                 <p class="warning">This action cannot be undone.</p>
             </div>
             <div class="modal-footer">
-                <form id="deleteForm" method="post" action="<?php echo BASE_URL; ?>/client/properties.php?action=delete">
+                <form id="deleteForm" method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
                     <input type="hidden" name="id" id="deletePropertyId">
                     <button type="submit" class="btn btn-danger">Delete Property</button>

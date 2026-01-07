@@ -21,7 +21,7 @@ if (!defined('LJ_LAWN_SERVICE')) {
     <main class="admin-main">
         <!-- Top Bar -->
         <div class="admin-top-bar">
-            <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+            <button type="button" class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>
                 <span class="hamburger-line"></span>

@@ -488,27 +488,29 @@ $page_title = 'Website Analytics';
             <div class="chart-card" style="margin-bottom: var(--space-lg);">
                 <h3 class="chart-title">Popular Pages</h3>
                 <?php if (!empty($views_by_page)): ?>
-                <table class="pages-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Page</th>
-                            <th>Views</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($views_by_page as $i => $page): ?>
-                            <?php
-                            $percentage = $total_page_views > 0 ? ($page['views'] / $total_page_views) * 100 : 0;
-                            ?>
+                <div class="admin-table-scroll">
+                    <table class="pages-table">
+                        <thead>
                             <tr>
-                                <td class="page-rank"><?php echo $i + 1; ?></td>
-                                <td><?php echo htmlspecialchars(format_page_name($page['page_path'])); ?></td>
-                                <td><?php echo number_format($page['views']); ?> (<?php echo round($percentage); ?>%)</td>
+                                <th>#</th>
+                                <th>Page</th>
+                                <th>Views</th>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($views_by_page as $i => $page): ?>
+                                <?php
+                                $percentage = $total_page_views > 0 ? ($page['views'] / $total_page_views) * 100 : 0;
+                                ?>
+                                <tr>
+                                    <td class="page-rank"><?php echo $i + 1; ?></td>
+                                    <td><?php echo htmlspecialchars(format_page_name($page['page_path'])); ?></td>
+                                    <td><?php echo number_format($page['views']); ?> (<?php echo round($percentage); ?>%)</td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
                 <?php else: ?>
                 <div class="empty-state">
                     <p>No page view data available</p>

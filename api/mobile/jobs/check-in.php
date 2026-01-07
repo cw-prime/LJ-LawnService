@@ -78,18 +78,19 @@ try {
         $withinProximity = $distance <= 200;
     }
 
-    // Record check-in
+    // Record check-in (portable across DB engines)
+    $now = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         UPDATE appointments
         SET
-            check_in_time = NOW(),
+            check_in_time = ?,
             check_in_latitude = ?,
             check_in_longitude = ?,
             status = 'in_progress'
         WHERE id = ?
     ");
 
-    $stmt->execute([$latitude, $longitude, $jobId]);
+    $stmt->execute([$now, $latitude, $longitude, $jobId]);
 
     // Get the check-in time that was just set
     $stmt = $pdo->prepare("SELECT check_in_time FROM appointments WHERE id = ?");

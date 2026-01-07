@@ -9,8 +9,12 @@
  * Returns authenticated user data or sends error response
  */
 function authenticateRequest() {
-    $headers = getallheaders();
-    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+    $headers = function_exists('getallheaders') ? getallheaders() : [];
+    $authHeader =
+        $headers['Authorization'] ??
+        $headers['authorization'] ??
+        ($_SERVER['HTTP_AUTHORIZATION'] ?? '') ??
+        ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
 
     if (empty($authHeader)) {
         sendError('Authorization header missing', 401);

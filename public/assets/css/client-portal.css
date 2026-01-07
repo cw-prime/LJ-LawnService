@@ -56,6 +56,23 @@
 
 .client-brand__logo {
     font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.client-brand__logo-image {
+    display: block;
+    height: 28px;
+    width: auto;
+    max-width: 220px;
+    object-fit: contain;
+}
+
+@media (max-width: 480px) {
+    .client-brand__logo-image {
+        height: 24px;
+        max-width: 160px;
+    }
 }
 
 .client-nav {

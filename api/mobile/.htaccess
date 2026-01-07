@@ -4,6 +4,10 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Ensure Authorization header is available to PHP (common requirement for JWT auth)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     # Route all requests to index.php
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

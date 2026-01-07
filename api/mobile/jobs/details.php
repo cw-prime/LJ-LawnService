@@ -29,7 +29,8 @@ try {
     $stmt = $pdo->prepare("
         SELECT
             a.*,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
@@ -95,7 +96,7 @@ try {
     $job = [
         'id' => (int)$data['id'],
         'client' => [
-            'name' => $data['client_name'],
+            'name' => trim(($data['client_first_name'] ?? '') . ' ' . ($data['client_last_name'] ?? '')),
             'phone' => $data['client_phone'],
             'email' => $data['client_email']
         ],

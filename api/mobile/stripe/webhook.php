@@ -81,32 +81,36 @@ try {
                 break;
             }
 
-            // Update invoice as paid
+            // Update invoice as paid (portable across DB engines)
+            $now = date('Y-m-d H:i:s');
+            $today = date('Y-m-d');
             $stmt = $pdo->prepare("
                 UPDATE invoices
                 SET
                     payment_status = 'paid',
                     payment_method = 'stripe',
-                    payment_date = NOW(),
+                    payment_date = ?,
                     amount_paid = total_amount,
                     stripe_payment_id = ?,
-                    updated_at = NOW()
+                    updated_at = ?
                 WHERE id = ?
             ");
 
             $stmt->execute([
+                $now,
                 $session->payment_intent ?? $session->id,
+                $now,
                 $invoiceId
             ]);
 
             // Update appointment payment received date
             $stmt = $pdo->prepare("
                 UPDATE appointments
-                SET payment_received_date = CURDATE()
+                SET payment_received_date = ?
                 WHERE id = (SELECT appointment_id FROM invoices WHERE id = ?)
             ");
 
-            $stmt->execute([$invoiceId]);
+            $stmt->execute([$today, $invoiceId]);
 
             error_log("Stripe webhook: Invoice $invoiceId marked as paid");
 
@@ -128,18 +132,19 @@ try {
 
             if ($invoiceId) {
                 // Update invoice
+                $now = date('Y-m-d H:i:s');
                 $stmt = $pdo->prepare("
                     UPDATE invoices
                     SET
                         payment_status = 'paid',
                         payment_method = 'stripe',
-                        payment_date = NOW(),
+                        payment_date = ?,
                         amount_paid = total_amount,
-                        updated_at = NOW()
+                        updated_at = ?
                     WHERE id = ?
                 ");
 
-                $stmt->execute([$invoiceId]);
+                $stmt->execute([$now, $now, $invoiceId]);
 
                 error_log("Stripe webhook: Payment intent succeeded for invoice $invoiceId");
             }

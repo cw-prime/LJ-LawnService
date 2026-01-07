@@ -34,10 +34,21 @@ function get_asset_path($asset_path, $extension) {
     $base_url = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     $normalized_path = '/' . ltrim($asset_path, '/');
 
-    // In production, use minified versions
+    // In production, prefer minified versions (but fall back if not present).
     if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
         $min_path = $normalized_path . '.min.' . $extension;
-        return $base_url . $min_path;
+        $repo_root = realpath(__DIR__ . '/../..');
+        if ($repo_root) {
+            $candidates = [
+                $repo_root . $min_path,
+                $repo_root . '/public' . $min_path,
+            ];
+            foreach ($candidates as $candidate) {
+                if (is_file($candidate)) {
+                    return $base_url . $min_path;
+                }
+            }
+        }
     }
 
     // In development/staging, use non-minified versions

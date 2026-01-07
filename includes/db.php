@@ -31,7 +31,11 @@ class SQLiteDatabase {
             // Enable foreign key support
             $this->pdo->exec('PRAGMA foreign_keys = ON');
         } catch (PDOException $e) {
-            die('Database connection failed: ' . $e->getMessage());
+            error_log('Database connection failed (SQLite): ' . $e->getMessage());
+            if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+                die('Database connection failed: ' . $e->getMessage());
+            }
+            die('Database error occurred. Please try again later.');
         }
     }
 
@@ -337,6 +341,10 @@ if (DB_TYPE === 'sqlite') {
             }
         }
     } catch (PDOException $e) {
-        die('Database connection failed: ' . $e->getMessage());
+        error_log('Database connection failed (MySQL): ' . $e->getMessage());
+        if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+            die('Database connection failed: ' . $e->getMessage());
+        }
+        die('Database error occurred. Please try again later.');
     }
 }

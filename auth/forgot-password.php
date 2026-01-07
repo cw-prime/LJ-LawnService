@@ -167,7 +167,7 @@ $flash_messages = get_flash_messages();
                 </div>
             <?php else: ?>
                 <!-- Forgot Password Form -->
-                <form method="post" action="forgot-password.php" class="auth-form">
+                <form method="post" action="" class="auth-form">
                     <!-- CSRF Token -->
                     <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 

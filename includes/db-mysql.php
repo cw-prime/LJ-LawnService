@@ -10,8 +10,10 @@ if (!defined('LJ_LAWN_SERVICE')) {
     exit('Direct access is not allowed.');
 }
 
-// Global PDO instance
-$pdo = null;
+// Global PDO instance (only initialize if not already set by db.php)
+if (!isset($pdo)) {
+    $pdo = null;
+}
 
 /**
  * Initialize database connection
@@ -31,7 +33,11 @@ function init_db() {
                 ]
             );
         } catch (PDOException $e) {
-            die('Database connection failed: ' . $e->getMessage());
+            error_log('Database connection failed (MySQL): ' . $e->getMessage());
+            if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+                die('Database connection failed: ' . $e->getMessage());
+            }
+            die('Database error occurred. Please try again later.');
         }
     }
     return $pdo;

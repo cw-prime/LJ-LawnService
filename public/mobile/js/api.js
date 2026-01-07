@@ -63,10 +63,30 @@ const API = {
 
         try {
             const response = await fetch(url, config);
-            const data = await response.json();
+
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (_e) {
+                data = null;
+            }
 
             if (!response.ok) {
-                throw new Error(data.error || 'Request failed');
+                const message = (data && data.error) ? data.error : `Request failed (${response.status})`;
+                const err = new Error(message);
+                err.status = response.status;
+                err.endpoint = endpoint;
+
+                if (response.status === 401) {
+                    err.isAuthError = true;
+                    // Token missing/expired: clear local auth and return user to login.
+                    this.clearToken();
+                    if (window.Auth && typeof window.Auth.logout === 'function') {
+                        window.Auth.logout();
+                    }
+                }
+
+                throw err;
             }
 
             return data;

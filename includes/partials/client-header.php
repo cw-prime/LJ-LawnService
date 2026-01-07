@@ -44,6 +44,25 @@ $initials = $current_user
     ? strtoupper(substr($current_user['first_name'] ?? '', 0, 1) . substr($current_user['last_name'] ?? '', 0, 1))
     : 'CL';
 
+$logo_candidates = [
+    ['rel' => '/assets/images/lj-lawn-service-logo.webp', 'type' => 'image/webp'],
+    ['rel' => '/assets/images/lj-lawn-service-logo.png', 'type' => 'image/png'],
+];
+$logo_sources = [];
+$logo_fallback_rel = null;
+foreach ($logo_candidates as $candidate) {
+    $candidate_file = __DIR__ . '/../../public' . $candidate['rel'];
+    if (is_file($candidate_file)) {
+        $logo_sources[] = $candidate;
+        if ($candidate['type'] === 'image/png') {
+            $logo_fallback_rel = $candidate['rel'];
+        } elseif ($logo_fallback_rel === null) {
+            $logo_fallback_rel = $candidate['rel'];
+        }
+    }
+}
+$has_logo_image = !empty($logo_sources) && is_string($logo_fallback_rel) && $logo_fallback_rel !== '';
+
 function client_nav_active(array $item_scripts, string $current) {
     return in_array($current, $item_scripts, true) ? 'is-active' : '';
 }
@@ -52,8 +71,23 @@ function client_nav_active(array $item_scripts, string $current) {
 <header class="client-header">
     <div class="client-header__inner">
         <a class="client-brand" href="<?php echo BASE_URL; ?>/client/dashboard.php">
-            <span class="client-brand__logo">🌱</span>
-            <span class="client-brand__text"><?php echo SITE_NAME; ?></span>
+            <?php if ($has_logo_image): ?>
+                <picture class="client-brand__logo">
+                    <?php foreach ($logo_sources as $source): ?>
+                        <source srcset="<?php echo BASE_URL . $source['rel']; ?>" type="<?php echo $source['type']; ?>">
+                    <?php endforeach; ?>
+                    <img
+                        src="<?php echo BASE_URL . $logo_fallback_rel; ?>"
+                        alt="<?php echo SITE_NAME; ?>"
+                        class="client-brand__logo-image"
+                        decoding="async"
+                    >
+                </picture>
+                <span class="client-brand__text"><?php echo SITE_NAME; ?></span>
+            <?php else: ?>
+                <span class="client-brand__logo" aria-hidden="true">🌱</span>
+                <span class="client-brand__text"><?php echo SITE_NAME; ?></span>
+            <?php endif; ?>
         </a>
 
         <nav class="client-nav" aria-label="Client navigation">

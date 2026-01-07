@@ -143,7 +143,7 @@ $flash_messages = get_flash_messages();
             <?php endif; ?>
 
             <!-- Login Form -->
-            <form method="post" action="login.php" class="auth-form">
+            <form method="post" action="" class="auth-form">
                 <!-- CSRF Token -->
                 <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
@@ -191,11 +191,11 @@ $flash_messages = get_flash_messages();
 
             <!-- Auth Links -->
             <div class="auth-links">
-                <a href="forgot-password.php" class="auth-link">Forgot your password?</a>
+                <a href="<?php echo BASE_URL; ?>/auth/forgot-password" class="auth-link">Forgot your password?</a>
                 <div class="auth-divider">
                     <span>or</span>
                 </div>
-                <a href="register.php" class="auth-link">Don't have an account? Register</a>
+                <a href="<?php echo BASE_URL; ?>/auth/register" class="auth-link">Don't have an account? Register</a>
             </div>
         </div>
     </main>

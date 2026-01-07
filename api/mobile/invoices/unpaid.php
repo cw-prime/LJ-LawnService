@@ -50,7 +50,8 @@ try {
             i.due_date,
             i.payment_status,
             i.payment_terms,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
@@ -79,6 +80,8 @@ try {
         $invoice['id'] = (int)$invoice['id'];
         $invoice['total_amount'] = (float)$invoice['total_amount'];
         $invoice['amount_paid'] = (float)$invoice['amount_paid'];
+        $invoice['client_name'] = trim(($invoice['client_first_name'] ?? '') . ' ' . ($invoice['client_last_name'] ?? ''));
+        unset($invoice['client_first_name'], $invoice['client_last_name']);
 
         // Calculate balance due
         $balanceDue = $invoice['total_amount'] - $invoice['amount_paid'];
@@ -115,5 +118,9 @@ try {
 
 } catch (Exception $e) {
     error_log("Get unpaid invoices error: " . $e->getMessage());
-    sendError('Failed to retrieve unpaid invoices', 500);
+    $message = 'Failed to retrieve unpaid invoices';
+    if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+        $message .= ': ' . $e->getMessage();
+    }
+    sendError($message, 500);
 }

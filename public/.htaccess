@@ -4,6 +4,11 @@
 # Enable URL rewriting
 RewriteEngine On
 
+# Mobile PWA (Field App)
+# Ensure `/mobile/` and `/public/mobile/` serve the static app shell (`/mobile/index.html`)
+# instead of being rewritten to a non-existent `/mobile/index.php`.
+RewriteRule ^(public/)?mobile/?$ mobile/index.html [L]
+
 # If the application is served with the /public directory as the web root,
 # strip the redundant /public prefix from incoming requests so assets resolve.
 RewriteRule ^public/?$ index.php [L]
@@ -141,16 +146,14 @@ ErrorDocument 403 /403.php
 ErrorDocument 500 /500.php
 
 # Security Rules
-# Protect .htaccess file
-<Files .htaccess>
-    Order allow,deny
-    Deny from all
+# Protect .htaccess file (Apache 2.4+)
+<Files ".htaccess">
+    Require all denied
 </Files>
 
-# Protect configuration files
+# Protect configuration files (Apache 2.4+)
 <FilesMatch "\.(ini|log|conf|config)$">
-    Order allow,deny
-    Deny from all
+    Require all denied
 </FilesMatch>
 
 # Prevent access to sensitive directories
@@ -178,10 +181,10 @@ ErrorDocument 500 /500.php
 </IfModule>
 
 # Performance Optimization
-# Enable HTTP/2 Push (if available)
-<IfModule mod_http2.c>
-    Protocols h2 h2c http/1.1
-</IfModule>
+# Enable HTTP/2 (not permitted in many shared-host .htaccess configs)
+# <IfModule mod_http2.c>
+#     Protocols h2 h2c http/1.1
+# </IfModule>
 
 # FileETag None (for better caching)
 <IfModule mod_headers.c>
@@ -193,8 +196,8 @@ ErrorDocument 500 /500.php
     AddDefaultCharset utf-8
 </IfModule>
 
-# Disable server signature
-ServerSignature Off
+# Disable server signature (not permitted in many shared-host .htaccess configs)
+# ServerSignature Off
 
 # Set default character set
 AddDefaultCharset UTF-8

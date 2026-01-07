@@ -26,6 +26,7 @@ $active_map = [
     'reports.php' => 'reports',
     'analytics.php' => 'analytics',
     'settings.php' => 'settings',
+    'profile.php' => 'profile',
     'home-content.php' => 'content',
     'about-content.php' => 'content',
     'services-content.php' => 'content',
@@ -194,6 +195,16 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
             </span>
             <span class="nav-label">Settings</span>
         </a>
+
+        <a href="/admin/profile.php" class="nav-item <?php echo $active_section === 'profile' ? 'active' : ''; ?>" aria-current="<?php echo $active_section === 'profile' ? 'page' : 'false'; ?>">
+            <span class="nav-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M5 20c0-3.866 3.134-7 7-7s7 3.134 7 7"/>
+                </svg>
+            </span>
+            <span class="nav-label">My Profile</span>
+        </a>
     </nav>
     
     <div class="sidebar-footer">
@@ -212,7 +223,45 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
 </aside>
 
 <!-- Mobile overlay for sidebar -->
-<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+<script>
+function openSidebar() {
+    var sidebar = document.querySelector('.admin-sidebar');
+    var overlay = document.getElementById('sidebar-overlay');
+    if (sidebar) {
+        sidebar.classList.add('open');
+        sidebar.style.zIndex = '1000';
+    }
+    if (overlay) {
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+    }
+    document.body.style.overflow = 'hidden';
+}
+
+function closeSidebar() {
+    var sidebar = document.querySelector('.admin-sidebar');
+    var overlay = document.getElementById('sidebar-overlay');
+    if (sidebar) {
+        sidebar.classList.remove('open');
+    }
+    if (overlay) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
+}
+
+function toggleSidebar() {
+    var sidebar = document.querySelector('.admin-sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+        closeSidebar();
+    } else {
+        openSidebar();
+    }
+}
+</script>
 
 <style>
 .view-homepage-link {

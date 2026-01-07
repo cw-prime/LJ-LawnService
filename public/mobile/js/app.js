@@ -24,13 +24,19 @@ const App = {
         // Set up event listeners
         this.setupEventListeners();
 
-        // Check authentication
+        // Check authentication (and validate any stored token)
+        if (API.token) {
+            await Auth.checkAuth();
+        }
+
         if (Auth.isAuthenticated()) {
-            // Go to dashboard
-            await this.loadDashboard();
             this.showScreen('dashboard-screen');
+            await this.loadDashboard();
+            // `loadDashboard()` may log the user out on 401; don't force dashboard after.
+            if (!Auth.isAuthenticated()) {
+                this.showScreen('login-screen');
+            }
         } else {
-            // Show login screen
             this.showScreen('login-screen');
         }
 
@@ -166,6 +172,8 @@ const App = {
             this.currentScreen = screenId;
         }
 
+        this.updateBottomNavVisibility();
+
         // Update bottom nav active state
         document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
             btn.classList.remove('active');
@@ -173,6 +181,18 @@ const App = {
                 btn.classList.add('active');
             }
         });
+    },
+
+    updateBottomNavVisibility() {
+        const bottomNav = document.querySelector('.bottom-nav');
+        if (!bottomNav) return;
+
+        const shouldShow =
+            Auth.isAuthenticated() &&
+            this.currentScreen !== 'login-screen' &&
+            this.currentScreen !== 'loading-screen';
+
+        bottomNav.style.display = shouldShow ? '' : 'none';
     },
 
     /**
@@ -197,6 +217,12 @@ const App = {
      * Handle bottom navigation
      */
     async handleNavigation(screen) {
+        if (!Auth.isAuthenticated()) {
+            this.showScreen('login-screen');
+            Utils.showToast('Please sign in to continue', 'error');
+            return;
+        }
+
         switch (screen) {
             case 'dashboard':
                 await this.loadDashboard();
@@ -236,8 +262,11 @@ const App = {
 
             if (result.success) {
                 // Login successful
-                await this.loadDashboard();
                 this.showScreen('dashboard-screen');
+                await this.loadDashboard();
+                if (!Auth.isAuthenticated()) {
+                    return;
+                }
                 Utils.showToast('Welcome back!', 'success');
             } else {
                 // Login failed
@@ -266,13 +295,15 @@ const App = {
 
     async loadDashboard() {
         try {
+            if (!Auth.isAuthenticated()) return;
             const response = await API.getTodaysJobs();
 
             if (response.success) {
                 this.renderJobsList(response.jobs, response.summary);
             }
         } catch (error) {
-            Utils.showToast('Failed to load jobs', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load jobs', 'error');
         }
     },
 
@@ -348,7 +379,8 @@ const App = {
                 this.showScreen('job-details-screen');
             }
         } catch (error) {
-            Utils.showToast('Failed to load job details', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load job details', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -485,7 +517,8 @@ const App = {
                 this.startLocationTracking();
             }
         } catch (error) {
-            Utils.showToast('Failed to start navigation', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to start navigation', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -650,7 +683,8 @@ const App = {
                 this.startAutoCheckIn();
             }
         } catch (error) {
-            Utils.showToast('Failed to send notification', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to send notification', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -736,7 +770,8 @@ const App = {
                 await this.loadJobPhotos();
             }
         } catch (error) {
-            Utils.showToast('Failed to load job', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load job', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -789,6 +824,7 @@ const App = {
                 this.renderPhotos(response.photos);
             }
         } catch (error) {
+            if (error && error.isAuthError) return;
             console.error('Failed to load photos:', error);
         }
     },
@@ -877,7 +913,8 @@ const App = {
                 document.getElementById('photo-type').value = 'before';
             }
         } catch (error) {
-            Utils.showToast('Failed to save photo', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to save photo', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -896,7 +933,8 @@ const App = {
                 await this.loadJobPhotos();
             }
         } catch (error) {
-            Utils.showToast('Failed to delete photo', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to delete photo', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -944,7 +982,8 @@ const App = {
                 Utils.vibrate([100, 50, 100]);
             }
         } catch (error) {
-            Utils.showToast('Failed to complete job', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to complete job', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -1025,7 +1064,8 @@ const App = {
             await this.loadDashboard();
 
         } catch (error) {
-            Utils.showToast('Failed to send invoice', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to send invoice', 'error');
         } finally {
             Utils.hideLoading();
         }
@@ -1043,7 +1083,8 @@ const App = {
                 this.renderUnpaidInvoices(response.invoices, response.summary);
             }
         } catch (error) {
-            Utils.showToast('Failed to load invoices', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load invoices', 'error');
         }
     },
 
@@ -1118,7 +1159,8 @@ const App = {
                 this.renderDailySummary(response.summary);
             }
         } catch (error) {
-            Utils.showToast('Failed to load summary', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load summary', 'error');
         }
     },
 
@@ -1192,7 +1234,8 @@ const App = {
                 this.renderSettings(response.profile);
             }
         } catch (error) {
-            Utils.showToast('Failed to load settings', 'error');
+            if (error && error.isAuthError) return;
+            Utils.showToast(error?.message || 'Failed to load settings', 'error');
         }
     },
 

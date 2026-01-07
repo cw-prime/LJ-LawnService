@@ -376,7 +376,7 @@ $page_description = 'Schedule your lawn care service with Lawrence Jackson Lawn 
             </div>
         <?php endif; ?>
 
-        <form class="booking-form" id="bookingForm" method="post" action="book-appointment.php" enctype="multipart/form-data">
+        <form class="booking-form" id="bookingForm" method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
             <input type="hidden" name="current_step" value="<?php echo $current_step; ?>">
 

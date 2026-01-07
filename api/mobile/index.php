@@ -22,7 +22,16 @@ define('LJ_LAWN_SERVICE', true);
 // Include required files
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/auth/middleware.php';
+
+// Ensure the DB schema supports the mobile API (additive only).
+try {
+    ensureMobileSchema(get_db());
+} catch (Exception $e) {
+    error_log('Mobile schema ensure failed: ' . $e->getMessage());
+    // Continue; endpoint handlers will return their normal errors if needed.
+}
 
 // Get request method and path
 $method = $_SERVER['REQUEST_METHOD'];

@@ -41,7 +41,8 @@ try {
             a.id,
             a.appointment_time as scheduled_time,
             a.arrival_notification_sent,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
@@ -60,6 +61,8 @@ try {
     if (!$job) {
         sendError('Job not found', 404);
     }
+
+    $clientName = trim(($job['client_first_name'] ?? '') . ' ' . ($job['client_last_name'] ?? ''));
 
     // Check if already sent
     if ($job['arrival_notification_sent']) {
@@ -86,7 +89,7 @@ try {
         // Compose SMS message
         $message = sprintf(
             "Hi %s! This is %s. We're about %d minutes away for your %s at %s. See you soon!",
-            $job['client_name'],
+            $clientName,
             BUSINESS_NAME,
             $etaMinutes,
             $job['service_name'],
@@ -99,6 +102,7 @@ try {
         $smsSent = $smsResult['status'] === 'sent';
 
         // Log communication
+        $now = date('Y-m-d H:i:s');
         $stmt = $pdo->prepare("
             INSERT INTO communication_logs (
                 appointment_id,
@@ -109,14 +113,16 @@ try {
                 delivery_status,
                 sent_at,
                 created_at
-            ) VALUES (?, 'sms', ?, 'arrival_notification', ?, ?, NOW(), NOW())
+            ) VALUES (?, 'sms', ?, 'arrival_notification', ?, ?, ?, ?)
         ");
 
         $stmt->execute([
             $jobId,
             $phoneNumber,
             $message,
-            $smsResult['status']
+            $smsResult['status'],
+            $now,
+            $now
         ]);
     }
 
@@ -147,7 +153,7 @@ try {
                     <h1>' . BUSINESS_NAME . '</h1>
                 </div>
                 <div class="content">
-                    <h2>Hi ' . htmlspecialchars($job['client_name']) . ',</h2>
+                    <h2>Hi ' . htmlspecialchars($clientName) . ',</h2>
                     <p>We\'re on our way to your property!</p>
 
                     <div class="highlight">
@@ -167,10 +173,11 @@ try {
 
         // Send email (reuse function from send-email.php)
         require_once __DIR__ . '/../invoices/send-email.php';
-        $emailResult = sendInvoiceEmail($job['client_email'], $job['client_name'], $subject, $emailBody);
+        $emailResult = sendInvoiceEmail($job['client_email'], $clientName, $subject, $emailBody);
         $emailSent = $emailResult['status'] === 'sent';
 
         // Log communication
+        $now = $now ?? date('Y-m-d H:i:s');
         $stmt = $pdo->prepare("
             INSERT INTO communication_logs (
                 appointment_id,
@@ -182,7 +189,7 @@ try {
                 delivery_status,
                 sent_at,
                 created_at
-            ) VALUES (?, 'email', ?, 'arrival_notification', ?, ?, ?, NOW(), NOW())
+            ) VALUES (?, 'email', ?, 'arrival_notification', ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
@@ -190,18 +197,21 @@ try {
             $job['client_email'],
             $subject,
             strip_tags($emailBody),
-            $emailResult['status']
+            $emailResult['status'],
+            $now,
+            $now
         ]);
     }
 
     // Update appointment with notification timestamp
+    $now = $now ?? date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         UPDATE appointments
-        SET arrival_notification_sent = NOW()
+        SET arrival_notification_sent = ?
         WHERE id = ?
     ");
 
-    $stmt->execute([$jobId]);
+    $stmt->execute([$now, $jobId]);
 
     sendResponse([
         'success' => true,

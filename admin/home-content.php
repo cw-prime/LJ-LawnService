@@ -185,6 +185,7 @@ function delete_file_if_local($url) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Home Content</title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
@@ -211,78 +212,76 @@ function delete_file_if_local($url) {
 <body class="home-content-page">
 <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>
 
-<main class="admin-main">
-    <div class="admin-content">
-        <div class="admin-page">
-            <div class="admin-page-header">
+<div class="admin-page">
+    <div class="admin-page-header">
+        <div>
+            <h1>Homepage Content</h1>
+            <p class="admin-page-subtitle">Update hero media and the before/after gallery for the public homepage</p>
+        </div>
+    </div>
+
+    <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
+    <?php if ($message): ?>
+        <div class="alert alert-success"><?php echo htmlspecialchars($message); ?></div>
+    <?php endif; ?>
+    <?php if ($error): ?>
+        <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+    <?php endif; ?>
+
+    <form method="post" class="admin-form" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
+
+        <section class="admin-section">
+            <div class="section-header">
                 <div>
-                    <h1>Homepage Content</h1>
-                    <p class="admin-page-subtitle">Update hero media and the before/after gallery for the public homepage</p>
+                    <h2>Hero Media</h2>
+                    <p class="section-subtitle">Control the homepage hero image or video</p>
                 </div>
             </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="hero_media_type">Media Type</label>
+                    <select name="hero_media_type" id="hero_media_type" class="form-select">
+                        <option value="image" <?php echo ($settings['hero_media_type'] === 'image') ? 'selected' : ''; ?>>Image</option>
+                        <option value="video" <?php echo ($settings['hero_media_type'] === 'video') ? 'selected' : ''; ?>>Video</option>
+                    </select>
+                </div>
 
-            <?php include __DIR__ . '/../includes/partials/flash-messages.php'; ?>
-            <?php if ($message): ?>
-                <div class="alert alert-success"><?php echo htmlspecialchars($message); ?></div>
-            <?php endif; ?>
-            <?php if ($error): ?>
-                <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
-            <?php endif; ?>
-
-            <form method="post" class="admin-form" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
-
-                <section class="admin-section">
-                    <div class="section-header">
-                        <div>
-                            <h2>Hero Media</h2>
-                            <p class="section-subtitle">Control the homepage hero image or video</p>
-                        </div>
+                <!-- Image Upload (shown when Image is selected) -->
+                <div class="form-group" id="hero_image_section" style="<?php echo ($settings['hero_media_type'] === 'video') ? 'display: none;' : ''; ?>">
+                    <label for="hero_image_file">Upload Hero Image</label>
+                    <input type="file" class="form-control" name="hero_image_file" id="hero_image_file" accept="image/*">
+                    <small class="text-muted d-block mt-1">Recommended: 1920x1080 or larger, JPG/PNG/WebP</small>
+                    <div class="upload-preview">
+                        <small class="text-muted">Current:</small>
+                        <img id="hero_image_preview" src="<?php echo htmlspecialchars($settings['hero_image_url']); ?>" alt="Hero image preview">
+                        <button type="button" class="btn btn-link text-danger p-0 mt-1" id="hero_image_remove_btn">Remove image</button>
                     </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="hero_media_type">Media Type</label>
-                            <select name="hero_media_type" id="hero_media_type" class="form-select">
-                                <option value="image" <?php echo ($settings['hero_media_type'] === 'image') ? 'selected' : ''; ?>>Image</option>
-                                <option value="video" <?php echo ($settings['hero_media_type'] === 'video') ? 'selected' : ''; ?>>Video</option>
-                            </select>
-                        </div>
+                    <input type="hidden" name="hero_image_url" id="hero_image_url" data-default="<?php echo htmlspecialchars($defaults['hero_image_url']); ?>" value="<?php echo htmlspecialchars($settings['hero_image_url']); ?>">
+                    <input type="hidden" name="remove_hero_image" id="remove_hero_image" value="0">
+                </div>
 
-                        <!-- Image Upload (shown when Image is selected) -->
-                        <div class="form-group" id="hero_image_section" style="<?php echo ($settings['hero_media_type'] === 'video') ? 'display: none;' : ''; ?>">
-                            <label for="hero_image_file">Upload Hero Image</label>
-                            <input type="file" class="form-control" name="hero_image_file" id="hero_image_file" accept="image/*">
-                            <small class="text-muted d-block mt-1">Recommended: 1920x1080 or larger, JPG/PNG/WebP</small>
-                            <div class="upload-preview">
-                                <small class="text-muted">Current:</small>
-                                <img id="hero_image_preview" src="<?php echo htmlspecialchars($settings['hero_image_url']); ?>" alt="Hero image preview">
-                                <button type="button" class="btn btn-link text-danger p-0 mt-1" id="hero_image_remove_btn">Remove image</button>
-                            </div>
-                            <input type="hidden" name="hero_image_url" id="hero_image_url" data-default="<?php echo htmlspecialchars($defaults['hero_image_url']); ?>" value="<?php echo htmlspecialchars($settings['hero_image_url']); ?>">
-                            <input type="hidden" name="remove_hero_image" id="remove_hero_image" value="0">
-                        </div>
-
-                        <!-- Video Upload (shown when Video is selected) -->
-                        <div class="form-group" id="hero_video_section" style="<?php echo ($settings['hero_media_type'] === 'image') ? 'display: none;' : ''; ?>">
-                            <label for="hero_video_file">Upload Hero Video</label>
-                            <input type="file" class="form-control" name="hero_video_file" id="hero_video_file" accept="video/mp4,video/webm,video/ogg">
-                            <small class="text-muted d-block mt-1">
-                                <strong>Recommended specs:</strong> 16:9 ratio (1920x1080), MP4 format, H.264 codec, under 10MB for best performance
-                            </small>
-                            <div class="upload-preview">
-                                <small class="text-muted">Current: <?php echo htmlspecialchars($settings['hero_video_url'] ?: 'None'); ?></small>
-                                <?php if (!empty($settings['hero_video_url'])): ?>
-                                    <video id="hero_video_preview" style="max-width: 400px; margin-top: 8px; border: 1px solid #e5e7eb; border-radius: 8px;" muted preload="metadata">
-                                        <source src="<?php echo htmlspecialchars($settings['hero_video_url']); ?>#t=0.5" type="video/mp4">
-                                    </video>
-                                    <button type="button" class="btn btn-link text-danger p-0 mt-1" id="hero_video_remove_btn">Remove video</button>
-                                <?php endif; ?>
-                            </div>
-                            <input type="hidden" name="hero_video_url" id="hero_video_url" value="<?php echo htmlspecialchars($settings['hero_video_url']); ?>">
-                            <input type="hidden" name="remove_hero_video" id="remove_hero_video" value="0">
-                        </div>
+                <!-- Video Upload (shown when Video is selected) -->
+                <div class="form-group" id="hero_video_section" style="<?php echo ($settings['hero_media_type'] === 'image') ? 'display: none;' : ''; ?>">
+                    <label for="hero_video_file">Upload Hero Video</label>
+                    <input type="file" class="form-control" name="hero_video_file" id="hero_video_file" accept="video/mp4,video/webm,video/ogg">
+                    <small class="text-muted d-block mt-1">
+                        <strong>Recommended specs:</strong> 16:9 ratio (1920x1080), MP4 format, H.264 codec, under 10MB for best performance
+                    </small>
+                    <div class="upload-preview">
+                        <small class="text-muted">Current: <?php echo htmlspecialchars($settings['hero_video_url'] ?: 'None'); ?></small>
+                        <?php if (!empty($settings['hero_video_url'])): ?>
+                            <video id="hero_video_preview" style="max-width: 400px; margin-top: 8px; border: 1px solid #e5e7eb; border-radius: 8px;" muted preload="metadata">
+                                <source src="<?php echo htmlspecialchars($settings['hero_video_url']); ?>#t=0.5" type="video/mp4">
+                            </video>
+                            <button type="button" class="btn btn-link text-danger p-0 mt-1" id="hero_video_remove_btn">Remove video</button>
+                        <?php endif; ?>
                     </div>
-                </section>
+                    <input type="hidden" name="hero_video_url" id="hero_video_url" value="<?php echo htmlspecialchars($settings['hero_video_url']); ?>">
+                    <input type="hidden" name="remove_hero_video" id="remove_hero_video" value="0">
+                </div>
+            </div>
+        </section>
 
                 <section class="admin-section">
                     <div class="section-header">
@@ -315,15 +314,16 @@ function delete_file_if_local($url) {
                     </div>
                 </section>
 
-                <div class="admin-actions">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                </div>
-            </form>
+        <div class="admin-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
         </div>
-    </div>
-</main>
+    </form>
+</div>
+
+<?php include __DIR__ . '/../includes/partials/admin-footer.php'; ?>
 
 <script src="<?php echo BASE_URL; ?>/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="<?php echo BASE_URL; ?>/assets/js/admin.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     function bindPreview(inputId, imgId) {

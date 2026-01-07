@@ -207,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="<?php echo BASE_URL; ?>/client/profile.php" class="profile-form">
+            <form method="post" action="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>" class="profile-form">
                 <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 
                 <div class="form-sections">

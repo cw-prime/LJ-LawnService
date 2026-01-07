@@ -90,7 +90,8 @@ try {
     $subtotal = $amount;
     $total = $subtotal - $discount + $tax;
 
-    // Create invoice
+    // Create invoice (portable across DB engines)
+    $now = date('Y-m-d H:i:s');
     $stmt = $pdo->prepare("
         INSERT INTO invoices (
             appointment_id,
@@ -108,7 +109,7 @@ try {
             notes,
             created_by,
             created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', ?, ?, NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', ?, ?, ?)
     ");
 
     $stmt->execute([
@@ -124,7 +125,8 @@ try {
         $paymentTerms,
         $dueDate,
         $notes,
-        $user['id'] // from authenticated user
+        $user['id'], // from authenticated user
+        $now
     ]);
 
     $invoiceId = $pdo->lastInsertId();

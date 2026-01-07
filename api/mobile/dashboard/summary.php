@@ -108,5 +108,9 @@ try {
 
 } catch (Exception $e) {
     error_log("Get daily summary error: " . $e->getMessage());
-    sendError('Failed to retrieve daily summary', 500);
+    $message = 'Failed to retrieve daily summary';
+    if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+        $message .= ': ' . $e->getMessage();
+    }
+    sendError($message, 500);
 }

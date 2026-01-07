@@ -67,7 +67,8 @@ try {
             a.check_in_time,
             a.check_out_time,
             a.owner_notes,
-            CONCAT(u.first_name, ' ', u.last_name) as client_name,
+            u.first_name as client_first_name,
+            u.last_name as client_last_name,
             u.phone as client_phone,
             u.email as client_email,
             s.name as service_name,
@@ -108,6 +109,8 @@ try {
         $job['property_longitude'] = $job['property_longitude'] ? (float)$job['property_longitude'] : null;
         $job['invoice_id'] = $job['invoice_id'] ? (int)$job['invoice_id'] : null;
         $job['invoice_amount'] = $job['invoice_amount'] ? (float)$job['invoice_amount'] : null;
+        $job['client_name'] = trim(($job['client_first_name'] ?? '') . ' ' . ($job['client_last_name'] ?? ''));
+        unset($job['client_first_name'], $job['client_last_name']);
 
         // Calculate revenue
         $estimatedRevenue += $job['service_price'];
@@ -137,5 +140,9 @@ try {
 
 } catch (Exception $e) {
     error_log("Get today's jobs error: " . $e->getMessage());
-    sendError('Failed to retrieve jobs', 500);
+    $message = 'Failed to retrieve jobs';
+    if (defined('ENVIRONMENT') && ENVIRONMENT === 'development') {
+        $message .= ': ' . $e->getMessage();
+    }
+    sendError($message, 500);
 }

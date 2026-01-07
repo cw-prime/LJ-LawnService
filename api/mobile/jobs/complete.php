@@ -84,11 +84,12 @@ try {
     $pdo->beginTransaction();
 
     try {
-        // Update appointment with check-out details
+        // Update appointment with check-out details (portable across DB engines)
+        $now = date('Y-m-d H:i:s');
         $stmt = $pdo->prepare("
             UPDATE appointments
             SET
-                check_out_time = NOW(),
+                check_out_time = ?,
                 check_out_latitude = ?,
                 check_out_longitude = ?,
                 owner_notes = ?,
@@ -98,6 +99,7 @@ try {
         ");
 
         $stmt->execute([
+            $now,
             $latitude,
             $longitude,
             $notes,
@@ -131,7 +133,7 @@ try {
                 payment_status,
                 created_by,
                 created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'net-30', ?, 'unpaid', ?, NOW())
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'net-30', ?, 'unpaid', ?, ?)
         ");
 
         $stmt->execute([
@@ -143,7 +145,8 @@ try {
             $amount,
             $amount,
             $dueDate,
-            $user['id'] // from authenticated user
+            $user['id'], // from authenticated user
+            $now
         ]);
 
         $invoiceId = $pdo->lastInsertId();

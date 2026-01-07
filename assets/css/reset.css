@@ -28,6 +28,7 @@ ol[role='list'] {
 /* Set core root defaults */
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 
   /* Allow smooth scroll override for users who prefer reduced motion */
   @media (prefers-reduced-motion: reduce) {

@@ -223,7 +223,7 @@ $flash_messages = get_flash_messages();
             <?php endif; ?>
 
             <!-- Registration Form -->
-            <form method="post" action="register.php" class="auth-form">
+            <form method="post" action="" class="auth-form">
                 <!-- CSRF Token -->
                 <input type="hidden" name="csrf_token" value="<?php echo get_csrf_token(); ?>">
 

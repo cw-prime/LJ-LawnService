@@ -53,14 +53,50 @@ function isNavActive($page) {
 }
 
 $current_page = getCurrentPage();
+
+$logo_candidates = [
+    ['rel' => '/assets/images/lj-lawn-service-logo.webp', 'type' => 'image/webp'],
+    ['rel' => '/assets/images/lj-lawn-service-logo.png', 'type' => 'image/png'],
+];
+$logo_sources = [];
+$logo_fallback_rel = null;
+foreach ($logo_candidates as $candidate) {
+    $candidate_file = __DIR__ . '/../../public' . $candidate['rel'];
+    if (is_file($candidate_file)) {
+        $logo_sources[] = $candidate;
+        if ($candidate['type'] === 'image/png') {
+            $logo_fallback_rel = $candidate['rel'];
+        } elseif ($logo_fallback_rel === null) {
+            $logo_fallback_rel = $candidate['rel'];
+        }
+    }
+}
+$has_logo_image = !empty($logo_sources) && is_string($logo_fallback_rel) && $logo_fallback_rel !== '';
 ?>
 
 <header class="site-header" role="banner">
     <nav class="site-nav" aria-label="Main navigation">
         <!-- Logo -->
-        <a href="<?php echo BASE_URL; ?>/" class="site-logo">
-            <div class="site-logo-icon">🌱</div>
-            <span><?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?></span>
+        <a href="<?php echo BASE_URL; ?>/" class="site-logo <?php echo $has_logo_image ? 'site-logo--image' : ''; ?>">
+            <?php if ($has_logo_image): ?>
+                <picture class="site-logo-picture">
+                    <?php foreach ($logo_sources as $source): ?>
+                        <source srcset="<?php echo BASE_URL . $source['rel']; ?>" type="<?php echo $source['type']; ?>">
+                    <?php endforeach; ?>
+                    <img
+                        src="<?php echo BASE_URL . $logo_fallback_rel; ?>"
+                        alt="<?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>"
+                        class="site-logo-image"
+                        width="220"
+                        height="40"
+                        decoding="async"
+                        fetchpriority="high"
+                    >
+                </picture>
+            <?php else: ?>
+                <div class="site-logo-icon" aria-hidden="true">🌱</div>
+                <span class="site-logo-text"><?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?></span>
+            <?php endif; ?>
         </a>
 
         <!-- Desktop Navigation -->
@@ -175,8 +211,24 @@ $current_page = getCurrentPage();
 
         <!-- Mobile Menu Header -->
         <div class="mobile-menu-header">
-            <a href="<?php echo BASE_URL; ?>/" class="mobile-menu-logo">
-                <?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>
+            <a href="<?php echo BASE_URL; ?>/" class="mobile-menu-logo <?php echo $has_logo_image ? 'mobile-menu-logo--image' : ''; ?>">
+                <?php if ($has_logo_image): ?>
+                    <picture class="mobile-menu-logo-picture">
+                        <?php foreach ($logo_sources as $source): ?>
+                            <source srcset="<?php echo BASE_URL . $source['rel']; ?>" type="<?php echo $source['type']; ?>">
+                        <?php endforeach; ?>
+                        <img
+                            src="<?php echo BASE_URL . $logo_fallback_rel; ?>"
+                            alt="<?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>"
+                            class="mobile-menu-logo-image"
+                            width="200"
+                            height="36"
+                            decoding="async"
+                        >
+                    </picture>
+                <?php else: ?>
+                    <?php echo defined('SITE_NAME') ? SITE_NAME : 'Lawrence Jackson Lawn Service'; ?>
+                <?php endif; ?>
             </a>
         </div>
 
