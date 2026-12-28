@@ -6,6 +6,6 @@ The overhead hero and the Central West End–inspired On the Route thumbnail are
 
 Anton and DM Sans are distributed under the included SIL Open Font Licenses.
 
-The silent 4.75-second header loop combines the gentler portions of two Seedance 2.0 renders with motion-compensated transitions. The riding stance and two-wheeled sulky are based on the original footage at 00:12.75. Reduced motion uses the still and a static list of services. The pause control stops both the film and scrolling links.
+The silent header loop uses a five-second Seedance 2.6 Flash render at 720p with an eight-frame motion-compensated overlap. The riding stance and two-wheeled sulky are based on the original footage at 00:12.75. Reduced motion uses the still and a static list of services. The pause control stops both the film and scrolling links.
 
 The PHP admin, client, and authentication views and the mobile app use portal.css and the crest from this directory. Serve this directory alongside those routes. When changing cached field assets, update the mobile service worker cache version. The service worker does not cache API requests.
