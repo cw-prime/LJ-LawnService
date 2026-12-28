@@ -601,7 +601,7 @@ dialog video {
   height: 100%;
   object-fit: cover;
   object-position: left center;
-  background: url(campaign.webp) left center/cover no-repeat;
+  background: url(daylight.webp) left center/cover no-repeat;
   pointer-events: none;
 }
 .motion:not([hidden]) {
