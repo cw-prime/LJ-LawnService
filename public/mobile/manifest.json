@@ -4,8 +4,8 @@
   "description": "Mobile field app for Lawrence Jackson Lawn Service",
   "start_url": "/mobile/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2ecc71",
+  "background_color": "#fffbed",
+  "theme_color": "#0d3823",
   "orientation": "portrait",
   "icons": [
     {
@@ -21,14 +21,10 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/mobile/images/screenshot-1.png",
-      "sizes": "540x720",
-      "type": "image/png"
-    }
+  "categories": [
+    "productivity",
+    "business"
   ],
-  "categories": ["productivity", "business"],
   "shortcuts": [
     {
       "name": "Today's Jobs",
@@ -37,8 +33,10 @@
       "url": "/mobile/#/jobs",
       "icons": [
         {
-          "src": "/mobile/images/icon-jobs.png",
-          "sizes": "96x96"
+          "src": "/mobile/images/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
         }
       ]
     },
@@ -49,8 +47,10 @@
       "url": "/mobile/#/invoices",
       "icons": [
         {
-          "src": "/mobile/images/icon-invoice.png",
-          "sizes": "96x96"
+          "src": "/mobile/images/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
         }
       ]
     }

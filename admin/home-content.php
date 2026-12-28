@@ -208,6 +208,7 @@ function delete_file_if_local($url) {
             color: var(--color-medium-gray);
         }
     </style>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body class="home-content-page">
 <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>

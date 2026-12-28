@@ -1,0 +1,468 @@
+/* Shared identity for the PHP dashboards, account screens and field app. */
+@font-face {
+  font-family: Anton;
+  src: url(1.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(2.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(5.ttf);
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #0d3823;
+  --sun: #ffda36;
+  --milk: #fffbed;
+  --orange: #ff8035;
+  --primary-color: var(--ink);
+  --primary-dark: #062617;
+  --secondary-color: #266546;
+  --text-dark: var(--ink);
+  --text-light: #475a50;
+  --bg-light: var(--milk);
+  --color-primary-green: var(--ink);
+  --color-primary-green-dark: #062617;
+  --color-light-gray: #f6f4e9;
+  --color-dark-gray: var(--ink);
+  --font-primary: DM, sans-serif;
+  --font-secondary: DM, sans-serif;
+  --border-radius: 7px;
+  --shadow: 0 2px 5px #1233220d;
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-family: DM, sans-serif;
+}
+body,
+.admin-layout,
+.admin-content,
+.client-dashboard,
+.site-header,
+.client-header {
+  background: var(--milk);
+  color: var(--ink);
+}
+body
+  :is(
+    .btn-primary,
+    .admin-btn-primary,
+    .auth-form .btn-submit,
+    .field-offline .btn
+  ),
+#app .btn-primary,
+.field-offline .btn {
+  background: var(--sun);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 700;
+}
+body :is(.btn-primary, .admin-btn-primary, .auth-form .btn-submit):hover,
+#app .btn-primary:hover {
+  background: #ffcb18;
+  color: #062617;
+  box-shadow: 0 3px var(--ink);
+}
+body :is(.btn-secondary, .admin-btn-secondary) {
+  background: var(--ink);
+  color: var(--milk);
+  border-color: var(--ink);
+}
+body :focus-visible {
+  outline: 3px solid #cf560b;
+  outline-offset: 3px;
+}
+body
+  :is(
+    .admin-page-header,
+    .dashboard-intro,
+    .auth-header,
+    .page-header,
+    .field-offline
+  )
+  h1,
+.field-offline h1 {
+  font:
+    400 clamp(32px, 3.6vw, 56px)/1.1 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+body .section-header h2 {
+  font:
+    400 24px/1.2 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* Keep the accessible name on existing server-rendered home links. */
+:is(.client-header, .site-header, .mobile-menu)
+  :is(.client-brand, .site-logo, .mobile-menu-logo) {
+  width: clamp(174px, 17vw, 225px);
+  height: 60px;
+  max-width: 60vw;
+  background: url(crest.svg) left center/contain no-repeat;
+  flex-shrink: 0;
+}
+:is(.client-brand, .site-logo, .mobile-menu-logo) > * {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.auth-page,
+#loading-screen,
+#app .login-container,
+.field-offline {
+  background:
+    linear-gradient(115deg, #062617ee, #06261766),
+    url(campaign.webp) center/cover;
+}
+.auth-page .auth-container,
+.auth-page .auth-card,
+#app .login-container .form,
+.offline-container {
+  color: var(--ink);
+  background: var(--milk);
+  border-radius: 9px;
+  border-top: 6px solid var(--sun);
+  box-shadow: 0 14px 48px #041b1140;
+}
+.auth-page .auth-container {
+  padding: clamp(20px, 4vw, 46px);
+  max-width: 520px;
+}
+.auth-page .auth-form {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.auth-page .auth-header h1 {
+  font-size: 40px;
+}
+.auth-page a,
+.field-offline h1 {
+  color: var(--ink);
+}
+.admin-sidebar {
+  background: #0b3322;
+}
+.admin-sidebar .admin-crest {
+  display: block;
+  width: 100%;
+  max-width: 218px;
+  background: var(--milk);
+  padding: 9px;
+  border-radius: 5px;
+}
+.admin-sidebar .logo-subtitle {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--sun);
+  margin-top: 12px;
+}
+.admin-sidebar .sidebar-header {
+  background: var(--ink);
+  padding: 20px;
+}
+.admin-sidebar .nav-item.active,
+.admin-sidebar .nav-subitem.active,
+.admin-sidebar .avatar,
+.client-header .client-avatar {
+  color: var(--ink);
+  background: var(--sun);
+  font-weight: 700;
+}
+.admin-sidebar .nav-item:hover:not(.active) {
+  background: #ffffff20;
+  color: var(--milk);
+}
+.admin-sidebar .logout-btn,
+.admin-sidebar .view-homepage-link {
+  color: var(--milk);
+}
+.admin-main {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 36px);
+}
+.admin-content {
+  padding: 0;
+}
+.admin-page-header,
+.dashboard-intro {
+  background: none;
+  padding: 10px 0 24px;
+  border-radius: 0;
+  box-shadow: none;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.admin-stat-card,
+.dashboard-summary .summary-card,
+#app .stat-card {
+  border: 1px solid #dcded2;
+  border-top: 4px solid var(--orange);
+  background: white;
+  color: var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.admin-stat-card .stat-value,
+.dashboard-summary .summary-value,
+#app .stat-value {
+  font:
+    400 clamp(24px, 2.2vw, 38px)/1.2 Anton,
+    sans-serif;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.admin-stat-card .stat-icon {
+  background: var(--sun);
+  color: var(--ink);
+}
+.admin-table thead th,
+.client-dashboard thead th {
+  background: var(--ink);
+  color: var(--milk);
+}
+.client-header .client-nav__link.is-active {
+  color: var(--ink);
+  background: var(--sun);
+  border-radius: 5px;
+}
+.client-dashboard .dashboard-intro {
+  background: var(--ink);
+  border-left: 7px solid var(--sun);
+  padding: clamp(18px, 3vw, 42px);
+  border-radius: 7px;
+}
+.client-dashboard .dashboard-intro :is(h1, p) {
+  color: var(--milk);
+}
+.client-dashboard .dashboard-intro .intro-subtitle {
+  color: var(--sun);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+@media (min-width: 1025px) {
+  .admin-main .admin-top-bar {
+    display: none;
+  }
+}
+@media (max-width: 1024px) {
+  .admin-top-bar {
+    background: url(crest.svg) center center/160px auto no-repeat;
+    min-height: 62px;
+    padding: 8px;
+  }
+  .admin-page-header {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 650px) {
+  .admin-page-actions {
+    gap: 8px;
+  }
+  .admin-page-actions .btn {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .client-header .client-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .client-header .client-nav {
+    order: 3;
+    flex: 0 0 100%;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .client-header .client-nav__link {
+    font-size: 13px;
+    padding: 6px 3px;
+  }
+}
+/* Field app */
+#app .field-logo,
+.field-offline .field-logo {
+  width: min(260px, 100%);
+  background: var(--milk);
+  padding: 12px 16px;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+#app .logo p {
+  font:
+    400 28px/1.2 Anton,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--milk);
+  opacity: 1;
+  margin-top: 12px;
+}
+#app .login-container {
+  overflow: auto;
+  justify-content: safe center;
+  align-items: center;
+  padding: 24px;
+}
+#app #login-form {
+  width: min(100%, 410px);
+}
+#app .header {
+  background: var(--milk);
+  border-bottom: 3px solid var(--sun);
+  gap: 10px;
+}
+#app .header h1 {
+  font:
+    400 clamp(18px, 5vw, 25px)/1.15 Anton,
+    sans-serif;
+  text-transform: uppercase;
+}
+#app .bottom-nav {
+  background: var(--ink);
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+}
+#app .bottom-nav .nav-item {
+  color: var(--milk);
+}
+#app .nav-item.active {
+  color: var(--sun);
+  box-shadow: inset 0 3px var(--sun);
+}
+#app .stats-cards {
+  gap: 8px;
+}
+#app .stat-card {
+  padding: 14px 4px;
+}
+#app .job-card {
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+.field-offline .offline-container {
+  width: min(85vw, 420px);
+}
+.field-offline .offline-container p {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .auth-container,
+  .admin-page-header,
+  .dashboard-intro,
+  #login-form {
+    animation: arrive 0.38s ease-out backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .screen {
+    transition: none;
+  }
+}
+.client-dashboard section {
+  padding-block: 0;
+}
+.client-dashboard .dashboard-summary,
+.client-dashboard .dashboard-intro {
+  margin-bottom: 24px;
+}
+.client-header .client-nav__link {
+  margin-right: 0;
+}
+.client-header .client-nav {
+  background: none;
+  box-shadow: none;
+}
+.admin-stat-card .stat-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin: 0;
+  border-radius: 50%;
+}
+.admin-stat-card .stat-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.admin-stat-card {
+  padding: 19px 12px;
+  gap: 12px;
+}
+.admin-layout .admin-stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 20px;
+  min-height: 48px;
+}
+.admin-sidebar .nav-item .nav-icon {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 1200px) {
+  .admin-layout .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .admin-stat-card .stat-label {
+    font-size: 14px;
+  }
+  .admin-stat-card .stat-trend {
+    font-size: 12px;
+  }
+  .client-header .client-nav__link {
+    font-size: 12px;
+  }
+}
+.client-nav .client-nav-link.active {
+  color: var(--ink);
+  border-color: var(--sun);
+  background: var(--sun);
+}
+#app .job-card-amount {
+  color: var(--ink);
+  font-weight: 700;
+}
+#app .stat-value {
+  font-family: DM, sans-serif;
+  font-size: clamp(15px, 4.6vw, 21px);
+  font-weight: 700;
+}

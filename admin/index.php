@@ -202,6 +202,7 @@ function activity_details($activity) {
     <title>Admin Dashboard - LJ Lawn Service</title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/admin-panel.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>

@@ -177,7 +177,7 @@ const App = {
         // Update bottom nav active state
         document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
             btn.classList.remove('active');
-            if (btn.dataset.screen === screenId) {
+            if (btn.dataset.screen + '-screen' === screenId) {
                 btn.classList.add('active');
             }
         });

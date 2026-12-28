@@ -754,6 +754,7 @@ function get_first_day_of_month($year, $month) {
             border-top: 1px solid #e5e7eb;
         }
     </style>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>

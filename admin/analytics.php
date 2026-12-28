@@ -380,6 +380,7 @@ $page_title = 'Website Analytics';
             gap: var(--space-lg);
         }
     </style>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body class="admin-body">
     <?php include __DIR__ . '/../includes/partials/admin-header.php'; ?>

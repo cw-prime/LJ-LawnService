@@ -36,6 +36,7 @@ $user_id = get_current_user_id();
     <?php render_meta_tags('Account Settings', 'Manage your account settings and preferences'); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/main.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/client-portal.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>

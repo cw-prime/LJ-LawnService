@@ -27,12 +27,16 @@
     </svg>
     <header>
       <a class="brand" href="#home"
-        ><img
-          src="crest.svg"
-          width="240"
-          height="62"
-          alt="Lawrence Jackson Lawn Service"
-      /></a>
+        ><picture
+          ><source
+            media="(prefers-reduced-motion: no-preference)"
+            srcset="arch-draw.svg" />
+          <img
+            src="crest.svg"
+            width="240"
+            height="62"
+            alt="Lawrence Jackson Lawn Service" /></picture
+      ></a>
       <nav id="nav">
         <a href="#services">Services</a><a href="#about">Meet Lawrence</a
         ><a href="#area">Service area</a
@@ -44,6 +48,31 @@
     </header>
     <main>
       <section class="hero">
+        <video
+          class="mower"
+          muted
+          playsinline
+          loop
+          preload="none"
+          aria-hidden="true"
+          data-src="mowing.mp4"
+        ></video>
+        <button
+          class="motion"
+          hidden
+          aria-label="Pause animations"
+          title="Pause animations"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+            <path class="play" d="M6 3l15 9-15 9z" />
+          </svg>
+        </button>
         <div class="copy">
           <div class="label">
             <svg
@@ -127,23 +156,25 @@
             </g></svg
         ></a>
       </section>
-      <div class="band">
-        <a href="#mowing">Lawn mowing</a
-        ><svg viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
-          /></svg
-        ><a href="#fertilization">Fertilization</a
-        ><svg viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
-          /></svg
-        ><a href="#aeration">Aeration</a
-        ><svg viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
-          /></svg
-        ><a href="#weed-control">Weed control</a>
+      <div class="belt">
+        <div class="band">
+          <a href="#mowing">Lawn mowing</a
+          ><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
+            /></svg
+          ><a href="#fertilization">Fertilization</a
+          ><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
+            /></svg
+          ><a href="#aeration">Aeration</a
+          ><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M13 0h6v10l8-7 4 5-10 8 10 8-4 5-8-7v10h-6V22l-8 7-4-5 10-8L1 8l4-5 8 7z"
+            /></svg
+          ><a href="#weed-control">Weed control</a>
+        </div>
       </div>
       <section class="block" id="services">
         <div>

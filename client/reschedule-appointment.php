@@ -395,6 +395,7 @@ $page_description = 'Change your lawn care appointment date and time';
         }
     }
     </style>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
 <?php include __DIR__ . '/../includes/partials/header.php'; ?>

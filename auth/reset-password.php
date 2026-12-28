@@ -159,6 +159,7 @@ $flash_messages = get_flash_messages();
     ?>
     <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/main', 'css'); ?>">
     <link rel="stylesheet" href="<?php echo get_asset_path('/assets/css/auth', 'css'); ?>">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
     <!-- Header -->

@@ -49,7 +49,7 @@ $active_section = $active_map[$current_page] ?? 'dashboard';
         </a>
 
         <div class="logo">
-            <h3>LJ Lawn Service</h3>
+            <img src="<?php echo BASE_URL; ?>/redesign/crest.svg" alt="Lawrence Jackson Lawn Service" class="admin-crest">
             <span class="logo-subtitle">Admin Panel</span>
         </div>
 

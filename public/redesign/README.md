@@ -5,3 +5,7 @@ Open /redesign/index.html with public as the web root. The existing homepage is 
 The overhead hero and the Central West End–inspired On the Route thumbnail are Higgsfield Nano Banana Pro illustrations based on a frame of Lawrence. Neither documents a customer property. The video poster and silent 11.7 second reel use the original November 2025 recording, cropped and graded, with three cuts starting at 12.10, 24.00 and 32.10 seconds. The background behind the portrait uses the existing hero-lawn.jpg.
 
 Anton and DM Sans are distributed under the included SIL Open Font Licenses.
+
+The silent six-second Seedance 2.0 header loop uses the overhead illustration as its first and last frame. Reduced motion uses the still and a static list of services. The pause control stops both the film and scrolling links.
+
+The PHP admin, client, and authentication views and the mobile app use portal.css and the crest from this directory. Serve this directory alongside those routes. When changing cached field assets, update the mobile service worker cache version. The service worker does not cache API requests.

@@ -3,7 +3,7 @@
  * Provides offline functionality and caching
  */
 
-const CACHE_NAME = 'lj-lawn-mobile-v3';
+const CACHE_NAME = 'lj-lawn-mobile-v4';
 const OFFLINE_URL = '/mobile/offline.html';
 
 // Files to cache on install
@@ -12,6 +12,15 @@ const STATIC_CACHE = [
   '/mobile/index.html',
   '/mobile/offline.html',
   '/mobile/css/styles.css',
+  '/mobile/css/icons.css',
+  '/mobile/images/icon-192.png',
+  '/mobile/images/icon-512.png',
+  '/redesign/portal.css?v=arch',
+  '/redesign/crest.svg',
+  '/redesign/1.ttf',
+  '/redesign/2.ttf',
+  '/redesign/5.ttf',
+  '/redesign/campaign.webp',
   '/mobile/js/app.js',
   '/mobile/js/api.js',
   '/mobile/js/auth.js',
@@ -41,7 +50,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('lj-lawn-mobile-') && cacheName !== CACHE_NAME) {
             console.log('[ServiceWorker] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }

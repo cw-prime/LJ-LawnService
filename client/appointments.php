@@ -140,6 +140,7 @@ $count_cancelled = fetch_one("SELECT COUNT(*) as total FROM appointments WHERE u
             }
         }
     </style>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/redesign/portal.css?v=arch">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/partials/header.php'; ?>
