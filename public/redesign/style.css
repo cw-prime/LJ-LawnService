@@ -75,14 +75,9 @@ footer a:hover {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
-.brand {
-  font: 21px/0.97 Anton;
-  letter-spacing: -0.02em;
-  gap: 5px;
-}
-.brand svg {
-  width: 83px;
-  height: 50px;
+.brand img {
+  width: clamp(192px, 20vw, 250px);
+  height: auto;
 }
 .phone {
   gap: 10px;
@@ -284,11 +279,8 @@ footer {
   .phone {
     font-size: 16px;
   }
-  .brand {
-    font-size: 17px;
-  }
-  .brand svg {
-    width: 65px;
+  header .phone {
+    display: none;
   }
 }
 @media (max-width: 760px) {
@@ -549,35 +541,48 @@ video {
     transition: none;
   }
 }
+
 @media (min-width: 761px) {
   .hero:before {
     background:
-      linear-gradient(90deg, #031f12 0%, #001c0f80 34%, transparent 70%),
-      url(campaign.webp) 8vw center/cover no-repeat;
+      linear-gradient(90deg, #00160ef5, #001c0f9e 33%, transparent 57%),
+      url(campaign.webp) 20% center/cover;
+  }
+  .stamp {
+    width: 9vw;
+    right: 2.6%;
+    top: 5%;
+    bottom: auto;
+  }
+  h1 {
+    font-size: 8.6vw;
+  }
+  .hero p {
+    max-width: 34vw;
   }
 }
 @media (max-width: 760px) {
   .hero:before {
     background:
-      linear-gradient(0deg, #062617 45%, transparent 63%),
-      url(campaign.webp) 80% -6% / auto 62% no-repeat;
+      linear-gradient(0deg, #062617 43%, transparent 58%),
+      url(campaign.webp) 58% top / auto 58% no-repeat;
+  }
+  .stamp {
+    width: 72px;
   }
 }
 @media (min-width: 761px) and (max-width: 1060px) {
+  header .phone {
+    display: none;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .hero:before {
     background-position:
       center,
-      35% center;
-  }
-  .stamp {
-    width: 11vw;
-    bottom: 4%;
-  }
-}
-@media (min-width: 761px) and (max-width: 810px) {
-  nav {
-    gap: 10px;
-    font-size: 13px;
+      10% center;
   }
 }
 @media (max-width: 365px) {
