@@ -40,7 +40,9 @@ $form_name = '';
 $form_phone = '';
 $form_email = '';
 $form_address = '';
-$form_service = '';
+$valid_services = ['mowing', 'fertilization', 'aeration', 'weed-control', 'package', 'other'];
+$requested_service = $_GET['service'] ?? '';
+$form_service = in_array($requested_service, $valid_services, true) ? $requested_service : '';
 $form_property_size = '';
 $form_message = '';
 $form_photos = [];
@@ -101,7 +103,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $form_service = trim($_POST['service'] ?? '');
-            $valid_services = ['mowing', 'fertilization', 'aeration', 'weed-control', 'package', 'other'];
             if (!in_array($form_service, $valid_services)) {
                 $errors[] = 'Please select a valid service';
             }
