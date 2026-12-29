@@ -14,8 +14,8 @@
     <label class="wide">Password<input name="password" type="password" autocomplete="current-password" required></label>
     <button class="action" type="submit">Sign in →</button>
     <div class="access-links">
-      <a href="../auth/forgot-password.php">Forgot password?</a>
-      <a href="../auth/register.php">Create an account</a>
+      <a href="<?= $links['forgot'] ?>">Forgot password?</a>
+      <a href="<?= $links['register'] ?>">Create an account</a>
     </div>
   </form>
 </section>

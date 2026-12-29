@@ -14,7 +14,7 @@ foreach ($about_sections as $entry) {
     <p>It started with a truck and a mower. More than a decade later, you can still find Lawrence out on the route in his orange shirt.</p>
   </div>
   <figure>
-    <video controls playsinline preload="none" poster="lawrence.webp" src="route.mp4" aria-label="Lawrence mowing a St. Louis lawn"></video>
+    <video controls playsinline preload="none" poster="<?= $assetRoot ?>lawrence.webp" src="<?= $assetRoot ?>route.mp4" aria-label="Lawrence mowing a St. Louis lawn"></video>
     <figcaption>On the route &nbsp; / &nbsp; St. Louis, MO <span>00:12</span></figcaption>
   </figure>
 </section>
@@ -23,7 +23,7 @@ foreach ($about_sections as $entry) {
   <div>
     <p>Every lawn has its quirks. Maybe the grass thins under the oak, or a narrow gate makes the backyard tricky. Tell Lawrence what’s going on before the first cut.</p>
     <p>A regular visit includes mowing, edging, trimming and clearing clippings off the pavement. For compacted soil, weeds or thin patches, ask about seasonal care.</p>
-    <a class="action" href="services.php">Explore services →</a>
+    <a class="action" href="<?= $links['services'] ?>">Explore services →</a>
   </div>
 </section>
 

@@ -1,6 +1,6 @@
 # Lawrence Jackson Lawn Service
 
-The redesign starts at `/redesign/` with `public` as the document root. The original homepage remains at `/`. All paths below are relative to that document root.
+The homepage at `/` and the public PHP routes serve the redesign. The `/redesign/` directory holds assets, the campaign template and preview entry points. Use the site root for production links.
 
 ## Local portfolio preview
 
@@ -16,20 +16,20 @@ The two demo forms only validate locally. Client login opens a fictional account
 
 ## PHP integration
 
-Configure the existing application in a development environment with a test database and mail transport. Run `php -S 127.0.0.1:8080 -t public` from the repository root and open `http://127.0.0.1:8080/redesign/`.
+Configure the existing application in a development environment with a test database and mail transport. Run `php -S 127.0.0.1:8080 -t public router.php` from the repository root and open `http://127.0.0.1:8080/`.
 
 | Route | Behavior |
 | --- | --- |
-| `/redesign/index.html` | Static campaign homepage with an accessible pause control and service links |
-| `/redesign/services.php` | Published service cards and questions, with the existing service defaults as a fallback |
-| `/redesign/about.php` | Original mowing reel and published timeline items |
-| `/redesign/contact.php` | Published contact information, allowlisted service preselection and multipart quote requests |
-| `/redesign/careers.php` | Openings from admin settings and an application form using the existing jobs table |
-| `/redesign/login.php` | Existing authentication, password recovery and registration routes, with the usual role-based dashboard redirects |
+| `/` | Campaign homepage with an accessible pause control and service links |
+| `/services` | Published service cards and questions, with the existing service defaults as a fallback |
+| `/about` | Original mowing reel and published timeline items |
+| `/contact` | Published contact information, allowlisted service preselection and multipart quote requests |
+| `/careers` | Openings from admin settings and an application form using the existing jobs table |
+| `/auth/login` | Existing authentication, password recovery and registration routes, with the usual role-based dashboard redirects |
 | `/client/dashboard.php` | Client-specific appointments, history and properties |
 | `/mobile/` | Field PWA with an offline shell |
 
-The PHP views use the existing controllers and the specific published block types above. The homepage copy and advertised starting prices remain in the static campaign file. Update those when published rates change. The quote handler needs the existing PHPMailer and SMTP configuration. It attaches validated PHP temporary uploads and only sends a customer acknowledgment after the office notification succeeds.
+The public routes use the existing controllers and the specific published block types above. The homepage copy and advertised starting prices remain in the static campaign file. Update those when published rates change. The quote handler needs the existing PHPMailer and SMTP configuration. It attaches validated PHP temporary uploads and only sends a customer acknowledgment after the office notification succeeds.
 
 ## Media and identity
 
@@ -38,3 +38,8 @@ The 720p riding loop uses a Seedance 2.6 Flash render based on Lawrence’s ridi
 The overhead campaign art and Central West End estate image are generated illustrations based on Lawrence’s footage. They do not document customer properties. The separate 11.7-second silent reel uses three cropped, graded cuts from the original November 2025 recording and plays at its original speed.
 
 The Arch crest, riverfront illustration, Anton and DM Sans are served locally. The included licenses cover the fonts. Admin, client, authentication and field screens share `portal.css`. Bump the mobile service worker cache version when changing assets in its install list. API requests stay outside the cache.
+
+
+## Production release
+
+Keep server-specific configuration, Apache rules, uploaded files and installed libraries intact. Back up deployed files privately and verify the backup before switching releases. Never upload the self-contained demo, Git history or a server backup. Deploy new assets and PHP dependencies first, then the updated controllers and portal pages. Replace the service worker after its cached resources and the root homepage last. Check clean routes, login and password recovery, the field app shell, video range requests and mobile navigation. Use a test environment for form submissions.

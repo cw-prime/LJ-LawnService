@@ -46,7 +46,7 @@ $descriptions = [
       </ul>
       <div>
         <?php if (!empty($card['price'])): ?><strong><?= $esc($card['price']) ?></strong><?php endif ?>
-        <a href="contact.php?service=<?= $code ?>#form" aria-label="Request a quote for <?= $esc($card['name']) ?>">Request a quote ↗</a>
+        <a href="<?= $links['contact'] ?>?service=<?= $code ?>#form" aria-label="Request a quote for <?= $esc($card['name']) ?>">Request a quote ↗</a>
       </div>
     </article>
   <?php endforeach ?>
@@ -55,7 +55,7 @@ $descriptions = [
   <div>
     <small>Seasonal care</small>
     <h2>Mix and match.</h2>
-    <a class="action" href="contact.php?service=package#form">Ask about a package →</a>
+    <a class="action" href="<?= $links['contact'] ?>?service=package#form">Ask about a package →</a>
   </div>
   <div class="questions">
     <?php if ($faqs): ?>

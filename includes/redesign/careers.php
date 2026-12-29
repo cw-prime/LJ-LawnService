@@ -23,7 +23,7 @@ $submitted = static fn($key) => $esc($_POST[$key] ?? '');
     <div class="sheet" id="apply" role="status">
       <h2>Thanks for applying.</h2>
       <p>We received your application.</p>
-      <a href="index.html" class="more">Back to home →</a>
+      <a href="<?= $links['home'] ?>" class="more">Back to home →</a>
     </div>
   <?php elseif ($positions): ?>
   <form id="apply" class="sheet" action="#apply" method="post">

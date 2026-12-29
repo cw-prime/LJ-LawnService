@@ -23,8 +23,8 @@ $hours = !empty($contact['hours']) ? $contact['hours'] : ['Monday–Saturday, 7 
    <a href="mailto:<?= $esc($inbox) ?>"><?= $esc($inbox) ?></a>
    <?= implode('<br>', array_map($esc, $hours)) ?>
   </address>
-  <a class="more" href="index.html#area">Check our service area ↗</a>
-  <img class="riverfront" src="riverfront.svg" width="620" height="260" alt="">
+  <a class="more" href="<?= $links['home'] ?>#area">Check our service area ↗</a>
+  <img class="riverfront" src="<?= $assetRoot ?>riverfront.svg" width="620" height="260" alt="">
  </div>
  <form class="sheet" id="form" method="post" enctype="multipart/form-data" action="#form">
   <h2>Free quote</h2>

@@ -67,7 +67,7 @@ if (validate_email($admin_email)) {
 
 if (defined('LJ_REDESIGN')) {
     $_SESSION['application_received'] = true;
-    header('Location: careers.php#apply', true, 303);
+    header('Location: ' . (defined('LJ_PRIMARY_ROUTE') ? '/careers' : 'careers.php') . '#apply', true, 303);
 } else {
     header('Location: /?applied=1');
 }
