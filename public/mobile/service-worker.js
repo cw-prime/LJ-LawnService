@@ -3,7 +3,7 @@
  * Provides offline functionality and caching
  */
 
-const CACHE_NAME = 'lj-lawn-mobile-v6';
+const CACHE_NAME = 'lj-lawn-mobile-v7';
 const OFFLINE_URL = '/mobile/offline.html';
 
 // Files to cache on install
@@ -76,7 +76,10 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = isShell && await cache.match(request);
+    // Apache varies responses by browser and encoding. Navigation sends
+    // different headers than precaching. Only the allowlisted, static shell
+    // may ignore those differences, never API or user-specific requests.
+    const cached = isShell && await cache.match(request, { ignoreVary: true });
     if (cached) return cached;
     try {
       return await fetch(request);
