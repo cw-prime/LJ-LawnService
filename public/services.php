@@ -73,6 +73,10 @@ $fallback_services = [
         ]
     ],
 ];
+if (defined('LJ_REDESIGN')) {
+    require __DIR__ . '/../includes/redesign/page.php';
+    return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

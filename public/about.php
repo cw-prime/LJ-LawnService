@@ -31,6 +31,10 @@ $canonical_url = BASE_URL . '/about.php';
 
 $about_sections = get_page_sections('about', 'published');
 $has_custom_content = !empty($about_sections);
+if (defined('LJ_REDESIGN')) {
+    require __DIR__ . '/../includes/redesign/page.php';
+    return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

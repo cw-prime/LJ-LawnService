@@ -39,7 +39,7 @@ require_once __DIR__ . '/db.php';
  * @param string $subject Email subject (will be sanitized)
  * @param string $body HTML email body
  * @param string $alt_body Plain text alternative
- * @param array $attachments Array of file paths to attach
+ * @param array $attachments File paths, optionally keyed by attachment name
  * @param string $reply_to Reply-to email address (optional)
  * @return bool True on success, false on failure
  */
@@ -118,9 +118,9 @@ function send_email($to, $subject, $body, $alt_body = '', $attachments = [], $re
         $mail->AltBody = $alt_body ?: strip_tags($body);
         
         // Add attachments if provided
-        foreach ($attachments as $file) {
+        foreach ($attachments as $label => $file) {
             if (file_exists($file)) {
-                $mail->addAttachment($file);
+                $mail->addAttachment($file, is_string($label) ? $label : '');
             }
         }
         
@@ -278,8 +278,8 @@ function build_email_layout($content, $title = '') {
         'email_title' => $title,
         'email_content' => $content,
         'business_name' => 'Lawrence Jackson Lawn Service',
-        'business_phone' => '314-258-3229',
-        'business_email' => defined('BUSINESS_EMAIL') ? BUSINESS_EMAIL : 'info@ljlawn.com',
+        'business_phone' => defined('BUSINESS_PHONE') ? BUSINESS_PHONE : '314-557-6660',
+        'business_email' => defined('BUSINESS_EMAIL') ? BUSINESS_EMAIL : 'service@ljlawnservice-stl.com',
         'current_year' => date('Y')
     ];
     
@@ -448,12 +448,18 @@ function send_contact_form_notification($form_data) {
             $email // Set Reply-To to customer email
         );
         
-        // Prepare auto-reply variables
+        // Never confirm a quote that was not delivered to the office.
+        if (!$admin_sent) {
+            log_auth_event('contact_form_delivery_failed');
+            return false;
+        }
+
+        $business_phone = defined('BUSINESS_PHONE') ? BUSINESS_PHONE : '314-557-6660';
         $auto_reply_variables = [
             'customer_first_name' => sanitize_string($first_name),
             'service_interested' => sanitize_string($service),
-            'business_phone' => '314-258-3229',
-            'business_email' => defined('BUSINESS_EMAIL') ? BUSINESS_EMAIL : 'info@ljlawn.com'
+            'business_phone' => $business_phone,
+            'business_email' => defined('BUSINESS_EMAIL') ? BUSINESS_EMAIL : 'service@ljlawnservice-stl.com'
         ];
         
         // Get auto-reply template
@@ -463,7 +469,7 @@ function send_contact_form_notification($form_data) {
         // Create plain text version
         $plain_text = "Hi {$first_name},\n\n";
         $plain_text .= "Thank you for your interest in Lawrence Jackson Lawn Service. We've received your request for {$service} and will get back to you within 24 hours.\n\n";
-        $plain_text .= "In the meantime, if you have questions, feel free to call us at 314-258-3229.\n\n";
+        $plain_text .= "In the meantime, if you have questions, feel free to call us at {$business_phone}.\n\n";
         $plain_text .= "We're available Monday-Saturday, 7am-7pm\n\n";
         $plain_text .= "Lawrence Jackson Lawn Service";
         
@@ -476,17 +482,6 @@ function send_contact_form_notification($form_data) {
             $plain_text,
             [] // No attachments for auto-reply
         );
-        
-        // Clean up temporary uploaded photos after admin notification is sent
-        if ($admin_sent && isset($form_data['photos']) && !empty($form_data['photos'])) {
-            foreach ($form_data['photos'] as $photo_path) {
-                if (file_exists($photo_path)) {
-                    if (!unlink($photo_path)) {
-                        error_log("Failed to delete temporary photo: {$photo_path}");
-                    }
-                }
-            }
-        }
         
         // Log to audit_log
         log_auth_event('contact_form_submitted', [

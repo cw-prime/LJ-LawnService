@@ -157,8 +157,9 @@ $has_logo_image = !empty($logo_sources) && is_string($logo_fallback_rel) && $log
                 <div class="footer-contact-item">
                     <div class="footer-contact-icon">✉️</div>
                     <div class="footer-contact-text">
-                        <a href="mailto:info@ljlawn.com" class="footer-email">
-                            info@ljlawn.com
+                        <?php $footer_email = htmlspecialchars(defined('BUSINESS_EMAIL') ? BUSINESS_EMAIL : 'service@ljlawnservice-stl.com', ENT_QUOTES, 'UTF-8'); ?>
+                        <a href="mailto:<?= $footer_email ?>" class="footer-email">
+                            <?= $footer_email ?>
                         </a>
                     </div>
                 </div>

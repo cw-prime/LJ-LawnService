@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" fill="none">
+  <title>St. Louis beyond the lawn stripes</title>
+  <circle cx="399" cy="100" r="54" fill="#ff883d"/>
+  <g stroke="#fffbed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 151v-27h23V97l28-12v42h20V73h5V57l13-12 13 12v16h5v38h11V89h39v42h12V77h6v-8h20v8h6v65h27v-23h15v-12h19v38h36v-23h29v-13h29v16h19v-24h20v45h27v-24h18v-12h32v21h24v-15h38v37Z" fill="#0d3823"/>
+    <path d="M119 79v16m11-16v16m36 6v20m14-20v20m39-34v26m8-26v26m-157-8v16m8-16v16m344-11v12m65-4v10m10-10v10"/>
+    <path d="M18 148h24m-10-6h15m117-84h18m-12-7h24m277 27h60m-40-7h21M380 30h43m-30-7h18" opacity=".72"/>
+    <path d="M280 150v-13h45v13m-40-14v-8h35v8m-30-8v-8h24v8m-22-8c0-18 20-18 20 0m-10-13v-8" fill="#0d3823"/>
+  </g>
+  <path fill="#fffbed" d="M231 157C246 74 282 14 337 14c54 0 91 60 106 143h-19C414 72 382 20 337 20S260 72 251 157Z"/>
+  <path d="M0 164Q112 129 249 145T620 145v115H0Z" fill="#0d3823"/>
+  <g fill="#ffda36">
+    <path d="M0 165q109-40 259-21c145 20 266 6 361 0-42 10-194 25-365 6C135 136 65 150 0 165"/>
+    <path d="M87 213q46-40 130-66h12q-84 34-98 73zM193 231q36-64 77-81l14 2q-33 25-43 86zM299 240l27-84h15l10 84zM414 234q-12-46-43-77h15q48 37 79 68zM516 213q-23-26-95-56h18q68 16 122 46z"/>
+  </g>
+  <g fill="#0d3823">
+    <path d="M5 184q56 46 305 43 181-1 301-53v86H5z"/>
+  </g>
+  <path d="M36 195q80 43 278 37 198-5 271-46" stroke="#ffda36" stroke-width="4" stroke-linecap="round"/>
+  <path d="M66 179Q141 152 243 149m286 21q-37-8-97-12" stroke="#fffbed" stroke-width="3" stroke-linecap="round"/>
+</svg>

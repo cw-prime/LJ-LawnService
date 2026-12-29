@@ -17,8 +17,9 @@ require_once __DIR__ . '/../includes/config.php';
 // Include security utilities
 require_once __DIR__ . '/../includes/security.php';
 
-// Include email utilities (commented out until PHPMailer is installed)
-// require_once __DIR__ . '/../includes/email.php';
+// The notification helper checks whether PHPMailer is installed and logs delivery results.
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/email.php';
 
 // Include meta tags helper
 require_once __DIR__ . '/../includes/partials/meta-tags.php';
@@ -53,7 +54,7 @@ $form_message_display = '';
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Verify CSRF token
-    if (!verify_csrf_token($_POST['csrf_token'])) {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>Security token expired. Please try again.</span></div>';
     } else {
         // Check rate limiting
@@ -138,54 +139,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $form_photos = [];
                 if (isset($_FILES['photos']) && $_FILES['photos']['error'][0] !== UPLOAD_ERR_NO_FILE) {
                     $file_count = count($_FILES['photos']['name']);
-                    $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-                    $max_size = 5 * 1024 * 1024; // 5MB per file
-                    $max_files = 3;
-
-                    if ($file_count > $max_files) {
-                        $errors[] = 'Maximum ' . $max_files . ' files allowed';
-                    }
-
-                    for ($i = 0; $i < $file_count && $i < $max_files; $i++) {
-                        if ($_FILES['photos']['error'][$i] === UPLOAD_ERR_OK) {
-                            $tmp_name = $_FILES['photos']['tmp_name'][$i];
-                            $name = basename($_FILES['photos']['name'][$i]);
-                            $size = $_FILES['photos']['size'][$i];
-                            $type = $_FILES['photos']['type'][$i];
-
-                            // Validate file type
-                            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                            $detected_type = finfo_file($finfo, $tmp_name);
-                            finfo_close($finfo);
-
-                            if (!in_array($detected_type, $allowed_types)) {
-                                $errors[] = 'Only JPG, PNG, and WebP images are allowed';
+                    $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                    if ($file_count > 3) {
+                        $errors[] = 'Please select no more than three lawn photos.';
+                    } else {
+                        $finfo = new finfo(FILEINFO_MIME_TYPE);
+                        foreach ($_FILES['photos']['error'] as $index => $upload_error) {
+                            $path = $_FILES['photos']['tmp_name'][$index];
+                            if ($upload_error !== UPLOAD_ERR_OK || !is_uploaded_file($path)) {
+                                $errors[] = 'A photo could not be uploaded. Choose a JPG, PNG or WebP up to 5 MB.';
                                 continue;
                             }
 
-                            // Validate file size
-                            if ($size > $max_size) {
-                                $errors[] = 'File "' . $name . '" is too large (max 5MB)';
+                            if ($_FILES['photos']['size'][$index] > 5 * 1024 * 1024) {
+                                $errors[] = 'Each photo must be 5 MB or smaller.';
                                 continue;
                             }
-
-                            // Create uploads directory if it doesn't exist
-                            $uploads_dir = __DIR__ . '/../uploads/contact/';
-                            if (!is_dir($uploads_dir)) {
-                                mkdir($uploads_dir, 0755, true);
+                            $extension = $extensions[$finfo->file($path)] ?? null;
+                            if (!$extension) {
+                                $errors[] = 'Only JPG, PNG and WebP images are allowed.';
+                                continue;
                             }
-
-                            // Generate unique filename
-                            $extension = pathinfo($name, PATHINFO_EXTENSION);
-                            $unique_name = time() . '_' . uniqid() . '.' . $extension;
-                            $upload_file = $uploads_dir . $unique_name;
-
-                            // Move uploaded file
-                            if (move_uploaded_file($tmp_name, $upload_file)) {
-                                $form_photos[] = $upload_file;
-                            } else {
-                                $errors[] = 'Failed to upload file "' . $name . '"';
-                            }
+                            // Send from the request's temporary files. PHP removes them on all exit paths.
+                            $form_photos['lawn-' . (count($form_photos) + 1) . '.' . $extension] = $path;
                         }
                     }
                 }
@@ -207,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'address' => $form_address,
                         'service' => $form_service,
                         'property_size' => $form_property_size,
-                        'message' => $form_message,
+                        'message' => $form_message !== '' ? $form_message : 'No additional notes.',
                         'photos' => $form_photos
                     ];
 
@@ -228,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $form_message = '';
                         $form_photos = [];
                     } else {
-                        $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>We\'re experiencing technical difficulties. Please call us at 314-258-3229.</span></div>';
+                        $form_message_display = '<div class="form-message error show"><span class="error-icon">⚠</span><span>We\'re experiencing technical difficulties. Please call us at ' . htmlspecialchars(defined('BUSINESS_PHONE') ? BUSINESS_PHONE : '314-557-6660') . '.</span></div>';
                         error_log("Contact form email send failed for: " . $form_email);
                     }
                 }
@@ -242,6 +218,10 @@ $csrf_token = get_csrf_token();
 
 $contact_sections = get_page_sections('contact', 'published');
 $has_custom_content = !empty($contact_sections);
+if (defined('LJ_REDESIGN')) {
+    require __DIR__ . '/../includes/redesign/page.php';
+    return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

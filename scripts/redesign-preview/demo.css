@@ -1,0 +1,164 @@
+[hidden] {
+  display: none !important;
+}
+.access a {
+  margin: 0 auto;
+}
+.inside .sheet small {
+  color: var(--ink);
+}
+.welcome,
+.account,
+.schedule {
+  margin: 3vw var(--pad);
+}
+.inside .welcome h1 {
+  font-size: clamp(38px, 5vw, 86px);
+}
+.welcome {
+  background:
+    linear-gradient(90deg, #062617 26%, #06261755),
+    url(daylight.webp) center 41% / cover;
+  color: var(--milk);
+  padding: 32px;
+  border-left: 7px solid var(--sun);
+}
+.welcome a,
+.welcome small {
+  color: var(--sun);
+}
+.account {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.account div,
+.schedule {
+  background: white;
+  border-top: 5px solid var(--orange);
+  padding: 24px;
+}
+.account strong {
+  display: block;
+  font: 32px Anton;
+  margin-top: 10px;
+}
+.schedule summary {
+  font: 700 16px DM;
+  justify-content: space-between;
+}
+@media (max-width: 660px) {
+  .account {
+    gap: 6px;
+  }
+  .account div {
+    padding: 12px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .account strong {
+    font-size: 24px;
+  }
+  .account small {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+  }
+  .welcome {
+    padding: 24px 18px;
+    background-position: 68% center;
+  }
+  .welcome,
+  .account,
+  .schedule {
+    margin-block: 6vw;
+  }
+  .schedule {
+    padding: 18px;
+  }
+}
+.account strong {
+  overflow-wrap: anywhere;
+}
+.inside .welcome {
+  background-position: center 20%;
+}
+.schedule {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  padding: 0;
+  border: 0;
+}
+.schedule > img {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 57% center;
+}
+.schedule > div {
+  padding: clamp(18px, 3vw, 40px);
+  min-width: 0;
+}
+.schedule .action {
+  margin: 0;
+  justify-content: center;
+}
+.visit-tools,
+.demo-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.demo-links {
+  margin: 0 var(--pad) 3vw;
+}
+.demo-links .more {
+  margin: 0 0 24px;
+}
+.visit-tools button:not(.action),
+#cancel-no {
+  padding: 15px;
+}
+.schedule button:not(.action):hover {
+  text-decoration: underline;
+}
+#visit-dates,
+#confirm-cancel {
+  margin-top: 18px;
+  border-top: 1px solid #153a2344;
+  padding-top: 14px;
+}
+#visit-select {
+  display: block;
+  width: 100%;
+  padding: 14px 8px;
+  margin: 10px 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+@media (max-width: 730px) {
+  .schedule {
+    display: block;
+  }
+  .schedule > img {
+    height: 150px;
+    object-position: 50% 59%;
+  }
+  .demo-links {
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .visit-tools {
+    gap: 8px;
+  }
+  .visit-tools button:not(.action) {
+    padding-inline: 8px;
+  }
+  .account strong {
+    font-size: clamp(16px, 4.9vw, 25px);
+  }
+}

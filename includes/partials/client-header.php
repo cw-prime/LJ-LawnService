@@ -102,11 +102,14 @@ function client_nav_active(array $item_scripts, string $current) {
         </nav>
 
         <div class="client-header__meta">
-            <button class="client-header__notify" type="button" aria-label="Notifications">
-                🔔
-            </button>
+            <a class="client-calendar" href="<?= BASE_URL ?>/client/calendar.php" aria-label="Appointment calendar">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M7 3v4m10-4v4M3 10h18m-13 5h2"/>
+                </svg>
+            </a>
             <div class="client-avatar" aria-label="Client initials">
-                <?php echo $initials ?: 'CL'; ?>
+                <?= htmlspecialchars($initials ?: 'CL', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
             </div>
         </div>
     </div>

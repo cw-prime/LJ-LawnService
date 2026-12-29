@@ -1,9 +1,9 @@
 <?php
-define('LJ_LAWN_SERVICE', true);
+if (!defined('LJ_LAWN_SERVICE')) define('LJ_LAWN_SERVICE', true);
 require_once __DIR__ . '/../includes/headers.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/email.php';
 require_once __DIR__ . '/../includes/settings.php';
 
@@ -65,5 +65,10 @@ if (validate_email($admin_email)) {
     send_email($admin_email, $subject, $body, strip_tags(str_replace('<br>', "\n", $body)));
 }
 
-header('Location: /?applied=1');
+if (defined('LJ_REDESIGN')) {
+    $_SESSION['application_received'] = true;
+    header('Location: careers.php#apply', true, 303);
+} else {
+    header('Location: /?applied=1');
+}
 exit;

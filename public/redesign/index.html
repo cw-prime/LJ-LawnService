@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>LJ Lawn Service — St. Louis, Missouri</title>
+    <meta
+      name="description"
+      content="Meet Lawrence Jackson and get a free quote for lawn mowing, fertilization, aeration and weed control in St. Louis."
+    />
+    <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body id="home">
@@ -37,10 +42,10 @@
             height="62"
             alt="Lawrence Jackson Lawn Service" /></picture
       ></a>
-      <nav id="nav">
-        <a href="#services">Services</a><a href="#about">Meet Lawrence</a
-        ><a href="#area">Service area</a
-        ><a href="../auth/login.php">Client login ↗</a>
+      <nav id="nav" aria-label="Main">
+        <a href="services.php">Services</a><a href="about.php">About</a
+        ><a href="contact.php">Contact</a><a href="careers.php">Careers</a
+        ><a href="login.php">Client login ↗</a>
       </nav>
       <a class="phone" href="tel:+13145576660"
         ><svg class="icon"><use href="#call" /></svg>314-557-6660</a
@@ -100,7 +105,7 @@
             Service keeps your weekends yours.
           </p>
           <div class="actions">
-            <a href="../contact.php#form" class="action quote"
+            <a href="contact.php#form" class="action quote"
               >Get a free quote <svg class="icon"><use href="#arrow" /></svg></a
             ><button class="watch" data-film>
               <span>▶</span> Watch Lawrence
@@ -180,6 +185,7 @@
         <div>
           <small>01 / SERVICES</small>
           <h2>THE LINEUP.</h2>
+          <a class="more" href="services.php">Compare services ↗</a>
         </div>
         <div id="list">
           <details id="mowing">
@@ -188,7 +194,7 @@
               Set up a regular cut or ask for a one-time mow. Let us know about
               narrow gates, slopes or tight spots.
             </p>
-            <a href="../contact.php?service=mowing#form"
+            <a href="contact.php?service=mowing#form"
               >Get a lawn mowing quote ↗</a
             >
           </details>
@@ -198,7 +204,7 @@
               Give thinning grass a boost with a feeding plan matched to your
               yard and the season.
             </p>
-            <a href="../contact.php?service=fertilization#form"
+            <a href="contact.php?service=fertilization#form"
               >Get a fertilization quote ↗</a
             >
           </details>
@@ -208,8 +214,8 @@
               Hard ground underfoot? Core aeration lifts small plugs of soil so
               water and air can reach the roots.
             </p>
-            <a href="../contact.php?service=aeration#form"
-              >Get a aeration quote ↗</a
+            <a href="contact.php?service=aeration#form"
+              >Get an aeration quote ↗</a
             >
           </details>
           <details id="weed-control">
@@ -218,7 +224,7 @@
               Tell us where weeds are taking over. We’ll recommend a targeted
               treatment for the trouble spots.
             </p>
-            <a href="../contact.php?service=weed-control#form"
+            <a href="contact.php?service=weed-control#form"
               >Get a weed control quote ↗</a
             >
           </details>
@@ -248,6 +254,7 @@
             patch? Tell us what you’re seeing. We’ll talk through what your yard
             needs.
           </p>
+          <a class="more" href="about.php">Meet Lawrence ↗</a>
           <a class="phone" href="tel:+13145576660"
             ><svg class="icon"><use href="#call" /></svg>314-557-6660</a
           >
@@ -265,16 +272,16 @@
             and Country · University City · Webster Groves
           </p>
           <p>Just outside the list? Give us a call to check.</p>
-          <a href="../contact.php#form" class="action quote"
+          <a href="contact.php#form" class="action quote"
             >Get a free quote <svg class="icon"><use href="#arrow" /></svg
           ></a>
         </div>
       </section>
     </main>
     <footer>
-      <a href="../about.php">About</a><a href="../services.php">Services</a
-      ><a href="../careers.php">Careers</a><a href="../contact.php">Contact</a>
-      <a href="#home">Back to top ↑</a>
+      <a href="about.php">About</a><a href="services.php">Services</a
+      ><a href="careers.php">Careers</a><a href="contact.php">Contact</a>
+      <a href="#area">Service area</a><a href="#home">Back to top ↑</a>
     </footer>
     <dialog aria-label="On the route with Lawrence">
       <div class="filmbar">
@@ -290,6 +297,7 @@
         aria-label="Silent film of Lawrence mowing and turning his mower across a St. Louis front yard"
       ></video>
     </dialog>
+    <script src="nav.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

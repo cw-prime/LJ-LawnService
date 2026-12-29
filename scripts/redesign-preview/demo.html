@@ -1,0 +1,91 @@
+<main hidden id="view-login" class="inside">
+  <section class="access">
+    <div class="sheet">
+      <h1>Client login</h1>
+      <p>Explore a sample account. No password needed.</p>
+      <label class="wide"
+        >Email address<input readonly value="alex@example.com"
+      /></label>
+      <label class="wide">Password<input readonly value="••••••••••" /></label>
+      <a class="action" href="#/dashboard">Preview client dashboard →</a>
+      <a
+        class="more"
+        href="https://ljlawnservice-stl.com/auth/login.php"
+        target="_blank"
+        rel="noopener"
+        >Open live client login ↗</a
+      >
+    </div>
+  </section>
+</main>
+<main hidden id="view-dashboard" class="inside">
+  <section class="welcome">
+    <small>Client portal / Sample account</small>
+    <h1>Welcome, Alex!</h1>
+    <a href="#/login">Exit demo ↗</a>
+  </section>
+  <section class="account" aria-label="Visit summary">
+    <div><small>Services completed</small><strong>12</strong></div>
+    <div><small>Next visit</small><strong id="next-day">May 12</strong></div>
+    <div>
+      <small>Visit status</small><strong id="visit-status">Confirmed</strong>
+    </div>
+  </section>
+  <section class="schedule">
+    <img src="central-west-end.webp" alt="" />
+    <div>
+      <small>Sample appointment</small>
+      <h2>Weekly mowing</h2>
+      <p id="visit-line" role="status">
+        Wednesday, May 12 · 9 am · Clayton, MO
+      </p>
+      <details>
+        <summary>Service details</summary>
+        <p>
+          Mowing, edging, trimming and clearing clippings from the walkway and
+          driveway.
+        </p>
+      </details>
+      <div class="visit-tools">
+        <button
+          class="action"
+          id="change-visit"
+          aria-expanded="false"
+          aria-controls="visit-dates"
+        >
+          Reschedule
+        </button>
+        <button
+          id="cancel-visit"
+          aria-expanded="false"
+          aria-controls="confirm-cancel"
+        >
+          Cancel visit
+        </button>
+      </div>
+      <div id="visit-dates" hidden>
+        <label
+          >Choose another sample time
+          <select id="visit-select">
+            <option>Wednesday, May 12 · 9 am</option>
+            <option>Thursday, May 13 · 1 pm</option>
+            <option>Friday, May 14 · 10 am</option>
+          </select>
+        </label>
+        <button class="action" id="save-visit">Update sample visit</button>
+      </div>
+      <div id="confirm-cancel" hidden>
+        <p>Cancel this sample visit?</p>
+        <button class="action" id="cancel-yes">Yes, cancel</button>
+        <button id="cancel-no">Keep visit</button>
+      </div>
+      <button id="reset-visit" class="action" hidden>
+        Restore sample visit
+      </button>
+    </div>
+  </section>
+  <div class="demo-links">
+    <a href="#/contact/quote" class="more">Request another service ↗</a>
+    <a href="#/services" class="more">View services ↗</a>
+  </div>
+</main>

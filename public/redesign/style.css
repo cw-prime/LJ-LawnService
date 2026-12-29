@@ -704,3 +704,52 @@ dialog video {
     animation-play-state: paused;
   }
 }
+.more {
+  font-weight: 700;
+  display: block;
+  width: fit-content;
+  border-bottom: 2px solid var(--sun);
+  margin: 24px 0;
+  padding-bottom: 5px;
+}
+nav [aria-current] {
+  box-shadow: 0 3px var(--sun);
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  header .phone {
+    display: none;
+  }
+  nav {
+    gap: 2vw;
+  }
+}
+@media (max-width: 600px) {
+  footer {
+    height: auto;
+    padding-block: 24px;
+    justify-content: flex-start;
+    gap: 16px 20px;
+  }
+}
+:focus-visible {
+  outline: 3px solid #df641c;
+  outline-offset: 5px;
+}
+:is(input, select, textarea):focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  nav.open {
+    box-shadow: 0 18px 24px #001c0f44;
+    gap: 0;
+    padding: 8px var(--pad) 18px;
+  }
+  nav a {
+    padding: 13px 0;
+  }
+  nav [aria-current] {
+    box-shadow: none;
+    color: #ae4110;
+  }
+}

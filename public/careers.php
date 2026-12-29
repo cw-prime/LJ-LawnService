@@ -52,6 +52,25 @@ $og_title = 'Careers at LJ Lawn Service';
 $og_description = 'Join our growing team of lawn care professionals. Competitive pay, modern equipment, and great work culture.';
 $og_image = BASE_URL . '/assets/images/hero-lawn.jpg';
 $canonical_url = BASE_URL . '/careers.php';
+if (defined('LJ_REDESIGN')) {
+    require_once __DIR__ . '/../includes/auth.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $role = $_POST['role'] ?? '';
+        if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+            $application_error = 'Your form expired. Please try again.';
+        } elseif (!in_array($role, array_column($positions, 'title'), true)) {
+            $application_error = 'Please choose one of the current openings.';
+        } elseif (trim($_POST['full_name'] ?? '') === '' || !validate_email($_POST['email'] ?? '') || !validate_phone($_POST['phone'] ?? '')) {
+            $application_error = 'Check your name, email and phone number.';
+        } else {
+            require __DIR__ . '/apply-career.php';
+            return;
+        }
+    }
+    $csrf_token = get_csrf_token();
+    require __DIR__ . '/../includes/redesign/page.php';
+    return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

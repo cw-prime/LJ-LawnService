@@ -1,15 +1,3 @@
-const menuButton = document.querySelector("#menu");
-const navigation = document.querySelector("#nav");
-function menu(open) {
-  navigation.classList.toggle("open", open);
-  menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.textContent = open ? "Close" : "Menu";
-}
-menuButton.onclick = () => menu(!navigation.classList.contains("open"));
-navigation.onclick = () => menu(false);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") menu(false);
-});
 function revealService() {
   const section = document.getElementById(location.hash.slice(1));
   if (section instanceof HTMLDetailsElement) section.open = true;
@@ -40,6 +28,8 @@ dialog.onclose = () => video.pause();
 const preference = matchMedia("(prefers-reduced-motion: reduce)");
 const motionButton = document.querySelector(".motion");
 const mower = document.querySelector(".mower");
+mower.defaultPlaybackRate = 0.75;
+mower.playbackRate = mower.defaultPlaybackRate;
 const band = document.querySelector(".band");
 const separator = band.querySelector("svg").cloneNode(true);
 separator.classList.add("separator");
