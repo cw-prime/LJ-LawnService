@@ -36,7 +36,9 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('[ServiceWorker] Caching static assets');
-        return cache.addAll(STATIC_CACHE);
+        // The host keeps HTML for a week and JS for a month. Refresh assets
+        // during upgrades so a previous shell cannot populate the new cache.
+        return cache.addAll(STATIC_CACHE.map(url => new Request(url, { cache: 'reload' })));
       })
       .then(() => self.skipWaiting())
   );
@@ -61,56 +63,28 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', (event) => {
+// Keep only release assets in this cache. API, photos and account responses
+// pass through to the network without being saved for subsequent users.
+self.addEventListener('fetch', event => {
   const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
-    return;
-  }
+  const path = url.pathname + url.search;
+  const isShell = STATIC_CACHE.includes(path);
+  if (!isShell && !(request.mode === 'navigate' && url.pathname.startsWith('/mobile/'))) return;
 
-  // Skip API requests from caching
-  if (request.url.includes('/api/')) {
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request)
-      .then((response) => {
-        // Return cached version if available
-        if (response) {
-          console.log('[ServiceWorker] Serving from cache:', request.url);
-          return response;
-        }
-
-        // Otherwise fetch from network
-        return fetch(request)
-          .then((response) => {
-            // Don't cache non-successful responses
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-
-            // Clone the response
-            const responseToCache = response.clone();
-
-            // Cache the fetched resource
-            caches.open(CACHE_NAME)
-              .then((cache) => {
-                cache.put(request, responseToCache);
-              });
-
-            return response;
-          })
-          .catch(() => {
-            // If both cache and network fail, show offline page
-            if (request.destination === 'document') {
-              return caches.match(OFFLINE_URL);
-            }
-          });
-      })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = isShell && await cache.match(request);
+    if (cached) return cached;
+    try {
+      return await fetch(request);
+    } catch (error) {
+      if (request.mode === 'navigate') return cache.match(OFFLINE_URL);
+      throw error;
+    }
+  })());
 });
 
 // Background sync for offline photo uploads
